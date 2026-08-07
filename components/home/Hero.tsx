@@ -45,50 +45,71 @@ export default function Hero() {
         style={{ position: 'relative', width: 'min(420px, 52vw, 44vh)', display: 'block' }}
       />
 
-      <div style={{ position: 'relative', width: 'min(240px, 34vw, 30vh)' }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={asset('/mascot-clean.png')} alt="Kinsco mascot" style={{ width: '100%', display: 'block' }} />
-        <div
-          style={{
-            position: 'absolute',
-            left: '19%',
-            top: '24%',
-            width: '62%',
-            height: '38%',
-            background: CREAM,
-            borderRadius: '50%',
-          }}
-        />
-        <div
-          style={{
-            position: 'absolute',
-            left: '27%',
-            top: '26%',
-            width: '46%',
-            aspectRatio: '1 / 1',
-            transform: 'scale(1.3)',
-          }}
-        >
-          {HELD_COOKIES.map((src, i) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              key={src}
-              src={asset(src)}
-              alt=""
-              style={{
-                position: 'absolute',
-                inset: 0,
-                width: '100%',
-                height: '100%',
-                objectFit: 'contain',
-                opacity: i === active ? 1 : 0,
-                transition: 'opacity 0.3s ease',
-              }}
-            />
-          ))}
+      {/*
+        mascot-clean.png/mascot-arms.png (910x1430 source files) have the character's
+        legs cut off with a stray artifact mark right at the bottom edge of the PNG
+        itself — not a CSS clipping bug. Cropping the visible frame to ~90% of the
+        natural height hides that artifact above the fold, so it reads as an
+        intentional crop. The inner wrapper keeps its natural (uncropped) size so
+        the held-cookie window/arms overlay stay aligned to the original artwork.
+      */}
+      <div
+        style={{
+          position: 'relative',
+          width: 'min(240px, 34vw, 30vh)',
+          height: 'calc(min(240px, 34vw, 30vh) * 1.414)',
+          overflow: 'hidden',
+        }}
+      >
+        <div style={{ position: 'absolute', top: 0, left: 0, width: '100%' }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={asset('/mascot-clean.png')} alt="Kinsco mascot" style={{ width: '100%', display: 'block' }} />
+          <div
+            style={{
+              position: 'absolute',
+              left: '19%',
+              top: '24%',
+              width: '62%',
+              height: '38%',
+              background: CREAM,
+              borderRadius: '50%',
+            }}
+          />
+          <div
+            style={{
+              position: 'absolute',
+              left: '27%',
+              top: '26%',
+              width: '46%',
+              aspectRatio: '1 / 1',
+              transform: 'scale(1.3)',
+            }}
+          >
+            {HELD_COOKIES.map((src, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={src}
+                src={asset(src)}
+                alt=""
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'contain',
+                  opacity: i === active ? 1 : 0,
+                  transition: 'opacity 0.3s ease',
+                }}
+              />
+            ))}
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={asset('/mascot-arms.png')}
+            alt=""
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+          />
         </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={asset('/mascot-arms.png')} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
       </div>
 
       <a

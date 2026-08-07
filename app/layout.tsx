@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import CheckerboardBorder from '@/components/layout/CheckerboardBorder';
+import TopNav from '@/components/layout/TopNav';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -19,6 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         >
           <CheckerboardBorder />
+          <TopNav />
           {children}
         </div>
       </body>

@@ -15,7 +15,7 @@ export default function GalleryPage() {
           marginBottom: 48,
         }}
       >
-        <h1 style={{ fontSize: 40, fontWeight: 700, margin: 0, letterSpacing: -1 }}>My Cookies</h1>
+        <h1 style={{ fontSize: 40, fontWeight: 700, margin: 0, letterSpacing: -1 }}>Cookie Gallery</h1>
         <Link
           href="/#build"
           style={{
@@ -29,10 +29,6 @@ export default function GalleryPage() {
           Build your own &rarr;
         </Link>
       </div>
-      <p style={{ marginTop: -32, marginBottom: 40, fontSize: 15, opacity: 0.75, maxWidth: 560 }}>
-        Cookies you&apos;ve saved are stored right on this device/browser &mdash; they aren&apos;t shared publicly or
-        synced anywhere else.
-      </p>
       <GalleryGrid />
     </div>
   );
