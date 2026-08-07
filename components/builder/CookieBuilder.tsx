@@ -115,6 +115,9 @@ export default function CookieBuilder() {
 
   const [cookieName, setCookieName] = useState('');
   const [creatorName, setCreatorName] = useState('');
+  // Decorative only, matching the Cookie Check mockup's "we'll email you" line —
+  // this feature has no backend/email delivery, so the value is never sent anywhere.
+  const [email, setEmail] = useState('');
   const [saveState, setSaveState] = useState<SaveState>('idle');
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -423,6 +426,12 @@ export default function CookieBuilder() {
       >
         <div style={{ justifySelf: 'end', width: '100%', maxWidth: 280 }}>
           <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: 1.5, marginBottom: 14 }}>{STEP_LABELS[step].toUpperCase()}</div>
+          {step === 2 && placedPieces.some((p) => p.kind === 'mixin') && (
+            <div style={{ fontSize: 12, opacity: 0.55, marginTop: -10, marginBottom: 14 }}>Drag pieces to rearrange them</div>
+          )}
+          {step === 3 && placedPieces.some((p) => p.kind === 'topping') && (
+            <div style={{ fontSize: 12, opacity: 0.55, marginTop: -10, marginBottom: 14 }}>Drag pieces to rearrange them</div>
+          )}
 
           {step === 1 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -663,156 +672,211 @@ export default function CookieBuilder() {
             );
           })}
         </div>
-        {placedPieces.length > 0 && (
-          <div style={{ fontSize: 12, opacity: 0.55, marginTop: 20 }}>Drag pieces to rearrange them</div>
-        )}
         </div>
 
         <div style={{ justifySelf: 'start', width: '100%', maxWidth: 280 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: 1.5, marginBottom: 14 }}>SHADE</div>
-          {focusedFamily && focusedFamily.variants.length > 0 ? (
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
-              {focusedFamily.variants.map((variant) => {
-                const active = focusedVariantId === variant.id;
-                return (
-                  <button
-                    key={variant.id}
-                    onClick={() => handleVariantPick(variant.id)}
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      gap: 6,
-                      background: 'none',
-                      border: 'none',
-                      cursor: 'pointer',
-                      padding: 0,
-                    }}
-                  >
-                    <span
+          {focusedFamily && focusedFamily.variants.length > 0 && (
+            <>
+              <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: 1.5, marginBottom: 14 }}>SHADE</div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
+                {focusedFamily.variants.map((variant) => {
+                  const active = focusedVariantId === variant.id;
+                  return (
+                    <button
+                      key={variant.id}
+                      onClick={() => handleVariantPick(variant.id)}
                       style={{
-                        display: 'block',
-                        width: 40,
-                        height: 40,
-                        borderRadius: '50%',
-                        background: variant.swatchColor,
-                        border: `3px solid ${active ? RED : 'rgba(166,52,42,0.25)'}`,
-                        transform: active ? 'scale(1.12)' : 'scale(1)',
-                        transition: 'transform 0.2s ease, border-color 0.2s ease',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        gap: 6,
+                        background: 'none',
+                        border: 'none',
+                        cursor: 'pointer',
+                        padding: 0,
                       }}
-                    />
-                    <span style={{ fontSize: 12, color: RED, fontWeight: active ? 700 : 400 }}>{variant.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          ) : (
-            <div style={{ fontSize: 14, opacity: 0.55 }}>
-              {step === 3 && toppingSelection?.familyId === 'none'
-                ? 'No topping selected.'
-                : `Pick a ${STEP_LABELS[step].toLowerCase()} to see shade options.`}
-            </div>
+                    >
+                      <span
+                        style={{
+                          display: 'block',
+                          width: 40,
+                          height: 40,
+                          borderRadius: '50%',
+                          background: variant.swatchColor,
+                          border: `3px solid ${active ? RED : 'rgba(166,52,42,0.25)'}`,
+                          transform: active ? 'scale(1.12)' : 'scale(1)',
+                          transition: 'transform 0.2s ease, border-color 0.2s ease',
+                        }}
+                      />
+                      <span style={{ fontSize: 12, color: RED, fontWeight: active ? 700 : 400 }}>{variant.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
           )}
         </div>
       </div>
 
-      <div style={{ textAlign: 'center', marginTop: 44, position: 'relative', zIndex: 1 }}>
-        <div
-          style={{
-            display: 'inline-block',
-            border: `3px solid ${RED}`,
-            borderRadius: 100,
-            padding: '14px 34px',
-            fontSize: 18,
-            fontWeight: 500,
-          }}
-        >
-          {summaryText(baseSelection, mixinSelections, toppingSelection) || 'Pick a base to get started'}
-        </div>
-      </div>
-
-      {step === 3 && (
-        <div
-          style={{
-            position: 'relative',
-            zIndex: 1,
-            marginTop: 28,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: 14,
-          }}
-        >
-          {saveState === 'saved' ? (
-            <div style={{ fontSize: 17, fontWeight: 500 }}>
-              Saved!{' '}
-              <Link href="/gallery" style={{ textDecoration: 'underline' }}>
-                View it in the Gallery &rarr;
-              </Link>
+      {baseSelection && (
+        <div style={{ display: 'flex', justifyContent: 'center', marginTop: 80, position: 'relative', zIndex: 1 }}>
+          <div
+            style={{
+              width: 'min(600px, 92%)',
+              background: 'oklch(0.965 0.02 95)',
+              border: `2px solid ${RED}`,
+              boxShadow: `6px 7px 0 rgba(166,52,42,0.16)`,
+              padding: '16px 22px 18px',
+              textAlign: 'left',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'baseline',
+                gap: 10,
+                background: RED,
+                margin: '-16px -22px 0',
+                padding: '9px 22px 10px',
+              }}
+            >
+              <span style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 24, lineHeight: 1, color: CREAM }}>
+                Cookie
+              </span>
+              <span style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 24, lineHeight: 1, color: CREAM }}>
+                Check
+              </span>
             </div>
-          ) : (
-            <>
-              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
+
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'baseline',
+                borderBottom: `1.5px solid ${RED}`,
+                padding: '9px 0 6px',
+                gap: 12,
+              }}
+            >
+              <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.4, color: RED, flexShrink: 0 }}>YOUR BUILD</span>
+              <span style={{ fontSize: 14, fontWeight: 500, textAlign: 'right', color: RED }}>
+                {summaryText(baseSelection, mixinSelections, toppingSelection)}
+              </span>
+            </div>
+
+            <div style={{ display: 'flex', gap: 20, borderBottom: `1.5px solid ${RED}`, padding: '8px 0 5px' }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <label style={{ display: 'block', fontSize: 9, fontWeight: 700, letterSpacing: 1.2, color: RED, marginBottom: 2 }}>
+                  NAME THIS COOKIE
+                </label>
                 <input
                   type="text"
-                  placeholder="Name your cookie"
                   value={cookieName}
-                  onChange={(e) => setCookieName(e.target.value)}
+                  onChange={(e) => {
+                    setCookieName(e.target.value);
+                    if (saveState === 'saved') setSaveState('idle');
+                  }}
                   maxLength={60}
+                  placeholder="The Big Ube"
                   style={{
-                    padding: '12px 18px',
-                    borderRadius: 100,
-                    border: `2px solid ${RED}`,
+                    width: '100%',
+                    border: 'none',
+                    outline: 'none',
                     background: 'transparent',
-                    color: RED,
+                    fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
                     fontSize: 15,
-                    width: 200,
+                    fontWeight: 500,
+                    color: RED,
+                    padding: 0,
                   }}
                 />
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <label style={{ display: 'block', fontSize: 9, fontWeight: 700, letterSpacing: 1.2, color: RED, marginBottom: 2 }}>
+                  YOUR NAME
+                </label>
                 <input
                   type="text"
-                  placeholder="Your name"
                   value={creatorName}
-                  onChange={(e) => setCreatorName(e.target.value)}
+                  onChange={(e) => {
+                    setCreatorName(e.target.value);
+                    if (saveState === 'saved') setSaveState('idle');
+                  }}
                   maxLength={40}
+                  placeholder="First name"
                   style={{
-                    padding: '12px 18px',
-                    borderRadius: 100,
-                    border: `2px solid ${RED}`,
+                    width: '100%',
+                    border: 'none',
+                    outline: 'none',
                     background: 'transparent',
-                    color: RED,
+                    fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
                     fontSize: 15,
-                    width: 160,
+                    fontWeight: 500,
+                    color: RED,
+                    padding: 0,
                   }}
                 />
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <label style={{ display: 'block', fontSize: 9, fontWeight: 700, letterSpacing: 1.2, color: RED, marginBottom: 2 }}>
+                  EMAIL
+                </label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@email.com"
+                  style={{
+                    width: '100%',
+                    border: 'none',
+                    outline: 'none',
+                    background: 'transparent',
+                    fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
+                    fontSize: 15,
+                    fontWeight: 500,
+                    color: RED,
+                    padding: 0,
+                  }}
+                />
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, marginTop: 12 }}>
+              <div style={{ fontSize: 11, lineHeight: 1.35, color: RED, maxWidth: 220 }}>
+                We&apos;ll email you if it gets baked.
               </div>
               <button
                 onClick={handleSave}
                 disabled={!canSave || saveState === 'saving'}
                 style={{
-                  padding: '14px 34px',
-                  borderRadius: 100,
-                  border: `3px solid ${RED}`,
-                  background: canSave ? RED : 'transparent',
-                  color: canSave ? CREAM : RED,
-                  fontSize: 16,
-                  fontWeight: 500,
-                  cursor: canSave ? 'pointer' : 'not-allowed',
-                  opacity: saveState === 'saving' ? 0.6 : 1,
+                  padding: '10px 20px',
+                  border: `2px solid ${RED}`,
+                  background: RED,
+                  color: CREAM,
+                  fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
+                  fontWeight: 700,
+                  fontSize: 12,
+                  letterSpacing: 1.4,
+                  cursor: canSave && saveState !== 'saving' ? 'pointer' : 'not-allowed',
+                  opacity: canSave ? 1 : 0.5,
+                  whiteSpace: 'nowrap',
                 }}
               >
-                {saveState === 'saving' ? 'Saving...' : 'Save to Gallery'}
+                {saveState === 'saving' ? 'SAVING...' : saveState === 'saved' ? 'SAVED — THANK YOU' : 'SAVE TO GALLERY'}
               </button>
-              {!canSave && saveState === 'idle' && (
-                <div style={{ fontSize: 13, opacity: 0.6 }}>Enter a cookie name and your name to save.</div>
-              )}
-              {saveState === 'error' && (
-                <div style={{ fontSize: 14, color: RED, maxWidth: 320, textAlign: 'center' }}>
-                  {saveError ?? 'Something went wrong — please try again.'}
-                </div>
-              )}
-            </>
-          )}
+            </div>
+
+            {saveState === 'error' && (
+              <div style={{ fontSize: 12, color: RED, marginTop: 8 }}>{saveError ?? 'Something went wrong — please try again.'}</div>
+            )}
+            {saveState === 'saved' && (
+              <div style={{ fontSize: 12, marginTop: 10 }}>
+                <Link href="/gallery" style={{ textDecoration: 'underline', color: RED }}>
+                  View it in the Gallery &rarr;
+                </Link>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </section>
