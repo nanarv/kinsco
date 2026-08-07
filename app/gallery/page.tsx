@@ -1,28 +1,21 @@
 import Link from 'next/link';
-import { prisma } from '@/lib/prisma';
-import { serializeCookie } from '@/lib/cookies';
 import { RED } from '@/lib/theme';
 import GalleryGrid from '@/components/gallery/GalleryGrid';
 
-export const dynamic = 'force-dynamic';
-
-const PAGE_SIZE = 20;
-
-export default async function GalleryPage() {
-  const rows = await prisma.cookieSubmission.findMany({
-    take: PAGE_SIZE + 1,
-    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-  });
-
-  const hasMore = rows.length > PAGE_SIZE;
-  const page = hasMore ? rows.slice(0, PAGE_SIZE) : rows;
-  const items = page.map(serializeCookie);
-  const nextCursor = hasMore ? items[items.length - 1].id : null;
-
+export default function GalleryPage() {
   return (
     <div style={{ padding: '56px 44px 96px', maxWidth: 1180, margin: '0 auto' }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16, marginBottom: 48 }}>
-        <h1 style={{ fontSize: 40, fontWeight: 700, margin: 0, letterSpacing: -1 }}>Cookie Gallery</h1>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'baseline',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 16,
+          marginBottom: 48,
+        }}
+      >
+        <h1 style={{ fontSize: 40, fontWeight: 700, margin: 0, letterSpacing: -1 }}>My Cookies</h1>
         <Link
           href="/#build"
           style={{
@@ -36,7 +29,11 @@ export default async function GalleryPage() {
           Build your own &rarr;
         </Link>
       </div>
-      <GalleryGrid initialItems={items} initialCursor={nextCursor} />
+      <p style={{ marginTop: -32, marginBottom: 40, fontSize: 15, opacity: 0.75, maxWidth: 560 }}>
+        Cookies you&apos;ve saved are stored right on this device/browser &mdash; they aren&apos;t shared publicly or
+        synced anywhere else.
+      </p>
+      <GalleryGrid />
     </div>
   );
 }

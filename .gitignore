@@ -40,12 +40,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-/lib/generated/prisma
-
-# sqlite database (local dev only)
-*.db
-*.db-journal
-
 # design-tool scratch files (large, not used by the app)
 homepage/uploads/
 homepage/.thumbnail/

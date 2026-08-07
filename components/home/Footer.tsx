@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { RED, CREAM } from '@/lib/theme';
+import { asset } from '@/lib/asset';
 
 export default function Footer() {
   const [subscribed, setSubscribed] = useState(false);
@@ -20,7 +21,7 @@ export default function Footer() {
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/kinsco-wordmark.png" alt="Kinsco" style={{ height: 30, display: 'block' }} />
+        <img src={asset('/kinsco-wordmark.png')} alt="Kinsco" style={{ height: 30, display: 'block' }} />
         <a
           href="https://www.instagram.com/kinsco.cafe/"
           target="_blank"

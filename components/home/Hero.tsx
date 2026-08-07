@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { CREAM } from '@/lib/theme';
+import { asset } from '@/lib/asset';
 
 const HELD_COOKIES = [
   '/photo-mangorice.png',
@@ -39,14 +40,14 @@ export default function Hero() {
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/kinsco-wordmark.png"
+        src={asset('/kinsco-wordmark.png')}
         alt="Kinsco"
         style={{ position: 'relative', width: 'min(420px, 52vw, 44vh)', display: 'block' }}
       />
 
       <div style={{ position: 'relative', width: 'min(240px, 34vw, 30vh)' }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/mascot-clean.png" alt="Kinsco mascot" style={{ width: '100%', display: 'block' }} />
+        <img src={asset('/mascot-clean.png')} alt="Kinsco mascot" style={{ width: '100%', display: 'block' }} />
         <div
           style={{
             position: 'absolute',
@@ -72,7 +73,7 @@ export default function Hero() {
             // eslint-disable-next-line @next/next/no-img-element
             <img
               key={src}
-              src={src}
+              src={asset(src)}
               alt=""
               style={{
                 position: 'absolute',
@@ -87,7 +88,7 @@ export default function Hero() {
           ))}
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/mascot-arms.png" alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
+        <img src={asset('/mascot-arms.png')} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
       </div>
 
       <a

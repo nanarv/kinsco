@@ -1,5 +1,6 @@
 import { RED } from '@/lib/theme';
 import { MENU_ITEMS } from '@/lib/cookie-catalog';
+import { asset } from '@/lib/asset';
 
 export default function MenuSection() {
   return (
@@ -8,7 +9,7 @@ export default function MenuSection() {
         <div style={{ position: 'absolute', inset: 0 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/menu-photo.png"
+            src={asset('/menu-photo.png')}
             alt="Kinsco pastries"
             style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
           />

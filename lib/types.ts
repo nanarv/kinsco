@@ -1,10 +1,10 @@
-export interface CookieSubmissionDTO {
+export interface SavedCookie {
   id: string;
   cookieName: string;
   creatorName: string;
   baseId: string;
   mixinIds: string[];
   toppingId: string;
-  imageBase64: string;
+  imageDataUrl: string;
   createdAt: string;
 }

@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { BASES, MIXINS, TOPPINGS, MAX_MIXINS, summaryText } from '@/lib/cookie-catalog';
 import { RED, DARK_RED, CREAM } from '@/lib/theme';
+import { asset } from '@/lib/asset';
+import { saveCookie } from '@/lib/localGallery';
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 
@@ -23,7 +25,6 @@ export default function CookieBuilder() {
 
   const [cookieName, setCookieName] = useState('');
   const [creatorName, setCreatorName] = useState('');
-  const [website, setWebsite] = useState(''); // honeypot
   const [saveState, setSaveState] = useState<SaveState>('idle');
 
   const previewRef = useRef<HTMLDivElement>(null);
@@ -43,21 +44,15 @@ export default function CookieBuilder() {
       const { toPng } = await import('html-to-image');
       const imageDataUrl = await toPng(previewRef.current, { pixelRatio: 2 });
 
-      const res = await fetch('/api/cookies', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          cookieName: cookieName.trim(),
-          creatorName: creatorName.trim(),
-          baseId,
-          mixinIds,
-          toppingId,
-          imageDataUrl,
-          website,
-        }),
+      saveCookie({
+        cookieName: cookieName.trim(),
+        creatorName: creatorName.trim(),
+        baseId,
+        mixinIds,
+        toppingId,
+        imageDataUrl,
       });
 
-      if (!res.ok) throw new Error('Save failed');
       setSaveState('saved');
     } catch (err) {
       console.error(err);
@@ -70,14 +65,14 @@ export default function CookieBuilder() {
   return (
     <section id="build" style={{ position: 'relative', padding: '40px 44px 90px' }}>
       {/* eslint-disable @next/next/no-img-element */}
-      <img src="/ic-whisk.png" alt="" style={{ position: 'absolute', left: '3%', top: 90, width: 82, zIndex: 0 }} />
+      <img src={asset('/ic-whisk.png')} alt="" style={{ position: 'absolute', left: '3%', top: 90, width: 82, zIndex: 0 }} />
       <img
-        src="/ic-rollingpin.png"
+        src={asset('/ic-rollingpin.png')}
         alt=""
         style={{ position: 'absolute', left: '2%', top: 470, width: 150, zIndex: 0 }}
       />
-      <img src="/ic-milk.png" alt="" style={{ position: 'absolute', right: '4%', top: 110, width: 70, zIndex: 0 }} />
-      <img src="/ic-eggs.png" alt="" style={{ position: 'absolute', right: '3%', top: 480, width: 128, zIndex: 0 }} />
+      <img src={asset('/ic-milk.png')} alt="" style={{ position: 'absolute', right: '4%', top: 110, width: 70, zIndex: 0 }} />
+      <img src={asset('/ic-eggs.png')} alt="" style={{ position: 'absolute', right: '3%', top: 480, width: 128, zIndex: 0 }} />
       {/* eslint-enable @next/next/no-img-element */}
 
       <div
@@ -144,7 +139,7 @@ export default function CookieBuilder() {
 
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/mascot-counter.png"
+        src={asset('/mascot-counter.png')}
         alt=""
         style={{
           position: 'relative',
@@ -203,7 +198,7 @@ export default function CookieBuilder() {
               style={{
                 position: 'absolute',
                 inset: 0,
-                backgroundImage: `url(${b.src})`,
+                backgroundImage: `url(${asset(b.src)})`,
                 backgroundSize: 'contain',
                 backgroundPosition: 'center',
                 backgroundRepeat: 'no-repeat',
@@ -233,7 +228,7 @@ export default function CookieBuilder() {
                   top: `calc(50% + ${p.dy}px)`,
                   width: p.size,
                   height: p.size,
-                  backgroundImage: `url(${m.src})`,
+                  backgroundImage: `url(${asset(m.src ?? '')})`,
                   backgroundSize: 'contain',
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat',
@@ -374,16 +369,6 @@ export default function CookieBuilder() {
                   fontSize: 15,
                   width: 160,
                 }}
-              />
-              <input
-                type="text"
-                name="website"
-                value={website}
-                onChange={(e) => setWebsite(e.target.value)}
-                tabIndex={-1}
-                autoComplete="off"
-                style={{ position: 'absolute', left: -9999, width: 1, height: 1, opacity: 0 }}
-                aria-hidden="true"
               />
             </div>
             <button

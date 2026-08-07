@@ -1,72 +1,47 @@
 'use client';
 
-import { useState } from 'react';
-import { RED, CREAM } from '@/lib/theme';
-import type { CookieSubmissionDTO } from '@/lib/types';
+import { useEffect, useState } from 'react';
+import type { SavedCookie } from '@/lib/types';
+import { getSavedCookies, removeCookie } from '@/lib/localGallery';
 import GalleryCard from './GalleryCard';
 
-export default function GalleryGrid({
-  initialItems,
-  initialCursor,
-}: {
-  initialItems: CookieSubmissionDTO[];
-  initialCursor: string | null;
-}) {
-  const [items, setItems] = useState(initialItems);
-  const [cursor, setCursor] = useState(initialCursor);
-  const [loading, setLoading] = useState(false);
+export default function GalleryGrid() {
+  const [items, setItems] = useState<SavedCookie[] | null>(null);
 
-  async function loadMore() {
-    if (!cursor || loading) return;
-    setLoading(true);
-    try {
-      const res = await fetch(`/api/cookies?cursor=${encodeURIComponent(cursor)}`);
-      const data = await res.json();
-      setItems((prev) => [...prev, ...data.items]);
-      setCursor(data.nextCursor);
-    } finally {
-      setLoading(false);
-    }
+  useEffect(() => {
+    // Reads localStorage after mount so the static export's pre-rendered HTML (no
+    // window/localStorage at build time) matches the client's first render, avoiding
+    // a hydration mismatch — this is not the cascading-render pattern the rule targets.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setItems(getSavedCookies());
+  }, []);
+
+  function handleRemove(id: string) {
+    removeCookie(id);
+    setItems(getSavedCookies());
   }
 
+  if (items === null) return null;
+
   if (items.length === 0) {
-    return <div style={{ textAlign: 'center', padding: '80px 0', fontSize: 18 }}>No cookies yet &mdash; be the first to build one!</div>;
+    return (
+      <div style={{ textAlign: 'center', padding: '80px 0', fontSize: 18 }}>
+        You haven&apos;t saved any cookies yet &mdash; build one and save it to see it here!
+      </div>
+    );
   }
 
   return (
-    <div>
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
-          gap: 24,
-        }}
-      >
-        {items.map((cookie) => (
-          <GalleryCard key={cookie.id} cookie={cookie} />
-        ))}
-      </div>
-      {cursor && (
-        <div style={{ textAlign: 'center', marginTop: 40 }}>
-          <button
-            onClick={loadMore}
-            disabled={loading}
-            style={{
-              padding: '14px 34px',
-              borderRadius: 100,
-              border: `3px solid ${RED}`,
-              background: RED,
-              color: CREAM,
-              fontSize: 16,
-              fontWeight: 500,
-              cursor: loading ? 'wait' : 'pointer',
-              opacity: loading ? 0.7 : 1,
-            }}
-          >
-            {loading ? 'Loading...' : 'Load more'}
-          </button>
-        </div>
-      )}
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
+        gap: 24,
+      }}
+    >
+      {items.map((cookie) => (
+        <GalleryCard key={cookie.id} cookie={cookie} onRemove={() => handleRemove(cookie.id)} />
+      ))}
     </div>
   );
 }
