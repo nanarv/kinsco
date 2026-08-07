@@ -1,0 +1,121 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { CREAM } from '@/lib/theme';
+
+const HELD_COOKIES = [
+  '/photo-mangorice.png',
+  '/photo-earlgrey.png',
+  '/photo-dalgona.png',
+  '/photo-mango.png',
+  '/photo-coconutbun.png',
+  '/photo-sesamebun.png',
+];
+
+const COOKIE_INTERVAL_MS = 1000;
+
+export default function Hero() {
+  const [held, setHeld] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => setHeld((h) => h + 1), COOKIE_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, []);
+
+  const active = held % HELD_COOKIES.length;
+
+  return (
+    <section
+      style={{
+        position: 'relative',
+        minHeight: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 36,
+        padding: '0 44px',
+      }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/kinsco-wordmark.png"
+        alt="Kinsco"
+        style={{ position: 'relative', width: 'min(420px, 52vw, 44vh)', display: 'block' }}
+      />
+
+      <div style={{ position: 'relative', width: 'min(240px, 34vw, 30vh)' }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/mascot-clean.png" alt="Kinsco mascot" style={{ width: '100%', display: 'block' }} />
+        <div
+          style={{
+            position: 'absolute',
+            left: '19%',
+            top: '24%',
+            width: '62%',
+            height: '38%',
+            background: CREAM,
+            borderRadius: '50%',
+          }}
+        />
+        <div
+          style={{
+            position: 'absolute',
+            left: '27%',
+            top: '26%',
+            width: '46%',
+            aspectRatio: '1 / 1',
+            transform: 'scale(1.3)',
+          }}
+        >
+          {HELD_COOKIES.map((src, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={src}
+              src={src}
+              alt=""
+              style={{
+                position: 'absolute',
+                inset: 0,
+                width: '100%',
+                height: '100%',
+                objectFit: 'contain',
+                opacity: i === active ? 1 : 0,
+                transition: 'opacity 0.3s ease',
+              }}
+            />
+          ))}
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/mascot-arms.png" alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
+      </div>
+
+      <a
+        href="#build"
+        style={{
+          position: 'relative',
+          textDecoration: 'none',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 14,
+          fontSize: 15,
+          fontWeight: 500,
+          letterSpacing: 1.5,
+        }}
+      >
+        SCROLL
+        <span
+          style={{
+            display: 'block',
+            width: 14,
+            height: 14,
+            borderRight: '3px solid oklch(0.42 0.15 28)',
+            borderBottom: '3px solid oklch(0.42 0.15 28)',
+            transform: 'rotate(45deg)',
+          }}
+        />
+      </a>
+    </section>
+  );
+}

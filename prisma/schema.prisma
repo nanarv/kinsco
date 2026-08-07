@@ -1,0 +1,26 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model CookieSubmission {
+  id          String   @id @default(cuid())
+  cookieName  String
+  creatorName String
+  baseId      String
+  mixinIds    Json
+  toppingId   String
+  imageBase64 String
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
