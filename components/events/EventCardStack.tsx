@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { RED, CREAM, PAPER, RED_16 } from '@/lib/theme';
+import { RED, CREAM, RED_16 } from '@/lib/theme';
 import { STATUS_LABELS, CTA_LABELS, ctaHref, type EventStatus } from '@/lib/events';
 
 export interface EventCardData {
@@ -50,7 +50,7 @@ export default function EventCardStack({ events }: { events: EventCardData[] }) 
               style={{
                 border: `3px solid ${RED}`,
                 borderRadius: 34,
-                background: open ? PAPER : CREAM,
+                background: CREAM,
                 padding: '30px 36px 22px',
                 transform: `rotate(${tilt}deg)`,
                 cursor: 'pointer',

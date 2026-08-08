@@ -41,7 +41,7 @@ export default function Hero() {
       <img
         src="/kinsco-wordmark.png"
         alt="Kinsco"
-        style={{ position: 'relative', width: 'min(420px, 52vw, 44vh)', display: 'block' }}
+        style={{ position: 'relative', width: 'min(420px, 62vw)', height: 'auto', display: 'block' }}
       />
 
       {/*

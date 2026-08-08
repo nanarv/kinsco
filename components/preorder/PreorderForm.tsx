@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { RED, CREAM, PAPER, RED_40 } from '@/lib/theme';
+import { RED, CREAM, RED_40 } from '@/lib/theme';
 import { TAX_RATE, MIN_ITEMS } from '@/lib/orderConstants';
 
 interface MenuItemData {
@@ -130,7 +130,7 @@ export default function PreorderForm({ popUp, slots, items }: PreorderFormProps)
     const firstName = name.trim().split(' ')[0];
     return (
       <div style={{ padding: '80px 44px 120px', maxWidth: 760, margin: '0 auto' }}>
-        <div style={{ border: `2px solid ${RED}`, background: PAPER }}>
+        <div style={{ border: `2px solid ${RED}`, background: CREAM }}>
           <div
             style={{
               background: RED,
@@ -502,7 +502,7 @@ export default function PreorderForm({ popUp, slots, items }: PreorderFormProps)
           <div style={{ marginBottom: 22 }}>
             <h2 style={{ fontSize: 30, fontWeight: 500, letterSpacing: -0.5, margin: 0 }}>Your order</h2>
           </div>
-          <div style={{ background: PAPER, border: `2px solid ${RED}`, padding: '8px 26px 22px' }}>
+          <div style={{ background: CREAM, border: `2px solid ${RED}`, padding: '8px 26px 22px' }}>
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               {lines.map((l, i) => (
                 <div
