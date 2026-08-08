@@ -529,50 +529,47 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
               </button>
             </div>
           ) : accountFormMode === 'closed' ? (
-            <div style={{ padding: '20px 0 4px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
-                <button
-                  onClick={() => setGuestConfirmed(true)}
-                  disabled={!detailsOk}
-                  style={{
-                    padding: '13px 24px',
-                    borderRadius: 100,
-                    border: `3px solid ${RED}`,
-                    background: 'transparent',
-                    color: RED,
-                    fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
-                    fontSize: 13,
-                    fontWeight: 700,
-                    letterSpacing: 1.2,
-                    cursor: detailsOk ? 'pointer' : 'not-allowed',
-                    opacity: detailsOk ? 1 : 0.4,
-                  }}
-                >
-                  CONTINUE AS GUEST
-                </button>
-                <button
-                  onClick={() => setAccountFormMode('signup')}
-                  disabled={!detailsOk}
-                  style={{
-                    padding: '13px 24px',
-                    borderRadius: 100,
-                    border: `3px solid ${RED}`,
-                    background: detailsOk ? RED : 'transparent',
-                    color: detailsOk ? CREAM : RED,
-                    fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
-                    fontSize: 13,
-                    fontWeight: 700,
-                    letterSpacing: 1.2,
-                    cursor: detailsOk ? 'pointer' : 'not-allowed',
-                    opacity: detailsOk ? 1 : 0.4,
-                  }}
-                >
-                  CREATE ACCOUNT
-                </button>
-              </div>
-              {!detailsOk && <div style={{ fontSize: 13, opacity: 0.6 }}>Enter your name and a valid email above first.</div>}
+            <div style={{ padding: '20px 0 4px', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
               <button onClick={() => setAccountFormMode('login')} style={{ ...linkButtonStyle, fontSize: 14 }}>
                 Already have an account? Log in
+              </button>
+              <button
+                onClick={() => setGuestConfirmed(true)}
+                disabled={!detailsOk}
+                style={{
+                  padding: '13px 24px',
+                  borderRadius: 100,
+                  border: `3px solid ${RED}`,
+                  background: 'transparent',
+                  color: RED,
+                  fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
+                  fontSize: 13,
+                  fontWeight: 700,
+                  letterSpacing: 1.2,
+                  cursor: detailsOk ? 'pointer' : 'not-allowed',
+                  opacity: detailsOk ? 1 : 0.4,
+                }}
+              >
+                CONTINUE AS GUEST
+              </button>
+              <button
+                onClick={() => setAccountFormMode('signup')}
+                disabled={!detailsOk}
+                style={{
+                  padding: '13px 24px',
+                  borderRadius: 100,
+                  border: `3px solid ${RED}`,
+                  background: detailsOk ? RED : 'transparent',
+                  color: detailsOk ? CREAM : RED,
+                  fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
+                  fontSize: 13,
+                  fontWeight: 700,
+                  letterSpacing: 1.2,
+                  cursor: detailsOk ? 'pointer' : 'not-allowed',
+                  opacity: detailsOk ? 1 : 0.4,
+                }}
+              >
+                CREATE ACCOUNT
               </button>
             </div>
           ) : (
