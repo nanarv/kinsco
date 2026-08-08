@@ -513,7 +513,7 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
           </div>
 
           {customer ? (
-            <div style={{ padding: '18px 0 4px', display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
+            <div style={{ padding: '18px 0 4px', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
               <span style={{ fontSize: 15 }}>
                 Logged in as <strong>{customer.name}</strong>
               </span>
@@ -522,7 +522,7 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
               </button>
             </div>
           ) : guestConfirmed ? (
-            <div style={{ padding: '18px 0 4px', display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
+            <div style={{ padding: '18px 0 4px', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
               <span style={{ fontSize: 15, opacity: 0.75 }}>Continuing as guest.</span>
               <button onClick={() => setGuestConfirmed(false)} style={linkButtonStyle}>
                 Change
@@ -575,16 +575,18 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
               </button>
             </div>
           ) : (
-            <div style={{ padding: '20px 0 4px', maxWidth: 320 }}>
-              <label style={fieldLabelStyle}>PASSWORD</label>
-              <input
-                style={{ ...fieldInputStyle, borderBottom: `2px solid ${RED}`, padding: '0 0 8px' }}
-                type="password"
-                value={authPassword}
-                onChange={(e) => setAuthPassword(e.target.value)}
-                placeholder={accountFormMode === 'signup' ? 'At least 8 characters' : 'Your password'}
-                autoFocus
-              />
+            <div style={{ padding: '20px 0 4px', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 0 }}>
+              <div style={{ width: '100%', maxWidth: 320 }}>
+                <label style={fieldLabelStyle}>PASSWORD</label>
+                <input
+                  style={{ ...fieldInputStyle, borderBottom: `2px solid ${RED}`, padding: '0 0 8px' }}
+                  type="password"
+                  value={authPassword}
+                  onChange={(e) => setAuthPassword(e.target.value)}
+                  placeholder={accountFormMode === 'signup' ? 'At least 8 characters' : 'Your password'}
+                  autoFocus
+                />
+              </div>
               {authError && <div style={{ fontSize: 13, color: RED, marginTop: 10 }}>{authError}</div>}
               <div style={{ display: 'flex', gap: 18, marginTop: 16, alignItems: 'center', flexWrap: 'wrap' }}>
                 <button
