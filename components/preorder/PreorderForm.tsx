@@ -326,8 +326,6 @@ export default function PreorderForm({ popUp, slots, items }: PreorderFormProps)
                   display: 'grid',
                   gridTemplateColumns: '130px 1fr 210px',
                   borderTop: i === 0 ? 'none' : `2px solid ${RED}`,
-                  background: q > 0 ? PAPER : 'transparent',
-                  transition: 'background 0.2s ease',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '18px 14px', borderRight: `2px solid ${RED}` }}>
