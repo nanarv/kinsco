@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { RED, CREAM } from '@/lib/theme';
+import SeedButton from '@/components/admin/SeedButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -64,7 +65,12 @@ export default async function AdminDashboardPage() {
             </span>
           </Link>
         ))}
-        {popUps.length === 0 && <div style={{ fontSize: 14, opacity: 0.6, padding: '16px 0' }}>No pop-ups yet.</div>}
+        {popUps.length === 0 && (
+          <div style={{ fontSize: 14, opacity: 0.6, padding: '16px 0' }}>
+            No pop-ups yet.
+            <SeedButton />
+          </div>
+        )}
       </div>
     </div>
   );
