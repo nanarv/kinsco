@@ -16,7 +16,6 @@ import {
   type FlavorFamily,
 } from '@/lib/cookie-catalog';
 import { RED, DARK_RED, CREAM } from '@/lib/theme';
-import { asset } from '@/lib/asset';
 import { saveCookie } from '@/lib/localGallery';
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
@@ -293,14 +292,14 @@ export default function CookieBuilder() {
   return (
     <section id="build" style={{ position: 'relative', padding: '40px 44px 90px' }}>
       {/* eslint-disable @next/next/no-img-element */}
-      <img src={asset('/ic-whisk.png')} alt="" style={{ position: 'absolute', left: '3%', top: 90, width: 82, zIndex: 0 }} />
+      <img src="/ic-whisk.png" alt="" style={{ position: 'absolute', left: '3%', top: 90, width: 82, zIndex: 0 }} />
       <img
-        src={asset('/ic-rollingpin.png')}
+        src="/ic-rollingpin.png"
         alt=""
         style={{ position: 'absolute', left: '2%', top: 470, width: 150, zIndex: 0 }}
       />
-      <img src={asset('/ic-milk.png')} alt="" style={{ position: 'absolute', right: '4%', top: 110, width: 70, zIndex: 0 }} />
-      <img src={asset('/ic-eggs.png')} alt="" style={{ position: 'absolute', right: '3%', top: 480, width: 128, zIndex: 0 }} />
+      <img src="/ic-milk.png" alt="" style={{ position: 'absolute', right: '4%', top: 110, width: 70, zIndex: 0 }} />
+      <img src="/ic-eggs.png" alt="" style={{ position: 'absolute', right: '3%', top: 480, width: 128, zIndex: 0 }} />
       {/* eslint-enable @next/next/no-img-element */}
 
       <div
@@ -370,7 +369,7 @@ export default function CookieBuilder() {
 
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={asset('/mascot-counter.png')}
+        src="/mascot-counter.png"
         alt=""
         style={{
           position: 'relative',
@@ -609,7 +608,7 @@ export default function CookieBuilder() {
                 style={{
                   position: 'absolute',
                   inset: 0,
-                  backgroundImage: `url(${asset(b.defaultSrc)})`,
+                  backgroundImage: `url(${b.defaultSrc})`,
                   backgroundSize: 'contain',
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat',
@@ -657,7 +656,7 @@ export default function CookieBuilder() {
                   top: `calc(50% + ${piece.dy}px)`,
                   width: piece.size,
                   height: piece.size,
-                  backgroundImage: `url(${asset(src)})`,
+                  backgroundImage: `url(${src})`,
                   backgroundSize: 'contain',
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat',

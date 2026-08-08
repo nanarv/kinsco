@@ -1,0 +1,122 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// The handoff's exact customer-facing states — they directly drive card color/CTA/href
+// on the Events page. "draft" = not yet visible on /events.
+enum PopUpStatus {
+  draft
+  open
+  few
+  walkup
+  soldout
+  past
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  CANCELED
+  REFUNDED
+}
+
+model PopUp {
+  id           String      @id @default(cuid())
+  slug         String      @unique
+  name         String
+  description  String
+  eventDate    String // display string, e.g. "Saturday, August 22" — some events have
+  // free-text ranges instead of a single instant (e.g. "Orders open Friday, September 4")
+  eventTime    String
+  location     String
+  status       PopUpStatus @default(draft)
+  pickupNote   String // the "PICKUP" detail block
+  hostLabel    String // varies per event: "ABOUT THE HOST" / "GOOD TO KNOW" / etc.
+  hostNote     String
+  capacityNote String // admin-typed, e.g. "38 of 120 boxes claimed" — not computed
+  sortOrder    Int         @default(0)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  featuredItems PopUpFeaturedItem[]
+  pickupSlots   PickupSlot[]
+  orders        Order[]
+}
+
+model MenuItem {
+  id          String   @id @default(cuid())
+  name        String
+  description String
+  priceCents  Int
+  imagePath   String // e.g. "/photo-mangorice.png" — existing public/ assets
+  isActive    Boolean  @default(true) // controls whether it's orderable on /pre-order
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  featuredIn PopUpFeaturedItem[]
+  orderItems OrderItem[]
+}
+
+model PopUpFeaturedItem {
+  id         String   @id @default(cuid())
+  popUpId    String
+  popUp      PopUp    @relation(fields: [popUpId], references: [id], onDelete: Cascade)
+  menuItemId String
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
+  note       String // e.g. "Weekend only", "×2 per box" — the Events card's per-item annotation
+  sortOrder  Int      @default(0)
+
+  @@unique([popUpId, menuItemId])
+}
+
+model PickupSlot {
+  id        String @id @default(cuid())
+  popUpId   String
+  popUp     PopUp  @relation(fields: [popUpId], references: [id], onDelete: Cascade)
+  label     String // e.g. "10:00 AM – 12:00 PM"
+  sortOrder Int    @default(0)
+
+  orders Order[]
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  popUpId         String
+  popUp           PopUp       @relation(fields: [popUpId], references: [id])
+  pickupSlotId    String
+  pickupSlot      PickupSlot  @relation(fields: [pickupSlotId], references: [id])
+  customerName    String
+  customerEmail   String
+  customerPhone   String?
+  pickupCode      String      @unique
+  status          OrderStatus @default(PENDING_PAYMENT)
+  subtotalCents   Int
+  taxCents        Int
+  totalCents      Int
+  paymentProvider String? // null now; "mock" today, real provider later
+  paidAt          DateTime?
+  createdAt       DateTime    @default(now())
+
+  items OrderItem[]
+
+  @@index([popUpId])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id                     String   @id @default(cuid())
+  orderId                String
+  order                  Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId             String
+  menuItem               MenuItem @relation(fields: [menuItemId], references: [id])
+  nameSnapshot           String // never read MenuItem fields for historical orders —
+  unitPriceCentsSnapshot Int // menu edits must not retroactively change past orders
+  quantity               Int
+  lineTotalCents         Int
+}
