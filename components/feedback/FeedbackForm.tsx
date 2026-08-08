@@ -39,7 +39,6 @@ export default function FeedbackForm() {
   return (
     <form onSubmit={handleSubmit}>
       <div style={{ border: `2px solid ${RED}`, padding: '38px 40px' }}>
-        <label style={fieldLabelStyle}>IN YOUR OWN WORDS</label>
         <textarea
           value={message}
           onChange={(e) => setMessage(e.target.value)}
@@ -50,7 +49,7 @@ export default function FeedbackForm() {
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '32px 40px', marginTop: 36 }}>
           <div>
-            <label style={fieldLabelStyle}>NAME — OPTIONAL</label>
+            <label style={fieldLabelStyle}>Name (optional)</label>
             <input
               type="text"
               value={name}
@@ -60,7 +59,7 @@ export default function FeedbackForm() {
             />
           </div>
           <div>
-            <label style={fieldLabelStyle}>EMAIL — ONLY IF YOU WANT A REPLY</label>
+            <label style={fieldLabelStyle}>Email (if you want a reply!)</label>
             <input
               type="email"
               value={email}

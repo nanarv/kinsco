@@ -5,9 +5,8 @@ import { usePathname } from 'next/navigation';
 import { RED } from '@/lib/theme';
 
 const LINKS = [
-  { href: '/menu', label: 'Menu' },
   { href: '/events', label: 'Events' },
-  { href: '/story', label: 'Story' },
+  { href: '/feedback', label: 'Feedback' },
 ];
 
 export default function TopNav() {

@@ -4,12 +4,23 @@ import { useEffect, useState } from 'react';
 import { CREAM } from '@/lib/theme';
 
 const HELD_COOKIES = [
-  '/photo-mangorice.png',
-  '/photo-earlgrey.png',
   '/photo-dalgona.png',
-  '/photo-mango.png',
+  '/photo-mangostickyrice.png',
   '/photo-coconutbun.png',
-  '/photo-sesamebun.png',
+  '/photo-matchastrawberry.png',
+  '/photo-CarrotFigBun.png',
+  '/photo-orangetamarind.png',
+  '/photo-pandancoconutbun.png',
+  '/photo-stickytoffeebun.png',
+  '/photo-turonbun.png',
+  '/photo-turoncookie.png',
+  '/photo-ubebun.png',
+  '/photo-adobocookie.png',
+  '/photo-bikocookie.png',
+  '/photo-blackcoco.png',
+  '/photo-chocolatechip.png',
+  '/photo-friedcurrybun.png',
+  '/photo-japanesecurrybun.png',
 ];
 
 const COOKIE_INTERVAL_MS = 1000;
@@ -77,9 +88,9 @@ export default function Hero() {
           <div
             style={{
               position: 'absolute',
-              left: '27%',
-              top: '26%',
-              width: '46%',
+              left: '24%',
+              top: '30%',
+              width: '44%',
               aspectRatio: '1 / 1',
               transform: 'scale(1.3)',
             }}
