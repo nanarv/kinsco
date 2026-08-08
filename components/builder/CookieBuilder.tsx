@@ -17,6 +17,7 @@ import {
 } from '@/lib/cookie-catalog';
 import { RED, DARK_RED, CREAM } from '@/lib/theme';
 import { saveCookie } from '@/lib/localGallery';
+import { renderCookiePng } from '@/lib/renderCookieImage';
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 type Step = 1 | 2 | 3;
@@ -230,15 +231,20 @@ export default function CookieBuilder() {
   }
 
   async function handleSave() {
-    if (!cookieName.trim() || !creatorName.trim() || !baseSelection || !previewRef.current) return;
+    if (!cookieName.trim() || !creatorName.trim() || !baseSelection) return;
     setSaveState('saving');
     setSaveError(null);
     try {
-      const { toPng } = await import('html-to-image');
-      // Kept modest (not 2x+) since each saved cookie's PNG is stored inline in
-      // localStorage, which has a small (~5-10MB) per-origin quota — a handful of
-      // oversized images can exhaust it and make every future save fail.
-      const imageDataUrl = await toPng(previewRef.current, { pixelRatio: 1.5 });
+      const pieces = placedPieces.map((piece) => {
+        const sel =
+          piece.kind === 'mixin'
+            ? mixinSelections.find((s) => s.familyId === piece.familyId)
+            : toppingSelection?.familyId === piece.familyId
+              ? toppingSelection
+              : null;
+        return { kind: piece.kind, familyId: piece.familyId, variantId: sel?.variantId ?? 'classic', dx: piece.dx, dy: piece.dy, size: piece.size };
+      });
+      const imageDataUrl = await renderCookiePng(baseSelection, pieces);
 
       saveCookie({
         cookieName: cookieName.trim(),

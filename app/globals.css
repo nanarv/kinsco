@@ -35,6 +35,11 @@ button {
   font-family: inherit;
 }
 
+::placeholder {
+  color: oklch(0.42 0.15 28 / 0.42);
+  opacity: 1;
+}
+
 @keyframes float-slow {
   0%,
   100% {
