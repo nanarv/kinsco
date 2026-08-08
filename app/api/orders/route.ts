@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { generatePickupCode } from '@/lib/pickupCode';
 import { TAX_RATE, MIN_ITEMS } from '@/lib/orderConstants';
+import { CUSTOMER_SESSION_COOKIE, getCurrentCustomer } from '@/lib/customerAuth';
 
 const EMAIL_RE = /.+@.+\..+/; // matches the design handoff's own validation exactly
 
@@ -27,6 +28,10 @@ export async function POST(req: NextRequest) {
         })
         .map((i: OrderItemInput) => ({ menuItemId: i.menuItemId, quantity: i.quantity }))
     : [];
+
+  // Derived from the verified session cookie only — a client-supplied customerId in the
+  // body is never trusted, same posture as pricing below.
+  const customer = await getCurrentCustomer(req.cookies.get(CUSTOMER_SESSION_COOKIE)?.value);
 
   if (!customerName) return NextResponse.json({ error: 'Name is required' }, { status: 400 });
   if (!EMAIL_RE.test(customerEmail)) return NextResponse.json({ error: 'A valid email is required' }, { status: 400 });
@@ -79,6 +84,7 @@ export async function POST(req: NextRequest) {
         data: {
           popUpId: popUp.id,
           pickupSlotId,
+          customerId: customer?.id ?? null,
           customerName,
           customerEmail,
           customerPhone,

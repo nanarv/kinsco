@@ -48,6 +48,19 @@ model PopUp {
   orders        Order[]
 }
 
+model Customer {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  passwordHash  String
+  name          String
+  tokenVersion  Int      @default(0) // bumped on password change to invalidate old session tokens
+  rewardsPoints Int      @default(0) // landing spot for the future rewards program — no earn/redeem rules yet
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  orders Order[]
+}
+
 model MenuItem {
   id          String   @id @default(cuid())
   name        String
@@ -91,6 +104,8 @@ model Order {
   popUp           PopUp       @relation(fields: [popUpId], references: [id])
   pickupSlotId    String
   pickupSlot      PickupSlot  @relation(fields: [pickupSlotId], references: [id])
+  customerId      String? // set when the orderer is logged in; null for guest checkout
+  customer        Customer?   @relation(fields: [customerId], references: [id])
   customerName    String
   customerEmail   String
   customerPhone   String?
@@ -107,6 +122,7 @@ model Order {
 
   @@index([popUpId])
   @@index([createdAt])
+  @@index([customerId])
 }
 
 model OrderItem {

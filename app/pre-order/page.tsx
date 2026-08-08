@@ -1,4 +1,6 @@
+import { cookies } from 'next/headers';
 import { prisma } from '@/lib/prisma';
+import { CUSTOMER_SESSION_COOKIE, getCurrentCustomer, publicCustomer } from '@/lib/customerAuth';
 import PreorderForm from '@/components/preorder/PreorderForm';
 
 export const dynamic = 'force-dynamic';
@@ -32,13 +34,16 @@ export default async function PreorderPage({
     );
   }
 
-  const [pickupSlots, menuItems] = await Promise.all([
+  const cookieStore = await cookies();
+  const [pickupSlots, menuItems, customer] = await Promise.all([
     prisma.pickupSlot.findMany({ where: { popUpId: popUp.id }, orderBy: { sortOrder: 'asc' } }),
     prisma.menuItem.findMany({ where: { isActive: true }, orderBy: { sortOrder: 'asc' } }),
+    getCurrentCustomer(cookieStore.get(CUSTOMER_SESSION_COOKIE)?.value),
   ]);
 
   return (
     <PreorderForm
+      initialCustomer={customer ? publicCustomer(customer) : null}
       popUp={{
         slug: popUp.slug,
         name: popUp.name,
