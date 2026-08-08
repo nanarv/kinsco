@@ -65,6 +65,12 @@ export default function PreorderForm({ popUp, slots, items }: PreorderFormProps)
     });
   }
 
+  function setQtyFromInput(id: string, raw: string) {
+    const digits = raw.replace(/[^0-9]/g, '');
+    const next = digits === '' ? 0 : Math.max(0, Math.min(24, parseInt(digits, 10)));
+    setQty((prev) => ({ ...prev, [id]: next }));
+  }
+
   const chosen = items.filter((it) => (qty[it.id] || 0) > 0);
   const totalQuantity = chosen.reduce((n, it) => n + (qty[it.id] || 0), 0);
   const subtotalCents = chosen.reduce((n, it) => n + (qty[it.id] || 0) * it.priceCents, 0);
@@ -354,7 +360,29 @@ export default function PreorderForm({ popUp, slots, items }: PreorderFormProps)
                   >
                     −
                   </button>
-                  <div style={{ minWidth: 44, textAlign: 'center', fontSize: 34, fontWeight: 500, lineHeight: 1 }}>{q}</div>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    value={q === 0 ? '' : q}
+                    onChange={(e) => setQtyFromInput(it.id, e.target.value)}
+                    placeholder="0"
+                    aria-label={`Quantity for ${it.name}`}
+                    style={{
+                      width: 44,
+                      minWidth: 44,
+                      textAlign: 'center',
+                      fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
+                      fontSize: 34,
+                      fontWeight: 500,
+                      lineHeight: 1,
+                      color: RED,
+                      background: 'transparent',
+                      border: 'none',
+                      outline: 'none',
+                      padding: 0,
+                    }}
+                  />
                   <button
                     onClick={() => bump(it.id, 1)}
                     style={{

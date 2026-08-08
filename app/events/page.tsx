@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma';
-import { RED, CREAM } from '@/lib/theme';
+import { RED } from '@/lib/theme';
 import EventCardStack, { type EventCardData } from '@/components/events/EventCardStack';
 import type { EventStatus } from '@/lib/events';
 
@@ -57,35 +57,10 @@ export default async function EventsPage() {
       <EventCardStack events={events} />
 
       <footer style={{ padding: '48px 44px 64px', borderTop: `2px solid ${RED}` }}>
-        <div
-          style={{
-            maxWidth: 1180,
-            margin: '0 auto',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 24,
-            flexWrap: 'wrap',
-          }}
-        >
+        <div style={{ maxWidth: 1180, margin: '0 auto' }}>
           <div style={{ fontSize: 16 }}>
             Hosting something? <a href="mailto:hello@kinsco.cafe">Email us</a> about a pop-up.
           </div>
-          <a
-            href="/pre-order"
-            style={{
-              textDecoration: 'none',
-              padding: '13px 28px',
-              borderRadius: 100,
-              background: RED,
-              color: CREAM,
-              fontSize: 13,
-              fontWeight: 700,
-              letterSpacing: 1.5,
-            }}
-          >
-            START A PRE-ORDER
-          </a>
         </div>
       </footer>
     </div>
