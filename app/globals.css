@@ -11,7 +11,7 @@ body {
 body {
   min-height: 100%;
   margin: 0;
-  background: oklch(0.96 0.012 75);
+  background: oklch(0.97 0.008 90);
   color: oklch(0.42 0.15 28);
   font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;

@@ -12,10 +12,6 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Original design-tool prototype export — reference only, not part of the app.
-    "homepage/**",
-    // Prisma-generated client code.
-    "lib/generated/**",
   ]),
 ]);
 
