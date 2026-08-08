@@ -4,7 +4,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
 }
 
 // The handoff's exact customer-facing states — they directly drive card color/CTA/href

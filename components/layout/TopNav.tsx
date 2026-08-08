@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { RED, CREAM } from '@/lib/theme';
+import { RED } from '@/lib/theme';
 
 const LINKS = [
   { href: '/menu', label: 'Menu' },
@@ -45,21 +45,6 @@ export default function TopNav() {
           </Link>
         );
       })}
-      <Link
-        href="/pre-order"
-        style={{
-          fontSize: 13,
-          fontWeight: 700,
-          letterSpacing: 1.4,
-          textDecoration: 'none',
-          padding: '9px 20px',
-          borderRadius: 100,
-          background: RED,
-          color: CREAM,
-        }}
-      >
-        PRE-ORDER
-      </Link>
     </nav>
   );
 }
