@@ -58,7 +58,9 @@ const linkButtonStyle = {
   cursor: 'pointer',
 } as const;
 
-type AuthMode = 'guest' | 'login' | 'signup';
+// 'closed' = showing the guest/create-account/log-in choice; 'signup'/'login' = the
+// password-only mini-form is open (name + email are already in the details grid above).
+type AccountFormMode = 'closed' | 'signup' | 'login';
 
 export default function PreorderForm({ popUp, slots, items, initialCustomer = null }: PreorderFormProps) {
   const [slotId, setSlotId] = useState<string | null>(null);
@@ -71,9 +73,8 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
   const [cvc, setCvc] = useState('');
 
   const [customer, setCustomer] = useState<CustomerData | null>(initialCustomer);
-  const [authMode, setAuthMode] = useState<AuthMode>('guest');
-  const [authName, setAuthName] = useState('');
-  const [authEmail, setAuthEmail] = useState('');
+  const [guestConfirmed, setGuestConfirmed] = useState(false);
+  const [accountFormMode, setAccountFormMode] = useState<AccountFormMode>('closed');
   const [authPassword, setAuthPassword] = useState('');
   const [authSubmitting, setAuthSubmitting] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -104,11 +105,11 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
     setAuthSubmitting(true);
     setAuthError(null);
     try {
-      const endpoint = authMode === 'signup' ? '/api/customer/signup' : '/api/customer/login';
+      const endpoint = accountFormMode === 'signup' ? '/api/customer/signup' : '/api/customer/login';
       const body =
-        authMode === 'signup'
-          ? { name: authName.trim(), email: authEmail.trim(), password: authPassword }
-          : { email: authEmail.trim(), password: authPassword };
+        accountFormMode === 'signup'
+          ? { name: name.trim(), email: email.trim(), password: authPassword }
+          : { email: email.trim(), password: authPassword };
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -122,6 +123,7 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
       setCustomer(data.customer);
       setName(data.customer.name);
       setEmail(data.customer.email);
+      setAccountFormMode('closed');
       setAuthPassword('');
     } catch {
       setAuthError('Something went wrong — please try again.');
@@ -132,6 +134,7 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
 
   async function handleLogout() {
     setCustomer(null);
+    setGuestConfirmed(false);
     await fetch('/api/customer/logout', { method: 'POST' }).catch(() => {});
   }
 
@@ -142,7 +145,9 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
   const totalCents = subtotalCents + taxCents;
 
   const cardOk = card.length >= 12 && expiry.length >= 4 && cvc.length >= 3;
-  const ready = totalQuantity >= MIN_ITEMS && !!slotId && name.trim().length > 0 && EMAIL_RE.test(email) && cardOk;
+  const detailsOk = name.trim().length > 0 && EMAIL_RE.test(email);
+  const accountDecided = !!customer || guestConfirmed;
+  const ready = totalQuantity >= MIN_ITEMS && !!slotId && detailsOk && accountDecided && cardOk;
 
   const lines = chosen.length
     ? chosen.map((it) => ({ label: `${qty[it.id]} × ${it.name}`, amount: money((qty[it.id] || 0) * it.priceCents) }))
@@ -477,121 +482,144 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
 
       <section style={{ padding: '0 44px 46px', maxWidth: 1180, margin: '0 auto' }}>
         <div style={{ marginBottom: 22 }}>
-          <h2 style={{ fontSize: 30, fontWeight: 500, letterSpacing: -0.5, margin: 0 }}>Account</h2>
+          <h2 style={{ fontSize: 30, fontWeight: 500, letterSpacing: -0.5, margin: 0 }}>Your details</h2>
         </div>
-
-        {customer ? (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap', fontSize: 16 }}>
-            <span>
-              Logged in as <strong>{customer.name}</strong> ({customer.email})
-            </span>
-            <button onClick={handleLogout} style={linkButtonStyle}>
-              Log out
-            </button>
-          </div>
-        ) : authMode === 'guest' ? (
-          <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', fontSize: 16 }}>
-            <span>Checking out as a guest.</span>
-            <button onClick={() => setAuthMode('login')} style={linkButtonStyle}>
-              Log in
-            </button>
-            <span>or</span>
-            <button onClick={() => setAuthMode('signup')} style={linkButtonStyle}>
-              create an account
-            </button>
-          </div>
-        ) : (
-          <div style={{ border: `2px solid ${RED}`, padding: '6px 26px 22px', maxWidth: 480 }}>
-            {authMode === 'signup' && (
-              <div style={{ borderBottom: `2px solid ${RED}`, padding: '18px 0 8px' }}>
-                <label style={fieldLabelStyle}>NAME</label>
-                <input style={fieldInputStyle} value={authName} onChange={(e) => setAuthName(e.target.value)} placeholder="First and last" />
-              </div>
-            )}
+        <div style={{ border: `2px solid ${RED}`, padding: '6px 26px 22px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0 32px' }}>
+            <div style={{ borderBottom: `2px solid ${RED}`, padding: '18px 0 8px' }}>
+              <label style={fieldLabelStyle}>NAME</label>
+              <input style={fieldInputStyle} value={name} onChange={(e) => setName(e.target.value)} placeholder="First and last" />
+            </div>
             <div style={{ borderBottom: `2px solid ${RED}`, padding: '18px 0 8px' }}>
               <label style={fieldLabelStyle}>EMAIL</label>
               <input
                 style={fieldInputStyle}
                 type="email"
-                value={authEmail}
-                onChange={(e) => setAuthEmail(e.target.value)}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@email.com"
               />
             </div>
-            <div style={{ padding: '18px 0 8px' }}>
-              <label style={fieldLabelStyle}>PASSWORD</label>
+            <div style={{ borderBottom: `2px solid ${RED}`, padding: '18px 0 8px' }}>
+              <label style={fieldLabelStyle}>PHONE — FOR PICKUP TEXTS</label>
               <input
                 style={fieldInputStyle}
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="(312) 000-0000"
+              />
+            </div>
+          </div>
+
+          {customer ? (
+            <div style={{ padding: '18px 0 4px', display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 15 }}>
+                Logged in as <strong>{customer.name}</strong>
+              </span>
+              <button onClick={handleLogout} style={linkButtonStyle}>
+                Log out
+              </button>
+            </div>
+          ) : guestConfirmed ? (
+            <div style={{ padding: '18px 0 4px', display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 15, opacity: 0.75 }}>Continuing as guest.</span>
+              <button onClick={() => setGuestConfirmed(false)} style={linkButtonStyle}>
+                Change
+              </button>
+            </div>
+          ) : accountFormMode === 'closed' ? (
+            <div style={{ padding: '20px 0 4px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+                <button
+                  onClick={() => setGuestConfirmed(true)}
+                  disabled={!detailsOk}
+                  style={{
+                    padding: '13px 24px',
+                    borderRadius: 100,
+                    border: `3px solid ${RED}`,
+                    background: 'transparent',
+                    color: RED,
+                    fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
+                    fontSize: 13,
+                    fontWeight: 700,
+                    letterSpacing: 1.2,
+                    cursor: detailsOk ? 'pointer' : 'not-allowed',
+                    opacity: detailsOk ? 1 : 0.4,
+                  }}
+                >
+                  CONTINUE AS GUEST
+                </button>
+                <button
+                  onClick={() => setAccountFormMode('signup')}
+                  disabled={!detailsOk}
+                  style={{
+                    padding: '13px 24px',
+                    borderRadius: 100,
+                    border: `3px solid ${RED}`,
+                    background: detailsOk ? RED : 'transparent',
+                    color: detailsOk ? CREAM : RED,
+                    fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
+                    fontSize: 13,
+                    fontWeight: 700,
+                    letterSpacing: 1.2,
+                    cursor: detailsOk ? 'pointer' : 'not-allowed',
+                    opacity: detailsOk ? 1 : 0.4,
+                  }}
+                >
+                  CREATE ACCOUNT
+                </button>
+              </div>
+              {!detailsOk && <div style={{ fontSize: 13, opacity: 0.6 }}>Enter your name and a valid email above first.</div>}
+              <button onClick={() => setAccountFormMode('login')} style={{ ...linkButtonStyle, fontSize: 14 }}>
+                Already have an account? Log in
+              </button>
+            </div>
+          ) : (
+            <div style={{ padding: '20px 0 4px', maxWidth: 320 }}>
+              <label style={fieldLabelStyle}>PASSWORD</label>
+              <input
+                style={{ ...fieldInputStyle, borderBottom: `2px solid ${RED}`, padding: '0 0 8px' }}
                 type="password"
                 value={authPassword}
                 onChange={(e) => setAuthPassword(e.target.value)}
-                placeholder={authMode === 'signup' ? 'At least 8 characters' : 'Your password'}
+                placeholder={accountFormMode === 'signup' ? 'At least 8 characters' : 'Your password'}
+                autoFocus
               />
+              {authError && <div style={{ fontSize: 13, color: RED, marginTop: 10 }}>{authError}</div>}
+              <div style={{ display: 'flex', gap: 18, marginTop: 16, alignItems: 'center', flexWrap: 'wrap' }}>
+                <button
+                  onClick={handleAuthSubmit}
+                  disabled={authSubmitting || !detailsOk}
+                  style={{
+                    padding: '11px 24px',
+                    borderRadius: 100,
+                    border: `3px solid ${RED}`,
+                    background: RED,
+                    color: CREAM,
+                    fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
+                    fontSize: 13,
+                    fontWeight: 700,
+                    letterSpacing: 1.2,
+                    cursor: authSubmitting ? 'not-allowed' : 'pointer',
+                    opacity: authSubmitting ? 0.6 : 1,
+                  }}
+                >
+                  {authSubmitting ? '...' : accountFormMode === 'signup' ? 'CREATE ACCOUNT' : 'LOG IN'}
+                </button>
+                <button
+                  onClick={() => {
+                    setAccountFormMode('closed');
+                    setAuthError(null);
+                    setAuthPassword('');
+                  }}
+                  style={linkButtonStyle}
+                >
+                  Cancel
+                </button>
+              </div>
             </div>
-            {authError && <div style={{ fontSize: 13, color: RED, marginTop: 10 }}>{authError}</div>}
-            <div style={{ display: 'flex', gap: 20, marginTop: 16, alignItems: 'center', flexWrap: 'wrap' }}>
-              <button
-                onClick={handleAuthSubmit}
-                disabled={authSubmitting}
-                style={{
-                  padding: '11px 24px',
-                  borderRadius: 100,
-                  border: `3px solid ${RED}`,
-                  background: RED,
-                  color: CREAM,
-                  fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
-                  fontSize: 13,
-                  fontWeight: 700,
-                  letterSpacing: 1.2,
-                  cursor: authSubmitting ? 'not-allowed' : 'pointer',
-                  opacity: authSubmitting ? 0.6 : 1,
-                }}
-              >
-                {authSubmitting ? '...' : authMode === 'signup' ? 'CREATE ACCOUNT' : 'LOG IN'}
-              </button>
-              <button
-                onClick={() => {
-                  setAuthMode('guest');
-                  setAuthError(null);
-                }}
-                style={linkButtonStyle}
-              >
-                Cancel, continue as guest
-              </button>
-            </div>
-          </div>
-        )}
-      </section>
-
-      <section style={{ padding: '0 44px 46px', maxWidth: 1180, margin: '0 auto' }}>
-        <div style={{ marginBottom: 22 }}>
-          <h2 style={{ fontSize: 30, fontWeight: 500, letterSpacing: -0.5, margin: 0 }}>Your details</h2>
-        </div>
-        <div style={{ border: `2px solid ${RED}`, padding: '6px 26px 22px', display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0 32px' }}>
-          <div style={{ borderBottom: `2px solid ${RED}`, padding: '18px 0 8px' }}>
-            <label style={fieldLabelStyle}>NAME</label>
-            <input style={fieldInputStyle} value={name} onChange={(e) => setName(e.target.value)} placeholder="First and last" />
-          </div>
-          <div style={{ borderBottom: `2px solid ${RED}`, padding: '18px 0 8px' }}>
-            <label style={fieldLabelStyle}>EMAIL</label>
-            <input
-              style={fieldInputStyle}
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@email.com"
-            />
-          </div>
-          <div style={{ borderBottom: `2px solid ${RED}`, padding: '18px 0 8px' }}>
-            <label style={fieldLabelStyle}>PHONE — FOR PICKUP TEXTS</label>
-            <input
-              style={fieldInputStyle}
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="(312) 000-0000"
-            />
-          </div>
+          )}
         </div>
       </section>
 
@@ -691,12 +719,6 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
           </div>
         </div>
       </section>
-
-      <footer style={{ padding: '40px 44px 70px' }}>
-        <div style={{ maxWidth: 1180, margin: '0 auto', fontSize: 15 }}>
-          Need a bigger order? <a href="mailto:hello@kinsco.cafe">Email us</a> for catering trays of 24 and up.
-        </div>
-      </footer>
     </div>
   );
 }
