@@ -38,17 +38,18 @@ export default function DeletePopUpButton({ popUpId, popUpName }: { popUpId: str
         borderRadius: '50%',
         border: `2px solid ${RED}`,
         background: 'transparent',
-        color: RED,
-        fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
-        fontSize: 15,
-        fontWeight: 700,
-        lineHeight: 1,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 0,
         cursor: deleting ? 'not-allowed' : 'pointer',
         opacity: deleting ? 0.5 : 1,
         flex: 'none',
       }}
     >
-      ×
+      <svg width={11} height={11} viewBox="0 0 11 11" fill="none" aria-hidden="true">
+        <path d="M1 1L10 10M10 1L1 10" stroke={RED} strokeWidth={1.6} strokeLinecap="round" />
+      </svg>
     </button>
   );
 }
