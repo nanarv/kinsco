@@ -25,7 +25,7 @@ export default async function EditPopUpPage({ params }: { params: Promise<{ id: 
   if (!popUp) notFound();
 
   return (
-    <div style={{ padding: '44px', maxWidth: 1180, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 48 }}>
+    <div style={{ padding: '28px', maxWidth: 1180, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 32 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 16 }}>
         <h1 style={{ fontSize: 28, fontWeight: 700, margin: 0, letterSpacing: -0.5 }}>{popUp.name}</h1>
         <Link href={`/admin/popups/${popUp.id}/orders`} style={{ fontSize: 13, fontWeight: 700, letterSpacing: 1.2 }}>

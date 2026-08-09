@@ -11,7 +11,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: 24,
-          padding: '18px 44px',
+          padding: '14px 28px',
           borderBottom: `2px solid ${RED}`,
         }}
       >

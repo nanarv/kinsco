@@ -38,8 +38,8 @@ export default async function AdminDashboardPage() {
   const pastPopUps = popUps.filter((p) => p.status === 'past');
 
   return (
-    <div style={{ padding: '44px', maxWidth: 1180, margin: '0 auto' }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 32 }}>
+    <div style={{ padding: '28px', maxWidth: 1180, margin: '0 auto' }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 20 }}>
         <h1 style={{ fontSize: 28, fontWeight: 700, margin: 0, letterSpacing: -0.5 }}>Events</h1>
         <Link
           href="/admin/popups/new"
