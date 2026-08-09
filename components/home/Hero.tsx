@@ -53,12 +53,13 @@ export default function Hero() {
     >
       <Clouds wordmarkRef={wordmarkRef} scrollRef={scrollRef} />
 
+      <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 36, transform: 'translateY(-7vh)' }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         ref={wordmarkRef}
         src="/kinsco-wordmark.png"
         alt="Kinsco"
-        style={{ position: 'relative', zIndex: 1, width: 'min(420px, 62vw)', height: 'auto', display: 'block' }}
+        style={{ width: 'min(448px, 66.15vw)', height: 'auto', display: 'block' }}
       />
 
       {/*
@@ -143,6 +144,7 @@ export default function Hero() {
           fontSize: 15,
           fontWeight: 500,
           letterSpacing: 1.5,
+          transform: 'translateY(5vh)',
         }}
       >
         SCROLL
@@ -157,6 +159,7 @@ export default function Hero() {
           }}
         />
       </a>
+      </div>
     </section>
   );
 }

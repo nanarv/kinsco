@@ -27,7 +27,7 @@ export default function TopNav() {
     >
       <Link href="/" style={{ display: 'block', lineHeight: 0 }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/bunmascot.png" alt="Kinsco home" style={{ height: 44, width: 'auto', display: 'block' }} />
+        <img src="/bunmascot-crown-thicker.png" alt="Kinsco home" style={{ height: 48, width: 'auto', display: 'block' }} />
       </Link>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 28 }}>

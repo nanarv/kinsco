@@ -154,7 +154,7 @@ export default function Clouds({ wordmarkRef, scrollRef }: CloudsProps) {
         height={90}
         viewBox="0 0 100 100"
         fill="none"
-        style={{ position: 'absolute', top: '8%', right: '6%', opacity: 0.75, zIndex: 1 }}
+        style={{ position: 'absolute', top: '3%', right: '6%', opacity: 0.75, zIndex: 1 }}
       >
         <circle cx="50" cy="50" r="42" stroke={RED} strokeWidth={5} fill={CREAM} />
       </svg>
