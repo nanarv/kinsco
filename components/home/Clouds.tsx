@@ -102,17 +102,16 @@ function measureRelative(container: HTMLElement, target: HTMLElement): ExcludeRe
 interface CloudsProps {
   wordmarkRef: RefObject<HTMLElement | null>;
   scrollRef: RefObject<HTMLElement | null>;
+  mascotRef: RefObject<HTMLElement | null>;
 }
 
 /** Decorative, non-interactive: drifting line-drawing clouds + a fixed sun, sitting
- * behind the mascot in the home hero. Clouds are allowed to cross behind the mascot
- * (its line-art has natural gaps, so that reads fine), but are masked out entirely
- * wherever the wordmark or the scroll link/caret actually render — measured live via
- * refs rather than guessed, since their exact position/size depends on viewport width.
- * Callers must give sibling content a higher z-index — this component's root is
- * pinned to zIndex 0. Purely cosmetic, so hidden from screen readers and never
- * intercepts clicks. */
-export default function Clouds({ wordmarkRef, scrollRef }: CloudsProps) {
+ * behind the home hero's content. Masked out entirely wherever the wordmark, mascot,
+ * or the scroll link/caret actually render — measured live via refs rather than
+ * guessed, since their exact position/size depends on viewport width. Callers must
+ * give sibling content a higher z-index — this component's root is pinned to zIndex
+ * 0. Purely cosmetic, so hidden from screen readers and never intercepts clicks. */
+export default function Clouds({ wordmarkRef, scrollRef, mascotRef }: CloudsProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [excludeRects, setExcludeRects] = useState<ExcludeRect[]>([]);
   const maskId = useId();
@@ -122,13 +121,18 @@ export default function Clouds({ wordmarkRef, scrollRef }: CloudsProps) {
       const container = containerRef.current;
       const wordmark = wordmarkRef.current;
       const scroll = scrollRef.current;
-      if (!container || !wordmark || !scroll) return;
-      setExcludeRects([measureRelative(container, wordmark), measureRelative(container, scroll)]);
+      const mascot = mascotRef.current;
+      if (!container || !wordmark || !scroll || !mascot) return;
+      setExcludeRects([
+        measureRelative(container, wordmark),
+        measureRelative(container, scroll),
+        measureRelative(container, mascot),
+      ]);
     }
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, [wordmarkRef, scrollRef]);
+  }, [wordmarkRef, scrollRef, mascotRef]);
 
   return (
     <div

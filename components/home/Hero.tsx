@@ -30,6 +30,7 @@ export default function Hero() {
   const [held, setHeld] = useState(0);
   const wordmarkRef = useRef<HTMLImageElement>(null);
   const scrollRef = useRef<HTMLAnchorElement>(null);
+  const mascotRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const timer = setInterval(() => setHeld((h) => h + 1), COOKIE_INTERVAL_MS);
@@ -51,7 +52,7 @@ export default function Hero() {
         padding: '0 44px',
       }}
     >
-      <Clouds wordmarkRef={wordmarkRef} scrollRef={scrollRef} />
+      <Clouds wordmarkRef={wordmarkRef} scrollRef={scrollRef} mascotRef={mascotRef} />
 
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -70,6 +71,7 @@ export default function Hero() {
         the held-cookie window/arms overlay stay aligned to the original artwork.
       */}
       <div
+        ref={mascotRef}
         style={{
           position: 'relative',
           zIndex: 1,
