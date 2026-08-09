@@ -74,13 +74,31 @@ function FloatingCloud({ size, top, duration, delay, opacity, variant }: CloudCo
   );
 }
 
+// The wordmark, mascot, and scroll-caret are all centered in this middle column —
+// masking the clouds layer out here (rather than just relying on z-index) avoids
+// clouds visibly showing through the transparent negative space in that line-art,
+// since z-index only hides clouds behind *opaque* pixels, not the whole silhouette.
+const CENTER_MASK =
+  'linear-gradient(to right, black 0%, black 15%, transparent 20%, transparent 80%, black 85%, black 100%)';
+
 /** Decorative, non-interactive: drifting line-drawing clouds + a fixed sun, sitting
  * behind the wordmark/mascot in the home hero (callers must give sibling content a
  * higher z-index — this component's root is pinned to zIndex 0). Purely cosmetic, so
  * hidden from screen readers and never intercepts clicks. */
 export default function Clouds() {
   return (
-    <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }} aria-hidden="true">
+    <div
+      style={{
+        position: 'absolute',
+        inset: 0,
+        overflow: 'hidden',
+        pointerEvents: 'none',
+        zIndex: 0,
+        maskImage: CENTER_MASK,
+        WebkitMaskImage: CENTER_MASK,
+      }}
+      aria-hidden="true"
+    >
       <svg
         width={90}
         height={90}
