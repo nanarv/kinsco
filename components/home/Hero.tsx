@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CREAM } from '@/lib/theme';
 import Clouds from './Clouds';
 
@@ -28,6 +28,8 @@ const COOKIE_INTERVAL_MS = 1000;
 
 export default function Hero() {
   const [held, setHeld] = useState(0);
+  const wordmarkRef = useRef<HTMLImageElement>(null);
+  const scrollRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
     const timer = setInterval(() => setHeld((h) => h + 1), COOKIE_INTERVAL_MS);
@@ -49,10 +51,11 @@ export default function Hero() {
         padding: '0 44px',
       }}
     >
-      <Clouds />
+      <Clouds wordmarkRef={wordmarkRef} scrollRef={scrollRef} />
 
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
+        ref={wordmarkRef}
         src="/kinsco-wordmark.png"
         alt="Kinsco"
         style={{ position: 'relative', zIndex: 1, width: 'min(420px, 62vw)', height: 'auto', display: 'block' }}
@@ -127,6 +130,7 @@ export default function Hero() {
       </div>
 
       <a
+        ref={scrollRef}
         href="#build"
         style={{
           position: 'relative',

@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { RED } from '@/lib/theme';
+import { useEffect, useId, useRef, useState, type RefObject } from 'react';
+import { RED, CREAM } from '@/lib/theme';
 
 // Two distinct puffy outlines, no fill — matching the line-drawing reference.
 const CLOUD_PATH_A =
@@ -74,31 +74,85 @@ function FloatingCloud({ size, top, duration, delay, opacity, variant }: CloudCo
   );
 }
 
-// The wordmark, mascot, and scroll-caret are all centered in this middle column —
-// masking the clouds layer out here (rather than just relying on z-index) avoids
-// clouds visibly showing through the transparent negative space in that line-art,
-// since z-index only hides clouds behind *opaque* pixels, not the whole silhouette.
-const CENTER_MASK =
-  'linear-gradient(to right, black 0%, black 15%, transparent 20%, transparent 80%, black 85%, black 100%)';
+// Fractional (0-1) rect relative to the clouds container's own box — feeds directly
+// into an SVG mask's objectBoundingBox coordinate space.
+interface ExcludeRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+const PADDING_FRACTION = 0.06; // small buffer around the measured element so the
+// exclusion doesn't hug its edge pixel-for-pixel
+
+function measureRelative(container: HTMLElement, target: HTMLElement): ExcludeRect {
+  const c = container.getBoundingClientRect();
+  const t = target.getBoundingClientRect();
+  const padX = (t.width / c.width) * PADDING_FRACTION;
+  const padY = (t.height / c.height) * PADDING_FRACTION;
+  return {
+    x: (t.left - c.left) / c.width - padX,
+    y: (t.top - c.top) / c.height - padY,
+    width: t.width / c.width + padX * 2,
+    height: t.height / c.height + padY * 2,
+  };
+}
+
+interface CloudsProps {
+  wordmarkRef: RefObject<HTMLElement | null>;
+  scrollRef: RefObject<HTMLElement | null>;
+}
 
 /** Decorative, non-interactive: drifting line-drawing clouds + a fixed sun, sitting
- * behind the wordmark/mascot in the home hero (callers must give sibling content a
- * higher z-index — this component's root is pinned to zIndex 0). Purely cosmetic, so
- * hidden from screen readers and never intercepts clicks. */
-export default function Clouds() {
+ * behind the mascot in the home hero. Clouds are allowed to cross behind the mascot
+ * (its line-art has natural gaps, so that reads fine), but are masked out entirely
+ * wherever the wordmark or the scroll link/caret actually render — measured live via
+ * refs rather than guessed, since their exact position/size depends on viewport width.
+ * Callers must give sibling content a higher z-index — this component's root is
+ * pinned to zIndex 0. Purely cosmetic, so hidden from screen readers and never
+ * intercepts clicks. */
+export default function Clouds({ wordmarkRef, scrollRef }: CloudsProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [excludeRects, setExcludeRects] = useState<ExcludeRect[]>([]);
+  const maskId = useId();
+
+  useEffect(() => {
+    function measure() {
+      const container = containerRef.current;
+      const wordmark = wordmarkRef.current;
+      const scroll = scrollRef.current;
+      if (!container || !wordmark || !scroll) return;
+      setExcludeRects([measureRelative(container, wordmark), measureRelative(container, scroll)]);
+    }
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [wordmarkRef, scrollRef]);
+
   return (
     <div
+      ref={containerRef}
       style={{
         position: 'absolute',
         inset: 0,
         overflow: 'hidden',
         pointerEvents: 'none',
         zIndex: 0,
-        maskImage: CENTER_MASK,
-        WebkitMaskImage: CENTER_MASK,
+        mask: excludeRects.length ? `url(#${maskId})` : undefined,
+        WebkitMask: excludeRects.length ? `url(#${maskId})` : undefined,
       }}
       aria-hidden="true"
     >
+      <svg width="0" height="0" style={{ position: 'absolute' }}>
+        <mask id={maskId} maskContentUnits="objectBoundingBox">
+          <rect x={0} y={0} width={1} height={1} fill="white" />
+          {excludeRects.map((r, i) => (
+            <rect key={i} x={r.x} y={r.y} width={r.width} height={r.height} fill="black" />
+          ))}
+        </mask>
+      </svg>
+
       <svg
         width={90}
         height={90}
@@ -106,7 +160,7 @@ export default function Clouds() {
         fill="none"
         style={{ position: 'absolute', top: '8%', right: '6%', opacity: 0.75 }}
       >
-        <circle cx="50" cy="50" r="42" stroke={RED} strokeWidth={5} />
+        <circle cx="50" cy="50" r="42" stroke={RED} strokeWidth={5} fill={CREAM} />
       </svg>
       {CLOUD_CONFIGS.map((cloud, i) => (
         <FloatingCloud key={i} {...cloud} />
