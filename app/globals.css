@@ -60,6 +60,15 @@ button {
   }
 }
 
+@keyframes cloud-drift {
+  from {
+    transform: translateX(-35vw);
+  }
+  to {
+    transform: translateX(135vw);
+  }
+}
+
 @keyframes piecePopIn {
   0% {
     transform: translate(-50%, -50%) scale(0.4);

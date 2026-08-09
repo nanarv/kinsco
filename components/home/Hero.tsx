@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { CREAM } from '@/lib/theme';
+import Clouds from './Clouds';
 
 const HELD_COOKIES = [
   '/photo-dalgona.png',
@@ -48,11 +49,13 @@ export default function Hero() {
         padding: '0 44px',
       }}
     >
+      <Clouds />
+
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/kinsco-wordmark.png"
         alt="Kinsco"
-        style={{ position: 'relative', width: 'min(420px, 62vw)', height: 'auto', display: 'block' }}
+        style={{ position: 'relative', zIndex: 1, width: 'min(420px, 62vw)', height: 'auto', display: 'block' }}
       />
 
       {/*
@@ -66,6 +69,7 @@ export default function Hero() {
       <div
         style={{
           position: 'relative',
+          zIndex: 1,
           width: 'min(240px, 34vw, 30vh)',
           height: 'calc(min(240px, 34vw, 30vh) * 1.414)',
           overflow: 'hidden',
@@ -126,6 +130,7 @@ export default function Hero() {
         href="#build"
         style={{
           position: 'relative',
+          zIndex: 1,
           textDecoration: 'none',
           display: 'flex',
           flexDirection: 'column',
