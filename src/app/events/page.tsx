@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { RED } from '@/lib/theme';
-import EventCardStack, { type EventCardData } from '@/components/events/EventCardStack';
+import EventCardStack, { type EventCardData } from '@/components/features/events/EventCardStack';
 import type { EventStatus } from '@/lib/events';
 
 export const dynamic = 'force-dynamic';

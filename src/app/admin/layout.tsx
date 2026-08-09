@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { RED } from '@/lib/theme';
-import LogoutButton from '@/components/admin/LogoutButton';
+import LogoutButton from '@/components/features/admin/LogoutButton';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (

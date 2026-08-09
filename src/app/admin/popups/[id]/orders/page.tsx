@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { RED, CREAM } from '@/lib/theme';
-import CancelOrderButton from '@/components/admin/CancelOrderButton';
+import CancelOrderButton from '@/components/features/admin/CancelOrderButton';
 
 export const dynamic = 'force-dynamic';
 

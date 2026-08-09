@@ -315,7 +315,7 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
           {popUp.name}
         </h1>
 
-        <p style={{ fontSize: 18, lineHeight: 1.15, margin: 0, maxWidth: '68ch' }}>
+        <p style={{ fontSize: 18, lineHeight: 1.15, margin: 0 }}>
           Kinsco is a Chicago-based bakery built by students, reimagining everyday pastries through unique flavors.
           Our pastries are designed to be shared, bringing people together through food, culture, and experience.
         </p>
@@ -324,7 +324,7 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.15 }}>Kinsco&apos;s Pre-order Policies</div>
-          <ul style={{ margin: 0, paddingLeft: 20, fontSize: 18, lineHeight: 1.15, maxWidth: '68ch', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <ul style={{ margin: 0, paddingLeft: 20, fontSize: 18, lineHeight: 1.15, display: 'flex', flexDirection: 'column', gap: 0 }}>
             <li>Please arrive before the final pick-up time. Orders not picked up within the window may be forfeited.</li>
             <li>All sales are final. No refunds or cancellations.</li>
             <li>Enjoy your pastries. We hope you love every bite, and thank you for supporting Kinsco.</li>
@@ -344,6 +344,7 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
                 key={s.id}
                 onClick={() => setSlotId(s.id)}
                 style={{
+                  flex: '1 1 160px',
                   padding: '13px 22px',
                   borderRadius: 100,
                   border: `3px solid ${RED}`,
@@ -352,6 +353,7 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
                   fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
                   fontSize: 15,
                   fontWeight: 500,
+                  textAlign: 'center',
                   cursor: 'pointer',
                   transition: 'background 0.2s ease, color 0.2s ease',
                 }}
@@ -363,7 +365,7 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
           {slots.length === 0 && <div style={{ fontSize: 15, opacity: 0.7 }}>No pickup windows have been set for this event yet.</div>}
         </div>
 
-        <div style={{ fontSize: 18, lineHeight: 1.15, maxWidth: '68ch', marginTop: 24 }}>
+        <div style={{ fontSize: 18, lineHeight: 1.15, marginTop: 24 }}>
           <div>
             <span style={{ fontWeight: 700 }}>Date:</span> {popUp.eventDate}
           </div>

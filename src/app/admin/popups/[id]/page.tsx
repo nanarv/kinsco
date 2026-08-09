@@ -2,9 +2,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { RED } from '@/lib/theme';
-import PopUpForm from '@/components/admin/PopUpForm';
-import FeaturedItemsManager from '@/components/admin/FeaturedItemsManager';
-import PickupSlotsManager from '@/components/admin/PickupSlotsManager';
+import PopUpForm from '@/components/features/admin/PopUpForm';
+import FeaturedItemsManager from '@/components/features/admin/FeaturedItemsManager';
+import PickupSlotsManager from '@/components/features/admin/PickupSlotsManager';
 
 export const dynamic = 'force-dynamic';
 

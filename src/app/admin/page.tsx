@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { RED, CREAM } from '@/lib/theme';
-import DeletePopUpButton from '@/components/admin/DeletePopUpButton';
+import DeletePopUpButton from '@/components/features/admin/DeletePopUpButton';
 
 export const dynamic = 'force-dynamic';
 

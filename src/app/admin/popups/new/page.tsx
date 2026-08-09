@@ -1,4 +1,4 @@
-import PopUpForm from '@/components/admin/PopUpForm';
+import PopUpForm from '@/components/features/admin/PopUpForm';
 
 export default function NewPopUpPage() {
   return (

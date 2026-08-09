@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { RED } from '@/lib/theme';
-import GalleryGrid from '@/components/gallery/GalleryGrid';
+import GalleryGrid from '@/components/features/gallery/GalleryGrid';
 
 export default function GalleryPage() {
   return (

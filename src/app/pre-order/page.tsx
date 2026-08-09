@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 import { prisma } from '@/lib/prisma';
 import { CUSTOMER_SESSION_COOKIE, getCurrentCustomer, publicCustomer } from '@/lib/customerAuth';
-import PreorderForm from '@/components/preorder/PreorderForm';
+import PreorderForm from '@/components/features/preorder/PreorderForm';
 
 export const dynamic = 'force-dynamic';
 

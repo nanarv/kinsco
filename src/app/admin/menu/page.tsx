@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { RED } from '@/lib/theme';
-import MenuItemForm from '@/components/admin/MenuItemForm';
+import MenuItemForm from '@/components/features/admin/MenuItemForm';
 
 export const dynamic = 'force-dynamic';
 

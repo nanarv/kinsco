@@ -1,6 +1,6 @@
-import Hero from '@/components/home/Hero';
-import CookieBuilder from '@/components/builder/CookieBuilder';
-import GalleryGrid from '@/components/gallery/GalleryGrid';
+import Hero from '@/components/features/home/Hero';
+import CookieBuilder from '@/components/features/builder/CookieBuilder';
+import GalleryGrid from '@/components/features/gallery/GalleryGrid';
 
 export default function Home() {
   return (

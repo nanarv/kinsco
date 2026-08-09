@@ -53,4 +53,4 @@ homepage/.thumbnail/
 /CLAUDE.md
 /.claude/
 
-/lib/generated/prisma
+/src/lib/generated/prisma

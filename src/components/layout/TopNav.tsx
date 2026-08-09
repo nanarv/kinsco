@@ -6,7 +6,7 @@ import { RED } from '@/lib/theme';
 
 const LINKS = [
   { href: '/events', label: 'Events' },
-  { href: '/feedback', label: 'Feedback' },
+  { href: '/feedback', label: 'Contact' },
 ];
 
 export default function TopNav() {

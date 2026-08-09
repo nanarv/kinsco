@@ -1,4 +1,4 @@
-import FeedbackForm from '@/components/feedback/FeedbackForm';
+import FeedbackForm from '@/components/features/feedback/FeedbackForm';
 
 export default function FeedbackPage() {
   return (
