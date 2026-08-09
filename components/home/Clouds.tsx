@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { RED, CREAM } from '@/lib/theme';
 
 // Two distinct puffy outlines, no fill — matching the line-drawing reference.
@@ -30,7 +30,7 @@ function CloudSvg({ size, variant }: { size: number; variant: CloudVariant }) {
 interface CloudConfig {
   size: number;
   top: number; // percent, must already sit in a safe zone (above the wordmark or
-  // below the mascot) for the default/no-JS-yet render
+  // below the scroll link) for the default/no-JS-yet render
   duration: string;
   delay: string;
   opacity: number;
@@ -49,7 +49,8 @@ const MAX_TOP_PCT = 97;
 const BAND_BUFFER_PCT = 3;
 
 // The forbidden vertical band (as a fraction 0-100 of the clouds container's height)
-// spanning from the top of the wordmark to the bottom of the mascot.
+// spanning from the top of the wordmark to the bottom of the scroll link/caret —
+// covers the mascot in between too, since it sits between those two.
 interface ForbiddenBand {
   start: number;
   end: number;
@@ -57,8 +58,8 @@ interface ForbiddenBand {
 
 /** Picks a random top % strictly above `band.start` or strictly below `band.end`
  * (weighted by how much room each side has), so a cloud never needs to cross the
- * wordmark/mascot column at all — avoids the "pops in/out" look of masking a cloud
- * mid-flight. Falls back to the full range if the band isn't measured yet. */
+ * wordmark/mascot/scroll column at all — avoids the "pops in/out" look of clipping a
+ * cloud mid-flight. Falls back to the full range if the band isn't measured yet. */
 function randomTop(band: ForbiddenBand | null): number {
   if (!band) return MIN_TOP_PCT + Math.random() * (MAX_TOP_PCT - MIN_TOP_PCT);
 
@@ -109,94 +110,45 @@ function FloatingCloud({ size, top, duration, delay, opacity, variant, band }: C
   );
 }
 
-// Fractional (0-1) rect relative to the clouds container's own box — feeds directly
-// into an SVG mask's objectBoundingBox coordinate space.
-interface ExcludeRect {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-const PADDING_FRACTION = 0.15; // small buffer around the measured element so the
-// exclusion doesn't hug its edge pixel-for-pixel
-
-function measureRelative(container: HTMLElement, target: HTMLElement): ExcludeRect {
-  const c = container.getBoundingClientRect();
-  const t = target.getBoundingClientRect();
-  const padX = (t.width / c.width) * PADDING_FRACTION;
-  const padY = (t.height / c.height) * PADDING_FRACTION;
-  return {
-    x: (t.left - c.left) / c.width - padX,
-    y: (t.top - c.top) / c.height - padY,
-    width: t.width / c.width + padX * 2,
-    height: t.height / c.height + padY * 2,
-  };
-}
-
 interface CloudsProps {
   wordmarkRef: RefObject<HTMLElement | null>;
   scrollRef: RefObject<HTMLElement | null>;
-  mascotRef: RefObject<HTMLElement | null>;
 }
 
 /** Decorative, non-interactive: drifting line-drawing clouds + a fixed sun, sitting
  * behind the home hero's content. Clouds are only ever positioned above the wordmark
- * or below the mascot (never in between), so they never need to cross that column at
- * all — measured live via refs since the exact split point depends on viewport width.
- * The scroll link/caret sits within the "below mascot" zone but is much narrower, so
- * it still gets its own precise mask rather than a full vertical band. Callers must
- * give sibling content a higher z-index — this component's root is pinned to zIndex
- * 0. Purely cosmetic, so hidden from screen readers and never intercepts clicks. */
-export default function Clouds({ wordmarkRef, scrollRef, mascotRef }: CloudsProps) {
+ * or below the scroll link/caret — never in between — so they never need to cross
+ * the wordmark/mascot/scroll column at all (avoids clipping a cloud's silhouette
+ * mid-flight, which looked like a stray box). Measured live via refs since the exact
+ * split point depends on viewport width. Callers must give sibling content a higher
+ * z-index — this component's root is pinned to zIndex 0. Purely cosmetic, so hidden
+ * from screen readers and never intercepts clicks. */
+export default function Clouds({ wordmarkRef, scrollRef }: CloudsProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [scrollRect, setScrollRect] = useState<ExcludeRect | null>(null);
   const [band, setBand] = useState<ForbiddenBand | null>(null);
-  const maskId = useId();
 
   useEffect(() => {
     function measure() {
       const container = containerRef.current;
       const wordmark = wordmarkRef.current;
       const scroll = scrollRef.current;
-      const mascot = mascotRef.current;
-      if (!container || !wordmark || !scroll || !mascot) return;
+      if (!container || !wordmark || !scroll) return;
 
       const c = container.getBoundingClientRect();
       const w = wordmark.getBoundingClientRect();
-      const m = mascot.getBoundingClientRect();
+      const s = scroll.getBoundingClientRect();
       setBand({
         start: ((w.top - c.top) / c.height) * 100,
-        end: ((m.bottom - c.top) / c.height) * 100,
+        end: ((s.bottom - c.top) / c.height) * 100,
       });
-      setScrollRect(measureRelative(container, scroll));
     }
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, [wordmarkRef, scrollRef, mascotRef]);
+  }, [wordmarkRef, scrollRef]);
 
   return (
-    <div
-      ref={containerRef}
-      style={{
-        position: 'absolute',
-        inset: 0,
-        overflow: 'hidden',
-        pointerEvents: 'none',
-        zIndex: 0,
-        mask: scrollRect ? `url(#${maskId})` : undefined,
-        WebkitMask: scrollRect ? `url(#${maskId})` : undefined,
-      }}
-      aria-hidden="true"
-    >
-      <svg width="0" height="0" style={{ position: 'absolute' }}>
-        <mask id={maskId} maskContentUnits="objectBoundingBox">
-          <rect x={0} y={0} width={1} height={1} fill="white" />
-          {scrollRect && <rect x={scrollRect.x} y={scrollRect.y} width={scrollRect.width} height={scrollRect.height} fill="black" />}
-        </mask>
-      </svg>
-
+    <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }} aria-hidden="true" ref={containerRef}>
       <svg
         width={90}
         height={90}
