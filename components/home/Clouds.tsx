@@ -19,7 +19,7 @@ function CloudSvg({ size, variant }: { size: number; variant: CloudVariant }) {
       <path
         d={variant === 'a' ? CLOUD_PATH_A : CLOUD_PATH_B}
         stroke={RED}
-        strokeWidth={2}
+        strokeWidth={4}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
