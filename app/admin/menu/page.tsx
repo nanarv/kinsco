@@ -11,7 +11,7 @@ export default async function AdminMenuPage() {
     <div style={{ padding: '44px', maxWidth: 1180, margin: '0 auto' }}>
       <h1 style={{ fontSize: 28, fontWeight: 700, margin: '0 0 8px', letterSpacing: -0.5 }}>Menu items</h1>
       <p style={{ fontSize: 14, opacity: 0.7, margin: '0 0 32px' }}>
-        Global catalog — shared across every pop-up. Deactivate an item instead of deleting it if it&apos;s ever been
+        Global catalog — shared across every event. Deactivate an item instead of deleting it if it&apos;s ever been
         ordered.
       </p>
 

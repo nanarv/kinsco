@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { RED, CREAM } from '@/lib/theme';
@@ -47,57 +46,51 @@ export default async function AdminOrdersPage({ params }: { params: Promise<{ id
           EXPORT CSV
         </a>
       </div>
-      <Link href={`/admin/popups/${popUp.id}`} style={{ fontSize: 13, fontWeight: 700, letterSpacing: 1.2 }}>
-        ← BACK TO POP-UP
-      </Link>
-
-      <div style={{ marginTop: 32, display: 'flex', flexDirection: 'column' }}>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: '1.5fr 1fr 1fr 2fr 1fr 1fr auto',
-            gap: 12,
-            fontSize: 10,
-            fontWeight: 700,
-            letterSpacing: 1.2,
-            padding: '0 0 10px',
-            borderBottom: `2px solid ${RED}`,
-          }}
-        >
-          <div>CUSTOMER</div>
-          <div>PICKUP CODE</div>
-          <div>SLOT</div>
-          <div>ITEMS</div>
-          <div>TOTAL</div>
-          <div>STATUS</div>
-          <div />
+      {/* One shared grid for the header + every row, not a separate grid per row —
+          otherwise each row's fr columns resolve to different pixel widths depending
+          on that row's own content (e.g. long wrapped item text), and columns drift
+          out of alignment with the header. Row "wrappers" use display:contents so
+          their cells join this single grid directly. */}
+      <div style={{ marginTop: 32, display: 'grid', gridTemplateColumns: '1.5fr 1fr 1fr 2fr 1fr 1fr auto', gap: 12 }}>
+        <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.2, paddingBottom: 10, borderBottom: `2px solid ${RED}` }}>
+          CUSTOMER
         </div>
+        <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.2, paddingBottom: 10, borderBottom: `2px solid ${RED}` }}>
+          PICKUP CODE
+        </div>
+        <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.2, paddingBottom: 10, borderBottom: `2px solid ${RED}` }}>SLOT</div>
+        <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.2, paddingBottom: 10, borderBottom: `2px solid ${RED}` }}>
+          ITEMS
+        </div>
+        <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.2, paddingBottom: 10, borderBottom: `2px solid ${RED}` }}>
+          TOTAL
+        </div>
+        <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.2, paddingBottom: 10, borderBottom: `2px solid ${RED}` }}>
+          STATUS
+        </div>
+        <div style={{ paddingBottom: 10, borderBottom: `2px solid ${RED}` }} />
+
         {popUp.orders.map((o) => (
-          <div
-            key={o.id}
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1.5fr 1fr 1fr 2fr 1fr 1fr auto',
-              gap: 12,
-              alignItems: 'center',
-              padding: '14px 0',
-              borderBottom: `1px solid ${RED}`,
-              fontSize: 14,
-            }}
-          >
-            <div>
+          <div key={o.id} style={{ display: 'contents' }}>
+            <div style={{ fontSize: 14, padding: '14px 0', borderBottom: `1px solid ${RED}` }}>
               <div style={{ fontWeight: 500 }}>{o.customerName}</div>
               <div style={{ fontSize: 12, opacity: 0.7 }}>{o.customerEmail}</div>
             </div>
-            <div>{o.pickupCode}</div>
-            <div>{o.pickupSlot.label}</div>
-            <div style={{ fontSize: 13 }}>{o.items.map((i) => `${i.nameSnapshot} x${i.quantity}`).join(', ')}</div>
-            <div>{money(o.totalCents)}</div>
-            <div>{o.status}</div>
-            <div>{o.status !== 'CANCELED' && <CancelOrderButton orderId={o.id} />}</div>
+            <div style={{ fontSize: 14, padding: '14px 0', borderBottom: `1px solid ${RED}` }}>{o.pickupCode}</div>
+            <div style={{ fontSize: 14, padding: '14px 0', borderBottom: `1px solid ${RED}` }}>{o.pickupSlot.label}</div>
+            <div style={{ fontSize: 13, padding: '14px 0', borderBottom: `1px solid ${RED}` }}>
+              {o.items.map((i) => `${i.nameSnapshot} x${i.quantity}`).join(', ')}
+            </div>
+            <div style={{ fontSize: 14, padding: '14px 0', borderBottom: `1px solid ${RED}` }}>{money(o.totalCents)}</div>
+            <div style={{ fontSize: 14, padding: '14px 0', borderBottom: `1px solid ${RED}` }}>{o.status}</div>
+            <div style={{ fontSize: 14, padding: '14px 0', borderBottom: `1px solid ${RED}` }}>
+              {o.status !== 'CANCELED' && <CancelOrderButton orderId={o.id} />}
+            </div>
           </div>
         ))}
-        {popUp.orders.length === 0 && <div style={{ fontSize: 14, opacity: 0.6, padding: '20px 0' }}>No orders yet.</div>}
+        {popUp.orders.length === 0 && (
+          <div style={{ gridColumn: '1 / -1', fontSize: 14, opacity: 0.6, padding: '20px 0' }}>No orders yet.</div>
+        )}
       </div>
     </div>
   );

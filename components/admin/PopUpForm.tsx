@@ -157,7 +157,7 @@ export default function PopUpForm({ popUp }: PopUpFormProps) {
           opacity: saving ? 0.6 : 1,
         }}
       >
-        {saving ? 'SAVING...' : popUp ? 'SAVE CHANGES' : 'CREATE POP-UP'}
+        {saving ? 'SAVING...' : popUp ? 'SAVE CHANGES' : 'CREATE EVENT'}
       </button>
     </form>
   );
