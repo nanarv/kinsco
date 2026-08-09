@@ -48,7 +48,7 @@ export default function EventCardStack({ events }: { events: EventCardData[] }) 
             <div
               onClick={() => setOpenId((prev) => (prev === e.id ? null : e.id))}
               style={{
-                border: `3px solid ${RED}`,
+                border: `2px solid ${RED}`,
                 borderRadius: 34,
                 background: CREAM,
                 padding: '30px 36px 22px',

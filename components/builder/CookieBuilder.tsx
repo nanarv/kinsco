@@ -298,14 +298,14 @@ export default function CookieBuilder() {
   return (
     <section id="build" style={{ position: 'relative', padding: '40px 44px 90px' }}>
       {/* eslint-disable @next/next/no-img-element */}
-      <img src="/ic-whisk.png" alt="" style={{ position: 'absolute', left: '3%', top: 90, width: 82, zIndex: 0 }} />
+      <img src="/ic-whisk-new.png" alt="" style={{ position: 'absolute', left: 'calc(3% + 8px)', top: 90, width: 93, zIndex: 0 }} />
       <img
-        src="/ic-rollingpin.png"
+        src="/ic-rollingpin-new.png"
         alt=""
-        style={{ position: 'absolute', left: '2%', top: 470, width: 150, zIndex: 0 }}
+        style={{ position: 'absolute', left: 'calc(2% + 8px)', top: 470, width: 122, zIndex: 0 }}
       />
-      <img src="/ic-milk.png" alt="" style={{ position: 'absolute', right: '4%', top: 110, width: 70, zIndex: 0 }} />
-      <img src="/ic-eggs.png" alt="" style={{ position: 'absolute', right: '3%', top: 480, width: 128, zIndex: 0 }} />
+      <img src="/ic-milk-new.png" alt="" style={{ position: 'absolute', right: 'calc(4% + 20px)', top: 110, width: 57, zIndex: 0 }} />
+      <img src="/ic-eggs-new.png" alt="" style={{ position: 'absolute', right: 'calc(3% + 80px)', top: 450, width: 85, zIndex: 0 }} />
       {/* eslint-enable @next/next/no-img-element */}
 
       <div
@@ -381,8 +381,9 @@ export default function CookieBuilder() {
           position: 'relative',
           zIndex: 1,
           display: 'block',
-          width: 'min(450px, 36%)',
+          width: 'min(436.5px, 34.92%)',
           margin: '-150px auto 40px',
+          transform: 'translateX(-5px)',
         }}
       />
 

@@ -38,7 +38,7 @@ export default function FeedbackForm() {
 
   return (
     <form onSubmit={handleSubmit}>
-      <div style={{ border: `2px solid ${RED}`, padding: '38px 40px' }}>
+      <div style={{ border: `2px solid ${RED}`, borderRadius: 34, padding: '38px 40px' }}>
         <textarea
           value={message}
           onChange={(e) => setMessage(e.target.value)}
