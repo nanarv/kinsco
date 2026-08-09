@@ -149,6 +149,19 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
   const accountDecided = !!customer || guestConfirmed;
   const ready = totalQuantity >= MIN_ITEMS && !!slotId && detailsOk && accountDecided && cardOk;
 
+  const missingRequirement =
+    totalQuantity < MIN_ITEMS
+      ? `Add at least ${MIN_ITEMS} pastries.`
+      : !slotId
+        ? 'Choose a pickup window.'
+        : !detailsOk
+          ? 'Enter your name and a valid email.'
+          : !accountDecided
+            ? 'Choose "Continue as guest" or create an account above.'
+            : !cardOk
+              ? 'Fill in your card details.'
+              : '';
+
   const lines = chosen.length
     ? chosen.map((it) => ({ label: `${qty[it.id]} × ${it.name}`, amount: money((qty[it.id] || 0) * it.priceCents) }))
     : [{ label: 'Nothing selected yet', amount: '—' }];
@@ -676,6 +689,9 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
           >
             {submitting ? 'PLACING ORDER...' : 'PLACE PRE-ORDER'}
           </button>
+          {!ready && !submitting && (
+            <div style={{ fontSize: 13, opacity: 0.6, marginTop: 12 }}>{missingRequirement}</div>
+          )}
           {submitError && <div style={{ fontSize: 14, color: RED, marginTop: 12 }}>{submitError}</div>}
         </div>
 
