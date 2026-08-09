@@ -16,11 +16,11 @@ export default async function PreorderPage({
     ? await prisma.popUp.findUnique({ where: { slug: event } })
     : null;
 
-  // Falls back to the first open/few event if the slug is missing/invalid/no longer
+  // Falls back to the first open event if the slug is missing/invalid/no longer
   // orderable — matches the design handoff's own componentDidMount fallback behavior.
-  if (!popUp || (popUp.status !== 'open' && popUp.status !== 'few')) {
+  if (!popUp || popUp.status !== 'open') {
     popUp = await prisma.popUp.findFirst({
-      where: { status: { in: ['open', 'few'] } },
+      where: { status: 'open' },
       orderBy: { sortOrder: 'asc' },
     });
   }

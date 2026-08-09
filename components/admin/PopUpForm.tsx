@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { RED, CREAM } from '@/lib/theme';
 
-const STATUSES = ['draft', 'open', 'few', 'walkup', 'soldout', 'past'] as const;
+const STATUSES = ['draft', 'open', 'walkup', 'past'] as const;
 
 interface PopUpFormProps {
   popUp?: {

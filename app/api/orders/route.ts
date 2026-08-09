@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
   }
 
   const popUp = await prisma.popUp.findUnique({ where: { slug: popUpSlug } });
-  if (!popUp || (popUp.status !== 'open' && popUp.status !== 'few')) {
+  if (!popUp || popUp.status !== 'open') {
     return NextResponse.json({ error: 'This event is not accepting pre-orders' }, { status: 400 });
   }
 

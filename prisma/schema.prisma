@@ -8,13 +8,13 @@ datasource db {
 }
 
 // The handoff's exact customer-facing states — they directly drive card color/CTA/href
-// on the Events page. "draft" = not yet visible on /events.
+// on the Events page. "draft" = not yet visible on /events. Customer-facing status is
+// only ever "open" (Pre-orders open) or "walkup" (Walk-up only) — "past" is a separate
+// lifecycle state once the event has happened, not a live customer choice.
 enum PopUpStatus {
   draft
   open
-  few
   walkup
-  soldout
   past
 }
 

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
-const VALID_STATUSES = ['draft', 'open', 'few', 'walkup', 'soldout', 'past'];
+const VALID_STATUSES = ['draft', 'open', 'walkup', 'past'];
 
 function slugify(input: string): string {
   return input

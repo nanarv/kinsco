@@ -5,9 +5,21 @@ import DeletePopUpButton from '@/components/admin/DeletePopUpButton';
 
 export const dynamic = 'force-dynamic';
 
-const sectionLabelStyle = { fontSize: 11, fontWeight: 700, letterSpacing: 1.4, opacity: 0.6, marginBottom: 12 } as const;
+const sectionLabelStyle = { fontSize: 11, fontWeight: 700, letterSpacing: 1.4, opacity: 0.6, marginBottom: 2 } as const;
 
-function PopUpRow({ popUp }: { popUp: { id: string; name: string; eventDate: string; location: string } }) {
+// eventDate is free-text (e.g. "Orders open Friday, September 4") since some events use a
+// rolling window instead of a single date — this admin summary just wants the date itself.
+function bareDate(eventDate: string): string {
+  return eventDate.replace(/^orders open\s+/i, '');
+}
+
+// eventTime is also free-text and sometimes holds a pickup window (e.g. "Pickup Sept
+// 12–13, 11 AM – 5 PM") instead of the event's own time — not useful in this summary.
+function bareTime(eventTime: string): string {
+  return /^pickup\b/i.test(eventTime) ? '' : eventTime;
+}
+
+function PopUpRow({ popUp }: { popUp: { id: string; name: string; eventDate: string; eventTime: string } }) {
   return (
     <Link
       href={`/admin/popups/${popUp.id}`}
@@ -24,7 +36,7 @@ function PopUpRow({ popUp }: { popUp: { id: string; name: string; eventDate: str
       <div>
         <div style={{ fontSize: 18, fontWeight: 500 }}>{popUp.name}</div>
         <div style={{ fontSize: 13, opacity: 0.7 }}>
-          {popUp.eventDate} · {popUp.location}
+          {[bareDate(popUp.eventDate), bareTime(popUp.eventTime)].filter(Boolean).join(' ')}
         </div>
       </div>
       <DeletePopUpButton popUpId={popUp.id} popUpName={popUp.name} />

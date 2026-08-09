@@ -209,7 +209,6 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
   }
 
   if (confirmation) {
-    const firstName = name.trim().split(' ')[0];
     return (
       <div style={{ padding: '80px 44px 120px', maxWidth: 760, margin: '0 auto' }}>
         <div style={{ border: `2px solid ${RED}`, background: CREAM }}>
@@ -229,8 +228,8 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
           </div>
           <div style={{ padding: '30px 34px 34px' }}>
             <p style={{ fontSize: 20, lineHeight: 1.5, margin: '0 0 26px' }}>
-              Thanks{firstName ? `, ${firstName}` : ''}. Your box is on the list for {popUp.name} on {popUp.eventDate}.
-              Save this page or screenshot your pickup code — bring it with you at pickup.
+              You&apos;re in! Thank you for placing an order :) Save the pickup code or screenshot this page and
+              we&apos;ll see you at pickup!
             </p>
 
             <div
@@ -242,7 +241,7 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
                 paddingBottom: 12,
               }}
             >
-              <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.4 }}>PICKUP</span>
+              <span style={{ fontSize: 16, fontWeight: 700, letterSpacing: 1.4 }}>PICKUP</span>
               <span style={{ fontSize: 16, fontWeight: 500, textAlign: 'right' }}>
                 {popUp.name} · {slots.find((s) => s.id === slotId)?.label}
               </span>
@@ -259,22 +258,24 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
             <div
               style={{
                 display: 'flex',
-                justifyContent: 'space-between',
+                justifyContent: 'flex-end',
                 alignItems: 'baseline',
                 borderTop: `2px solid ${RED}`,
                 marginTop: 16,
                 paddingTop: 16,
               }}
             >
-              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.4 }}>PAID</span>
               <span style={{ fontSize: 32, fontWeight: 500 }}>{money(confirmation.totalCents)}</span>
             </div>
 
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 30 }}>
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 16 }}>
               <Link
                 href="/events"
                 style={{
                   textDecoration: 'none',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                   padding: '14px 28px',
                   borderRadius: 100,
                   background: RED,
@@ -286,23 +287,6 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
               >
                 BACK TO EVENTS
               </Link>
-              <button
-                onClick={() => setConfirmation(null)}
-                style={{
-                  padding: '14px 28px',
-                  borderRadius: 100,
-                  border: `3px solid ${RED}`,
-                  background: 'transparent',
-                  color: RED,
-                  fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
-                  fontSize: 12,
-                  fontWeight: 700,
-                  letterSpacing: 1.4,
-                  cursor: 'pointer',
-                }}
-              >
-                CHANGE THIS ORDER
-              </button>
             </div>
           </div>
         </div>

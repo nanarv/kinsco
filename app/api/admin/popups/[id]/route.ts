@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
-const VALID_STATUSES = ['draft', 'open', 'few', 'walkup', 'soldout', 'past'];
+const VALID_STATUSES = ['draft', 'open', 'walkup', 'past'];
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
