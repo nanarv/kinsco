@@ -1,37 +1,83 @@
+'use client';
+
+import { useState } from 'react';
 import { RED } from '@/lib/theme';
 
-// Single puffy 3-lobe outline, no fill — matches the line-drawing reference exactly
-// (flat bottom, ascending bumps left to right).
-const CLOUD_PATH =
+// Two distinct puffy outlines, no fill — matching the line-drawing reference.
+const CLOUD_PATH_A =
   'M15 85 C15 70 28 62 40 65 C40 45 60 30 82 35 C88 15 115 8 138 22 ' +
   'C158 15 180 28 178 48 C195 50 198 68 182 78 C182 85 178 85 175 85 Z';
+const CLOUD_PATH_B =
+  'M20 85 C20 65 40 55 55 62 C60 35 95 20 125 35 C150 25 180 35 180 58 ' +
+  'C195 60 195 80 178 85 Z';
 
-function CloudSvg({ size }: { size: number }) {
+type CloudVariant = 'a' | 'b';
+
+function CloudSvg({ size, variant }: { size: number; variant: CloudVariant }) {
   return (
     <svg width={size} height={size * 0.5} viewBox="0 0 200 100" fill="none" aria-hidden="true">
-      <path d={CLOUD_PATH} stroke={RED} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d={variant === 'a' ? CLOUD_PATH_A : CLOUD_PATH_B}
+        stroke={RED}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
 
-interface CloudInstance {
+interface CloudConfig {
   size: number;
   top: string;
   duration: string;
   delay: string;
   opacity: number;
+  variant: CloudVariant;
 }
 
-const CLOUD_INSTANCES: CloudInstance[] = [
-  { size: 150, top: '10%', duration: '75s', delay: '-8s', opacity: 0.8 },
-  { size: 100, top: '22%', duration: '55s', delay: '-40s', opacity: 0.65 },
-  { size: 190, top: '68%', duration: '95s', delay: '-60s', opacity: 0.7 },
-  { size: 120, top: '80%', duration: '65s', delay: '-20s', opacity: 0.6 },
+const CLOUD_CONFIGS: CloudConfig[] = [
+  { size: 150, top: '10%', duration: '75s', delay: '-8s', opacity: 0.8, variant: 'a' },
+  { size: 100, top: '22%', duration: '55s', delay: '-40s', opacity: 0.65, variant: 'b' },
+  { size: 190, top: '68%', duration: '95s', delay: '-60s', opacity: 0.7, variant: 'a' },
+  { size: 120, top: '80%', duration: '65s', delay: '-20s', opacity: 0.6, variant: 'b' },
 ];
 
+const MIN_TOP_PCT = 4;
+const MAX_TOP_PCT = 86;
+
+function randomTop() {
+  return `${(MIN_TOP_PCT + Math.random() * (MAX_TOP_PCT - MIN_TOP_PCT)).toFixed(1)}%`;
+}
+
+function FloatingCloud({ size, top, duration, delay, opacity, variant }: CloudConfig) {
+  // Starts at the configured `top` (deterministic, so server/client markup match on
+  // first paint) and only re-randomizes on each animationiteration — which fires the
+  // instant the cloud is back off-screen at the left edge, so the height change is
+  // never visible mid-flight.
+  const [currentTop, setCurrentTop] = useState(top);
+
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        top: currentTop,
+        left: 0,
+        opacity,
+        animation: `cloud-drift ${duration} linear infinite`,
+        animationDelay: delay,
+      }}
+      onAnimationIteration={() => setCurrentTop(randomTop())}
+    >
+      <CloudSvg size={size} variant={variant} />
+    </div>
+  );
+}
+
 /** Decorative, non-interactive: drifting line-drawing clouds + a fixed sun, sitting
- * behind the wordmark/mascot in the home hero. Purely cosmetic, so hidden from
- * screen readers and never intercepts clicks. */
+ * behind the wordmark/mascot in the home hero (callers must give sibling content a
+ * higher z-index — this component's root is pinned to zIndex 0). Purely cosmetic, so
+ * hidden from screen readers and never intercepts clicks. */
 export default function Clouds() {
   return (
     <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }} aria-hidden="true">
@@ -44,20 +90,8 @@ export default function Clouds() {
       >
         <circle cx="50" cy="50" r="42" stroke={RED} strokeWidth={5} />
       </svg>
-      {CLOUD_INSTANCES.map((cloud, i) => (
-        <div
-          key={i}
-          style={{
-            position: 'absolute',
-            top: cloud.top,
-            left: 0,
-            opacity: cloud.opacity,
-            animation: `cloud-drift ${cloud.duration} linear infinite`,
-            animationDelay: cloud.delay,
-          }}
-        >
-          <CloudSvg size={cloud.size} />
-        </div>
+      {CLOUD_CONFIGS.map((cloud, i) => (
+        <FloatingCloud key={i} {...cloud} />
       ))}
     </div>
   );
