@@ -89,7 +89,7 @@ export default function EventCardStack({ events }: { events: EventCardData[] }) 
               >
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontSize: 38, fontWeight: 500, letterSpacing: -1, lineHeight: 1.05 }}>{e.name}</div>
-                  <div style={{ fontSize: 18, lineHeight: 1.4, marginTop: 8, maxWidth: '46ch' }}>{e.desc}</div>
+                  <div style={{ fontSize: 18, lineHeight: 1.4, marginTop: 8 }}>{e.desc}</div>
                 </div>
                 <EventMetaLines date={e.date} time={e.time} location={e.location} />
               </div>

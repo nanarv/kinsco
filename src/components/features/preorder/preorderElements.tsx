@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { RED, CREAM } from '@/lib/theme';
 
 // The presentational pieces of the pre-order page, shared verbatim between the live
@@ -89,8 +90,7 @@ export function PastryRow({
     <div style={rowGridStyle(!!item.imagePath, hasTrailing ? trailingWidth : null, index === 0)}>
       {item.imagePath && (
         <div style={rowImageCellStyle}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={item.imagePath} alt="" style={{ width: 82, height: 82, objectFit: 'contain', display: 'block' }} />
+          <Image src={item.imagePath} alt="" width={82} height={82} style={{ objectFit: 'contain', display: 'block' }} />
         </div>
       )}
       <div style={{ ...rowContentCellStyle, borderRight: hasTrailing ? rowContentCellStyle.borderRight : 'none' }}>

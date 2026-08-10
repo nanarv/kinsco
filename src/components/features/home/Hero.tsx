@@ -1,27 +1,28 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import { CREAM } from '@/lib/theme';
 import Clouds from './Clouds';
 
 const HELD_COOKIES = [
-  '/photo-dalgona.png',
-  '/photo-mangostickyrice.png',
-  '/photo-coconutbun.png',
-  '/photo-matchastrawberry.png',
-  '/photo-CarrotFigBun.png',
-  '/photo-orangetamarind.png',
-  '/photo-pandancoconutbun.png',
-  '/photo-stickytoffeebun.png',
-  '/photo-turonbun.png',
-  '/photo-turoncookie.png',
-  '/photo-ubebun.png',
-  '/photo-adobocookie.png',
-  '/photo-bikocookie.png',
-  '/photo-blackcoco.png',
-  '/photo-chocolatechip.png',
-  '/photo-friedcurrybun.png',
-  '/photo-japanesecurrybun.png',
+  '/photo-dalgona.webp',
+  '/photo-mangostickyrice.webp',
+  '/photo-coconutbun.webp',
+  '/photo-matchastrawberry.webp',
+  '/photo-CarrotFigBun.webp',
+  '/photo-orangetamarind.webp',
+  '/photo-pandancoconutbun.webp',
+  '/photo-stickytoffeebun.webp',
+  '/photo-turonbun.webp',
+  '/photo-turoncookie.webp',
+  '/photo-ubebun.webp',
+  '/photo-adobocookie.webp',
+  '/photo-bikocookie.webp',
+  '/photo-blackcoco.webp',
+  '/photo-chocolatechip.webp',
+  '/photo-friedcurrybun.webp',
+  '/photo-japanesecurrybun.webp',
 ];
 
 const COOKIE_INTERVAL_MS = 1000;
@@ -57,7 +58,7 @@ export default function Hero() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         ref={wordmarkRef}
-        src="/kinsco-wordmark.png"
+        src="/kinsco-wordmark.webp"
         alt="Kinsco"
         style={{ width: 'min(434.6px, 64.17vw)', height: 'auto', display: 'block' }}
       />
@@ -80,8 +81,15 @@ export default function Hero() {
         }}
       >
         <div style={{ position: 'absolute', top: 0, left: 0, width: '100%' }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/mascot-clean.png" alt="Kinsco mascot" style={{ width: '100%', display: 'block' }} />
+          <Image
+            src="/mascot-clean.webp"
+            alt="Kinsco mascot"
+            width={764}
+            height={1200}
+            priority
+            sizes="(max-width: 700px) 34vw, 240px"
+            style={{ width: '100%', height: 'auto', display: 'block' }}
+          />
           <div
             style={{
               position: 'absolute',
@@ -103,17 +111,19 @@ export default function Hero() {
               transform: 'scale(1.3)',
             }}
           >
+            {/*
+              All 17 render at once for the crossfade, so they all download on first
+              paint. `sizes` is what keeps that affordable — the cookie is ~44% of a
+              240px-max frame, so each is served at ~200px rather than its full width.
+            */}
             {HELD_COOKIES.map((src, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <Image
                 key={src}
                 src={src}
                 alt=""
+                fill
+                sizes="200px"
                 style={{
-                  position: 'absolute',
-                  inset: 0,
-                  width: '100%',
-                  height: '100%',
                   objectFit: 'contain',
                   opacity: i === active ? 1 : 0,
                   transition: 'opacity 0.3s ease',
@@ -121,12 +131,7 @@ export default function Hero() {
               />
             ))}
           </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/mascot-arms.png"
-            alt=""
-            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
-          />
+          <Image src="/mascot-arms.webp" alt="" fill sizes="(max-width: 700px) 34vw, 240px" style={{ objectFit: 'fill' }} />
         </div>
       </div>
 
@@ -153,8 +158,8 @@ export default function Hero() {
             display: 'block',
             width: 14,
             height: 14,
-            borderRight: '3px solid oklch(0.42 0.15 28)',
-            borderBottom: '3px solid oklch(0.42 0.15 28)',
+            borderRight: '3px solid oklch(0.489 0.178 25)',
+            borderBottom: '3px solid oklch(0.489 0.178 25)',
             transform: 'rotate(45deg)',
           }}
         />

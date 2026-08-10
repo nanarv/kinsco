@@ -1,17 +1,7 @@
-'use client';
-
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { RED } from '@/lib/theme';
-
-const LINKS = [
-  { href: '/events', label: 'Events' },
-  { href: '/feedback', label: 'Contact' },
-];
+import Image from 'next/image';
 
 export default function TopNav() {
-  const pathname = usePathname();
-
   return (
     <nav
       style={{
@@ -19,38 +9,22 @@ export default function TopNav() {
         zIndex: 20,
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 28,
         padding: '16px 64px 16px 24px',
         fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
       }}
     >
-      <Link href="/" style={{ display: 'block', lineHeight: 0 }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/bunmascot-crown-thicker.png" alt="Kinsco home" style={{ height: 48, width: 'auto', display: 'block' }} />
+      {/* Home is the town (the three areas), not the door screen at `/` —
+          visitors shouldn't have to re-open the door to get back. */}
+      <Link href="/town" style={{ display: 'block', lineHeight: 0 }}>
+        <Image
+          src="/bunmascot-crown-thicker.webp"
+          alt="Kinsco home"
+          width={388}
+          height={522}
+          priority
+          style={{ height: 48, width: 'auto', display: 'block' }}
+        />
       </Link>
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
-        {LINKS.map((link) => {
-          const active = pathname === link.href;
-          return (
-            <Link
-              key={link.href}
-              href={link.href}
-              style={{
-                fontSize: 15,
-                fontWeight: 500,
-                color: RED,
-                textDecoration: 'none',
-                borderBottom: active ? `2px solid ${RED}` : '2px solid transparent',
-                paddingBottom: 2,
-              }}
-            >
-              {link.label}
-            </Link>
-          );
-        })}
-      </div>
     </nav>
   );
 }

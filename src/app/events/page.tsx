@@ -40,17 +40,25 @@ export default async function EventsPage() {
     <div>
       <header style={{ padding: '74px 44px 34px', maxWidth: 1180, margin: '0 auto' }}>
         <h1
+          className="events-title"
           style={{
-            fontSize: 64,
             fontWeight: 700,
             letterSpacing: -2,
             lineHeight: 0.98,
             margin: 0,
-            maxWidth: '15ch',
           }}
         >
           Where to find us next
         </h1>
+        {/* Held on one line by shrinking with the viewport. Below ~620px the
+            checkerboard border leaves too little room for that to stay legible,
+            so it wraps instead of shrinking further. */}
+        <style>{`
+          .events-title { white-space: nowrap; font-size: clamp(30px, 5.4vw, 64px); }
+          @media (max-width: 620px) {
+            .events-title { white-space: normal; font-size: 34px; }
+          }
+        `}</style>
       </header>
 
       <EventCardStack events={events} />

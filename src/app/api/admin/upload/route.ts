@@ -1,26 +1,28 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { put } from '@vercel/blob';
 import { PREORDER_IMAGE_PREFIX } from '@/lib/preorderImages';
-
-const MAX_SIZE_BYTES = 8 * 1024 * 1024;
+import { ImageUploadError, prepareImageUpload } from '@/lib/imageUpload';
 
 export async function POST(req: NextRequest) {
   const form = await req.formData().catch(() => null);
-  const file = form?.get('file');
-
-  if (!file || !(file instanceof File)) {
-    return NextResponse.json({ error: 'No file provided' }, { status: 400 });
-  }
-  if (!file.type.startsWith('image/')) {
-    return NextResponse.json({ error: 'File must be an image' }, { status: 400 });
-  }
-  if (file.size > MAX_SIZE_BYTES) {
-    return NextResponse.json({ error: 'Image must be under 8MB' }, { status: 400 });
+  // A body too large for the platform to parse never reaches our size check, and the
+  // resulting empty form would otherwise surface as a confusing "No file provided".
+  if (!form) {
+    return NextResponse.json({ error: 'Upload failed — the file may be too large.' }, { status: 413 });
   }
 
-  const blob = await put(`${PREORDER_IMAGE_PREFIX}${file.name}`, file, {
+  let image;
+  try {
+    image = await prepareImageUpload(form.get('file'));
+  } catch (err) {
+    if (err instanceof ImageUploadError) return NextResponse.json({ error: err.message }, { status: 400 });
+    throw err;
+  }
+
+  const blob = await put(`${PREORDER_IMAGE_PREFIX}${image.filename}`, image.buffer, {
     access: 'public',
     addRandomSuffix: true,
+    contentType: image.contentType,
   });
 
   return NextResponse.json({ url: blob.url });

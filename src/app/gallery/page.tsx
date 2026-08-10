@@ -17,7 +17,7 @@ export default function GalleryPage() {
       >
         <h1 style={{ fontSize: 40, fontWeight: 700, margin: 0, letterSpacing: -1 }}>Cookie Gallery</h1>
         <Link
-          href="/#build"
+          href="/cookie-factory"
           style={{
             border: `3px solid ${RED}`,
             borderRadius: 100,

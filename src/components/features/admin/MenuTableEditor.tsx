@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { RED, RED_40, CREAM, FONT_FAMILY } from '@/lib/theme';
 import { ItemTable } from '@/components/features/preorder/preorderElements';
@@ -85,8 +86,7 @@ function PhotoCell({ value, onChange, label }: { value: string | null; onChange:
       <input ref={fileRef} type="file" accept="image/*" onChange={handleFile} style={{ display: 'none' }} />
       {value ? (
         <div style={{ position: 'relative' }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={value} alt="" style={{ width: COMPACT_THUMB_PX, height: COMPACT_THUMB_PX, objectFit: 'contain', display: 'block' }} />
+          <Image src={value} alt="" width={COMPACT_THUMB_PX} height={COMPACT_THUMB_PX} style={{ objectFit: 'contain', display: 'block' }} />
           <button
             onClick={() => onChange(null)}
             title="Remove photo"

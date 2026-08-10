@@ -12,7 +12,7 @@ body {
   min-height: 100%;
   margin: 0;
   background: oklch(0.97 0.008 90);
-  color: oklch(0.42 0.15 28);
+  color: oklch(0.489 0.178 25);
   font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -23,12 +23,12 @@ body {
 }
 
 a {
-  color: oklch(0.42 0.15 28);
+  color: oklch(0.489 0.178 25);
   text-decoration: none;
 }
 
 a:hover {
-  color: oklch(0.34 0.14 28);
+  color: oklch(0.349 0.158 25);
 }
 
 button {
@@ -36,7 +36,7 @@ button {
 }
 
 ::placeholder {
-  color: oklch(0.42 0.15 28 / 0.42);
+  color: oklch(0.489 0.178 25 / 0.42);
   opacity: 1;
 }
 

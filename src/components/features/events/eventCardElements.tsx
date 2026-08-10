@@ -1,3 +1,5 @@
+import Image from 'next/image';
+
 // Shared verbatim between the live event card (EventCardStack) and the admin
 // editors (EventCardEditor's preview, FeaturedItemsManager's edit list) — so the
 // admin can never drift from what customers actually see.
@@ -11,8 +13,7 @@ export function FeaturedItemRow({ item, trailing }: { item: FeaturedItemData; tr
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
       {item.img ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={item.img} alt="" style={{ width: 52, height: 52, objectFit: 'contain', flex: 'none' }} />
+        <Image src={item.img} alt="" width={52} height={52} style={{ objectFit: 'contain', flex: 'none' }} />
       ) : (
         <div style={{ width: 52, height: 52, flex: 'none' }} />
       )}
