@@ -59,7 +59,11 @@ export default function FeaturedSetsManager({
   return (
     <div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 20 }}>
-        {featuredSets.length === 0 && <div style={{ fontSize: 14, opacity: 0.6 }}>No sets featured yet.</div>}
+        {featuredSets.length === 0 && (
+          <div style={{ fontSize: 14, opacity: 0.6 }}>
+            {allSets.length === 0 ? 'No sets yet. Add one on the Menu page first.' : 'No sets featured yet.'}
+          </div>
+        )}
         {featuredSets.map((f) => (
           <div
             key={f.id}
@@ -83,7 +87,7 @@ export default function FeaturedSetsManager({
         ))}
       </div>
 
-      {available.length > 0 ? (
+      {available.length > 0 && (
         <form onSubmit={handleAdd} style={{ display: 'flex', gap: 12, alignItems: 'end', flexWrap: 'wrap' }}>
           <div>
             <label style={{ display: 'block', fontSize: 10, fontWeight: 700, letterSpacing: 1.2, marginBottom: 5 }}>SET</label>
@@ -118,12 +122,6 @@ export default function FeaturedSetsManager({
             ADD
           </button>
         </form>
-      ) : (
-        allSets.length === 0 && (
-          <div style={{ fontSize: 13, opacity: 0.6 }}>
-            No sets exist yet — create one on the Sets page first.
-          </div>
-        )
       )}
       {error && <div style={{ fontSize: 13, color: RED, marginTop: 8 }}>{error}</div>}
     </div>

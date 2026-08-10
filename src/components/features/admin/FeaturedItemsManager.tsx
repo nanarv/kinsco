@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { RED, CREAM } from '@/lib/theme';
+import { FeaturedItemRow } from '@/components/features/events/eventCardElements';
 
 interface MenuItemOption {
   id: string;
@@ -12,7 +13,7 @@ interface MenuItemOption {
 interface FeaturedItem {
   id: string;
   note: string;
-  menuItem: { id: string; name: string };
+  menuItem: { id: string; name: string; imagePath: string | null };
 }
 
 export default function FeaturedItemsManager({
@@ -64,27 +65,18 @@ export default function FeaturedItemsManager({
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 20 }}>
         {featuredItems.length === 0 && <div style={{ fontSize: 14, opacity: 0.6 }}>No items featured yet.</div>}
         {featuredItems.map((f) => (
-          <div
-            key={f.id}
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: 16,
-              borderBottom: `1px solid ${RED}`,
-              paddingBottom: 8,
-            }}
-          >
-            <div>
-              <span style={{ fontWeight: 500 }}>{f.menuItem.name}</span>
-              {f.note && <span style={{ opacity: 0.7 }}> — {f.note}</span>}
-            </div>
-            <button
-              onClick={() => handleRemove(f.id)}
-              style={{ background: 'none', border: 'none', color: RED, fontSize: 12, textDecoration: 'underline', cursor: 'pointer' }}
-            >
-              Remove
-            </button>
+          <div key={f.id} style={{ borderBottom: `1px solid ${RED}`, paddingBottom: 8 }}>
+            <FeaturedItemRow
+              item={{ img: f.menuItem.imagePath, name: f.menuItem.name, note: f.note }}
+              trailing={
+                <button
+                  onClick={() => handleRemove(f.id)}
+                  style={{ background: 'none', border: 'none', color: RED, fontSize: 12, textDecoration: 'underline', cursor: 'pointer', flex: 'none' }}
+                >
+                  Remove
+                </button>
+              }
+            />
           </div>
         ))}
       </div>

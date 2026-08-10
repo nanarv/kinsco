@@ -5,14 +5,19 @@ import Link from 'next/link';
 import { RED, CREAM, RED_40 } from '@/lib/theme';
 import { TAX_RATE } from '@/lib/orderConstants';
 import type { ResolvedSet } from '@/lib/sets';
+import {
+  ItemTable,
+  PastryRow,
+  SetRow,
+  PickupPillRow,
+  pickupPillStyle,
+  money,
+  sectionHeadingStyle,
+  type PastryRowItem,
+} from '@/components/features/preorder/preorderElements';
+import { EventMetaLines, EventNoteSection } from '@/components/features/events/eventCardElements';
 
-interface MenuItemData {
-  id: string;
-  name: string;
-  description: string;
-  priceCents: number;
-  imagePath: string | null;
-}
+type MenuItemData = PastryRowItem;
 
 interface CustomerData {
   id: string;
@@ -21,7 +26,17 @@ interface CustomerData {
 }
 
 interface PreorderFormProps {
-  popUp: { slug: string; name: string; eventDate: string; eventTime: string; location: string; preorderIntro: string };
+  popUp: {
+    slug: string;
+    name: string;
+    eventDate: string;
+    eventTime: string;
+    location: string;
+    preorderIntro: string;
+    pickupNote: string;
+    hostLabel: string;
+    hostNote: string;
+  };
   slots: { id: string; label: string }[];
   items: MenuItemData[];
   sets: ResolvedSet[];
@@ -29,10 +44,6 @@ interface PreorderFormProps {
 }
 
 const EMAIL_RE = /.+@.+\..+/;
-
-function money(cents: number): string {
-  return `$${(cents / 100).toFixed(2)}`;
-}
 
 const fieldInputStyle = {
   width: '100%',
@@ -47,6 +58,119 @@ const fieldInputStyle = {
 } as const;
 
 const fieldLabelStyle = { display: 'block', fontSize: 10, fontWeight: 700, letterSpacing: 1.4, marginBottom: 5 } as const;
+
+const QTY_CONTROL_PX = 44;
+
+// The +/− marks are SVG, not text glyphs. As characters ("+", "−") their position
+// inside the circle came from font metrics — side bearings and baseline offset, which
+// differ per glyph — so they never sat on the button's true center. An SVG drawn around
+// the center of its own viewBox is centered by construction, independent of the font.
+function IconMinus() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true" focusable="false">
+      <line x1="5" y1="12" x2="19" y2="12" />
+    </svg>
+  );
+}
+
+function IconPlus() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true" focusable="false">
+      <line x1="12" y1="5" x2="12" y2="19" />
+      <line x1="5" y1="12" x2="19" y2="12" />
+    </svg>
+  );
+}
+
+const qtyCellStyle = { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, padding: '18px 20px' } as const;
+
+// The input sits in its own fixed-size box with the field absolutely positioned inside.
+// Password-manager extensions inject their icon as a *sibling of the input*; without
+// this wrapper that icon became a 4th item in the row and shoved − and + apart. Now
+// anything injected lands inside this fixed 44×44 box and cannot move the buttons.
+const qtyInputWrapStyle = { position: 'relative', width: QTY_CONTROL_PX, height: QTY_CONTROL_PX, flex: 'none' } as const;
+
+// Tells the common password managers to leave these alone — a quantity stepper is
+// never something to autofill. Scoped to the quantity fields only; name/email/card
+// inputs below should still autofill normally.
+const noAutofillProps = {
+  autoComplete: 'off',
+  'data-1p-ignore': true,
+  'data-lpignore': 'true',
+  'data-bwignore': true,
+  'data-form-type': 'other',
+} as const;
+
+const qtyRoundButtonStyle = {
+  width: QTY_CONTROL_PX,
+  height: QTY_CONTROL_PX,
+  borderRadius: '50%',
+  border: `3px solid ${RED}`,
+  background: 'transparent',
+  color: RED,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  cursor: 'pointer',
+  flex: 'none',
+  padding: 0,
+} as const;
+
+const qtyInputStyle = {
+  position: 'absolute',
+  inset: 0,
+  width: '100%',
+  height: '100%',
+  textAlign: 'center',
+  fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
+  fontSize: 34,
+  fontWeight: 500,
+  // Uniform digit advance width, so "1" and "11" stay centered the same way.
+  fontVariantNumeric: 'tabular-nums',
+  lineHeight: 1,
+  color: RED,
+  background: 'transparent',
+  border: 'none',
+  outline: 'none',
+  padding: 0,
+} as const;
+
+/** The −/0/+ control used by both the pastry rows and the set rows. */
+function QtyStepper({
+  value,
+  label,
+  onBump,
+  onInput,
+}: {
+  value: number;
+  label: string;
+  onBump: (delta: number) => void;
+  onInput: (raw: string) => void;
+}) {
+  return (
+    <div style={qtyCellStyle}>
+      <button onClick={() => onBump(-1)} aria-label={`Remove one ${label}`} style={{ ...qtyRoundButtonStyle, opacity: value === 0 ? 0.35 : 1 }}>
+        <IconMinus />
+      </button>
+      <span style={qtyInputWrapStyle}>
+        <input
+          type="text"
+          inputMode="numeric"
+          pattern="[0-9]*"
+          value={value === 0 ? '' : value}
+          onChange={(e) => onInput(e.target.value)}
+          placeholder="0"
+          aria-label={`Quantity for ${label}`}
+          {...noAutofillProps}
+          style={qtyInputStyle}
+        />
+      </span>
+      <button onClick={() => onBump(1)} aria-label={`Add one ${label}`} style={qtyRoundButtonStyle}>
+        <IconPlus />
+      </button>
+    </div>
+  );
+}
 
 const linkButtonStyle = {
   background: 'none',
@@ -356,156 +480,63 @@ export default function PreorderForm({ popUp, slots, items, sets, initialCustome
         </h1>
 
         {popUp.preorderIntro && (
-          <div style={{ fontSize: 18, lineHeight: 1.15 }} dangerouslySetInnerHTML={{ __html: popUp.preorderIntro }} />
+          <div className="rich-text" style={{ fontSize: 18, lineHeight: 1.4 }} dangerouslySetInnerHTML={{ __html: popUp.preorderIntro }} />
         )}
       </header>
 
       <section style={{ padding: '0 44px 46px', maxWidth: 1180, margin: '0 auto' }}>
         <div style={{ marginBottom: 18 }}>
-          <h2 style={{ fontSize: 30, fontWeight: 500, letterSpacing: -0.5, margin: 0 }}>Pickup window</h2>
+          <h2 style={sectionHeadingStyle}>Pickup window</h2>
         </div>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          {slots.map((s) => {
-            const active = slotId === s.id;
-            return (
-              <button
-                key={s.id}
-                onClick={() => setSlotId(s.id)}
-                style={{
-                  flex: '1 1 160px',
-                  padding: '13px 22px',
-                  borderRadius: 100,
-                  border: `3px solid ${RED}`,
-                  background: active ? RED : 'transparent',
-                  color: active ? CREAM : RED,
-                  fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
-                  fontSize: 15,
-                  fontWeight: 500,
-                  textAlign: 'center',
-                  cursor: 'pointer',
-                  transition: 'background 0.2s ease, color 0.2s ease',
-                }}
-              >
-                {s.label}
-              </button>
-            );
-          })}
+        <PickupPillRow>
+          {slots.map((s) => (
+            <button key={s.id} onClick={() => setSlotId(s.id)} style={pickupPillStyle(slotId === s.id)}>
+              {s.label}
+            </button>
+          ))}
           {slots.length === 0 && <div style={{ fontSize: 15, opacity: 0.7 }}>No pickup windows have been set for this event yet.</div>}
+        </PickupPillRow>
+
+        <div style={{ marginTop: 24 }}>
+          <EventMetaLines date={popUp.eventDate} time={popUp.eventTime} location={popUp.location} align="left" />
+          <div style={{ fontSize: 15, lineHeight: 1.4, marginTop: 10, opacity: 0.8 }}>
+            Pre-orders are held for the full pickup window. In-store orders available until close or sold out.
+          </div>
         </div>
 
-        <div style={{ fontSize: 18, lineHeight: 1.15, marginTop: 24 }}>
-          <div>
-            <span style={{ fontWeight: 700 }}>Date:</span> {popUp.eventDate}
+        {(popUp.pickupNote || popUp.hostNote) && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 22, marginTop: 24 }}>
+            <EventNoteSection label="PICKUP" note={popUp.pickupNote} />
+            <EventNoteSection label={popUp.hostLabel} note={popUp.hostNote} maxWidth="60ch" />
           </div>
-          <div>
-            <span style={{ fontWeight: 700 }}>Pick-Up Time:</span> {popUp.eventTime}
-          </div>
-          <div>
-            <span style={{ fontWeight: 700 }}>Location:</span> {popUp.location}
-          </div>
-          <div>Pre-orders are held for the full pickup window. In-store orders available until close or sold out.</div>
-        </div>
+        )}
       </section>
 
       <section style={{ padding: '0 44px 46px', maxWidth: 1180, margin: '0 auto' }}>
         <div style={{ marginBottom: 18 }}>
-          <h2 style={{ fontSize: 30, fontWeight: 500, letterSpacing: -0.5, margin: 0 }}>Choose pastries</h2>
+          <h2 style={sectionHeadingStyle}>Choose pastries</h2>
         </div>
 
-        <div style={{ border: `2px solid ${RED}` }}>
-          {items.map((it, i) => {
-            const q = qty[it.id] || 0;
-            return (
-              <div
-                key={it.id}
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: it.imagePath ? '130px 1fr 210px' : '1fr 210px',
-                  borderTop: i === 0 ? 'none' : `2px solid ${RED}`,
-                }}
-              >
-                {it.imagePath && (
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '18px 14px', borderRight: `2px solid ${RED}` }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={it.imagePath} alt="" style={{ width: 82, height: 82, objectFit: 'contain', display: 'block' }} />
-                  </div>
-                )}
-                <div style={{ padding: '18px 26px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 5, borderRight: `2px solid ${RED}`, minWidth: 0 }}>
-                  <div style={{ fontSize: 21, fontWeight: 500, letterSpacing: -0.3 }}>{it.name}</div>
-                  <div style={{ fontSize: 14, lineHeight: 1.4, maxWidth: '54ch' }}>{it.description}</div>
-                  <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: 0.5, marginTop: 3 }}>{money(it.priceCents)} each</div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, padding: '18px 20px' }}>
-                  <button
-                    onClick={() => bump(it.id, -1)}
-                    style={{
-                      width: 44,
-                      height: 44,
-                      borderRadius: '50%',
-                      border: `3px solid ${RED}`,
-                      background: 'transparent',
-                      color: RED,
-                      fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
-                      fontSize: 22,
-                      fontWeight: 500,
-                      lineHeight: 1,
-                      cursor: 'pointer',
-                      flex: 'none',
-                      opacity: q === 0 ? 0.35 : 1,
-                    }}
-                  >
-                    −
-                  </button>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    value={q === 0 ? '' : q}
-                    onChange={(e) => setQtyFromInput(it.id, e.target.value)}
-                    placeholder="0"
-                    aria-label={`Quantity for ${it.name}`}
-                    style={{
-                      width: 44,
-                      minWidth: 44,
-                      textAlign: 'center',
-                      fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
-                      fontSize: 34,
-                      fontWeight: 500,
-                      lineHeight: 1,
-                      color: RED,
-                      background: 'transparent',
-                      border: 'none',
-                      outline: 'none',
-                      padding: 0,
-                    }}
-                  />
-                  <button
-                    onClick={() => bump(it.id, 1)}
-                    style={{
-                      width: 44,
-                      height: 44,
-                      borderRadius: '50%',
-                      border: `3px solid ${RED}`,
-                      background: 'transparent',
-                      color: RED,
-                      fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
-                      fontSize: 22,
-                      fontWeight: 500,
-                      lineHeight: 1,
-                      cursor: 'pointer',
-                      flex: 'none',
-                    }}
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-            );
-          })}
+        <ItemTable>
+          {items.map((it, i) => (
+            <PastryRow
+              key={it.id}
+              item={it}
+              index={i}
+              trailing={
+                <QtyStepper
+                  value={qty[it.id] || 0}
+                  label={it.name}
+                  onBump={(delta) => bump(it.id, delta)}
+                  onInput={(raw) => setQtyFromInput(it.id, raw)}
+                />
+              }
+            />
+          ))}
           {items.length === 0 && sets.length === 0 && (
             <div style={{ padding: '18px 20px', fontSize: 15, opacity: 0.7 }}>No pastries have been set for this event yet.</div>
           )}
-        </div>
+        </ItemTable>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 20, marginTop: 20, flexWrap: 'wrap' }}>
           <div style={{ fontSize: 14 }}>Boxes of six get a Kinsco sticker.</div>
@@ -515,95 +546,28 @@ export default function PreorderForm({ popUp, slots, items, sets, initialCustome
       {sets.length > 0 && (
         <section style={{ padding: '0 44px 46px', maxWidth: 1180, margin: '0 auto' }}>
           <div style={{ marginBottom: 18 }}>
-            <h2 style={{ fontSize: 30, fontWeight: 500, letterSpacing: -0.5, margin: 0 }}>Sets</h2>
+            <h2 style={sectionHeadingStyle}>Sets</h2>
           </div>
 
-          <div style={{ border: `2px solid ${RED}` }}>
-            {sets.map((s, i) => {
-              const q = bundleQty[s.id] || 0;
-              const componentsLabel = s.components.map((c) => `${c.quantity} × ${c.name}`).join(', ');
-              return (
-                <div
-                  key={s.id}
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: '1fr 210px',
-                    borderTop: i === 0 ? 'none' : `2px solid ${RED}`,
-                  }}
-                >
-                  <div style={{ padding: '18px 26px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 5, borderRight: `2px solid ${RED}`, minWidth: 0 }}>
-                    <div style={{ fontSize: 21, fontWeight: 500, letterSpacing: -0.3 }}>{s.name}</div>
-                    <div style={{ fontSize: 14, lineHeight: 1.4 }}>{componentsLabel}</div>
-                    <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: 0.5, marginTop: 3 }}>{money(s.priceCents)} each</div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, padding: '18px 20px' }}>
-                    <button
-                      onClick={() => bumpSet(s.id, -1)}
-                      style={{
-                        width: 44,
-                        height: 44,
-                        borderRadius: '50%',
-                        border: `3px solid ${RED}`,
-                        background: 'transparent',
-                        color: RED,
-                        fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
-                        fontSize: 22,
-                        fontWeight: 500,
-                        lineHeight: 1,
-                        cursor: 'pointer',
-                        flex: 'none',
-                        opacity: q === 0 ? 0.35 : 1,
-                      }}
-                    >
-                      −
-                    </button>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      value={q === 0 ? '' : q}
-                      onChange={(e) => setSetQtyFromInput(s.id, e.target.value)}
-                      placeholder="0"
-                      aria-label={`Quantity for ${s.name}`}
-                      style={{
-                        width: 44,
-                        minWidth: 44,
-                        textAlign: 'center',
-                        fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
-                        fontSize: 34,
-                        fontWeight: 500,
-                        lineHeight: 1,
-                        color: RED,
-                        background: 'transparent',
-                        border: 'none',
-                        outline: 'none',
-                        padding: 0,
-                      }}
-                    />
-                    <button
-                      onClick={() => bumpSet(s.id, 1)}
-                      style={{
-                        width: 44,
-                        height: 44,
-                        borderRadius: '50%',
-                        border: `3px solid ${RED}`,
-                        background: 'transparent',
-                        color: RED,
-                        fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
-                        fontSize: 22,
-                        fontWeight: 500,
-                        lineHeight: 1,
-                        cursor: 'pointer',
-                        flex: 'none',
-                      }}
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <ItemTable>
+            {sets.map((s, i) => (
+              <SetRow
+                key={s.id}
+                name={s.name}
+                componentsLabel={s.components.map((c) => `${c.quantity} × ${c.name}`).join(', ')}
+                priceCents={s.priceCents}
+                index={i}
+                trailing={
+                  <QtyStepper
+                    value={bundleQty[s.id] || 0}
+                    label={s.name}
+                    onBump={(delta) => bumpSet(s.id, delta)}
+                    onInput={(raw) => setSetQtyFromInput(s.id, raw)}
+                  />
+                }
+              />
+            ))}
+          </ItemTable>
         </section>
       )}
 

@@ -36,11 +36,11 @@ export default async function PreorderPage({
   }
 
   const cookieStore = await cookies();
-  const [pickupSlots, featuredItems, featuredSets, customer] = await Promise.all([
+  const [pickupSlots, orderableItems, featuredSets, customer] = await Promise.all([
     prisma.pickupSlot.findMany({ where: { popUpId: popUp.id }, orderBy: { sortOrder: 'asc' } }),
-    // Choose Pastries only shows what's curated for THIS event via the admin's
-    // "featured items" list — not the entire global catalog.
-    prisma.popUpFeaturedItem.findMany({
+    // Choose Pastries is driven by this event's own orderable list — deliberately
+    // separate from the Events card's featured items, which is a marketing highlight.
+    prisma.popUpOrderableItem.findMany({
       where: { popUpId: popUp.id },
       include: { menuItem: true },
       orderBy: { sortOrder: 'asc' },
@@ -56,7 +56,7 @@ export default async function PreorderPage({
   ]);
 
   const sets = featuredSets.map((fs) => toResolvedSet(fs.set));
-  const displayItems = featuredItems.map((f) => f.menuItem).filter((m) => m.isActive);
+  const displayItems = orderableItems.map((f) => f.menuItem).filter((m) => m.isActive);
 
   return (
     <PreorderForm
@@ -68,6 +68,9 @@ export default async function PreorderPage({
         eventTime: popUp.eventTime,
         location: popUp.location,
         preorderIntro: popUp.preorderIntro,
+        pickupNote: popUp.pickupNote,
+        hostLabel: popUp.hostLabel,
+        hostNote: popUp.hostNote,
       }}
       slots={pickupSlots.map((s) => ({ id: s.id, label: s.label }))}
       items={displayItems.map((m) => ({

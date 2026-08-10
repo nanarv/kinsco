@@ -40,6 +40,48 @@ button {
   opacity: 1;
 }
 
+/*
+ * Baseline for admin-authored rich text (PopUp.preorderIntro), used by both the live
+ * pre-order page and the admin editor so what you type is what ships. The editor
+ * serializes list items as <li><p>…</p></li>; without this those inner paragraphs
+ * inherit the browser's default 1em block margins and bullets drift far apart.
+ */
+.rich-text > :first-child {
+  margin-top: 0;
+}
+
+.rich-text > :last-child {
+  margin-bottom: 0;
+}
+
+.rich-text p {
+  margin: 0 0 0.7em;
+}
+
+.rich-text ul,
+.rich-text ol {
+  margin: 0 0 0.7em;
+  padding-left: 22px;
+}
+
+.rich-text li {
+  margin: 0;
+}
+
+.rich-text li > p {
+  margin: 0;
+}
+
+/* The editor leaves a trailing empty paragraph behind; don't render its blank line. */
+.rich-text p:empty {
+  display: none;
+}
+
+.rich-text img {
+  max-width: 100%;
+  height: auto;
+}
+
 @keyframes float-slow {
   0%,
   100% {

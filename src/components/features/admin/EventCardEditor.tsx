@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { RED, RED_16, CREAM } from '@/lib/theme';
 import { STATUS_LABELS, CTA_LABELS, ctaHref, type EventStatus } from '@/lib/events';
 import FeaturedItemsManager from '@/components/features/admin/FeaturedItemsManager';
+import { FeaturedItemRow, EventMetaLines, EventNoteSection } from '@/components/features/events/eventCardElements';
 
 const STATUSES = ['draft', 'open', 'walkup', 'past'] as const;
 
@@ -17,7 +18,7 @@ interface MenuItemOption {
 interface FeaturedItem {
   id: string;
   note: string;
-  menuItem: { id: string; name: string };
+  menuItem: { id: string; name: string; imagePath: string | null };
 }
 
 interface EventCardEditorProps {
@@ -164,11 +165,7 @@ export default function EventCardEditor({ popUp, featuredItems, allMenuItems }: 
               <div style={{ fontSize: 38, fontWeight: 500, letterSpacing: -1, lineHeight: 1.05 }}>{name}</div>
               <div style={{ fontSize: 18, lineHeight: 1.4, marginTop: 8, maxWidth: '46ch' }}>{description}</div>
             </div>
-            <div style={{ fontSize: 16, lineHeight: 1.65, textAlign: 'right', flex: 'none' }}>
-              <div>{eventDate}</div>
-              <div>{eventTime}</div>
-              <div>{location}</div>
-            </div>
+            <EventMetaLines date={eventDate} time={eventTime} location={location} />
           </div>
 
           <div style={{ marginTop: 30, paddingTop: 26, borderTop: `2px solid ${RED}`, display: 'grid', gridTemplateColumns: '1.15fr 1fr', gap: 40 }}>
@@ -176,24 +173,15 @@ export default function EventCardEditor({ popUp, featuredItems, allMenuItems }: 
               <div style={sectionLabelStyle}>WHAT&apos;S AVAILABLE</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {featuredItems.map((f) => (
-                  <div key={f.id} style={{ fontSize: 17, fontWeight: 500 }}>
-                    {f.menuItem.name}
-                    {f.note && <span style={{ fontSize: 14, fontWeight: 400, opacity: 0.8 }}> — {f.note}</span>}
-                  </div>
+                  <FeaturedItemRow key={f.id} item={{ img: f.menuItem.imagePath, name: f.menuItem.name, note: f.note }} />
                 ))}
                 {featuredItems.length === 0 && <div style={{ fontSize: 14, opacity: 0.6 }}>Nothing featured yet.</div>}
               </div>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-              <div>
-                <div style={sectionLabelStyle}>PICKUP</div>
-                <div style={{ fontSize: 16, lineHeight: 1.5 }}>{pickupNote}</div>
-              </div>
-              <div>
-                <div style={sectionLabelStyle}>{hostLabel}</div>
-                <div style={{ fontSize: 16, lineHeight: 1.5, maxWidth: '38ch' }}>{hostNote}</div>
-              </div>
+              <EventNoteSection label="PICKUP" note={pickupNote} />
+              <EventNoteSection label={hostLabel} note={hostNote} maxWidth="38ch" />
               <Link
                 href={ctaHref(status as EventStatus, popUp.slug)}
                 style={{

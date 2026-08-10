@@ -43,10 +43,11 @@ model PopUp {
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
-  featuredItems PopUpFeaturedItem[]
-  featuredSets  PopUpFeaturedSet[]
-  pickupSlots   PickupSlot[]
-  orders        Order[]
+  featuredItems  PopUpFeaturedItem[]
+  orderableItems PopUpOrderableItem[]
+  featuredSets   PopUpFeaturedSet[]
+  pickupSlots    PickupSlot[]
+  orders         Order[]
 }
 
 model Customer {
@@ -62,28 +63,26 @@ model Customer {
   orders Order[]
 }
 
-enum MenuItemType {
-  Bun
-  Cookie
-}
-
 model MenuItem {
-  id          String       @id @default(cuid())
+  id          String   @id @default(cuid())
   name        String
   description String
-  type        MenuItemType
   priceCents  Int
   imagePath   String? // e.g. "/photo-mangorice.png" — existing public/ assets; null when no photo exists yet
-  isActive    Boolean      @default(true) // controls whether it's orderable on /pre-order
-  sortOrder   Int          @default(0)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  isActive    Boolean  @default(true) // controls whether it's orderable on /pre-order
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-  featuredIn PopUpFeaturedItem[]
-  orderItems OrderItem[]
-  setItems   SetItem[]
+  featuredIn  PopUpFeaturedItem[]
+  orderableIn PopUpOrderableItem[]
+  orderItems  OrderItem[]
+  setItems    SetItem[]
 }
 
+// What the Events card highlights under "WHAT'S AVAILABLE". Deliberately independent
+// of PopUpOrderableItem: an item can be teased on the card without being orderable,
+// or orderable without being called out on the card.
 model PopUpFeaturedItem {
   id         String   @id @default(cuid())
   popUpId    String
@@ -96,17 +95,30 @@ model PopUpFeaturedItem {
   @@unique([popUpId, menuItemId])
 }
 
+// What customers can actually order for this event — the "Choose pastries" list on
+// /pre-order. Separate from PopUpFeaturedItem so the two lists can diverge.
+model PopUpOrderableItem {
+  id         String   @id @default(cuid())
+  popUpId    String
+  popUp      PopUp    @relation(fields: [popUpId], references: [id], onDelete: Cascade)
+  menuItemId String
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
+  sortOrder  Int      @default(0)
+
+  @@unique([popUpId, menuItemId])
+}
+
 // A Set is a global, reusable bundle definition (e.g. "Kinsco Best Sellers") — created
-// once in Admin → Sets, then attached to specific events via PopUpFeaturedSet, the same
-// dropdown-select pattern as PopUpFeaturedItem. Price is never stored here; it's always
-// computed as the sum of its SetItem components' current MenuItem prices (see
-// src/lib/sets.ts), so it can't drift out of sync with menu pricing.
+// on the Menu page, then attached to specific events via PopUpFeaturedSet, the same
+// dropdown-select pattern as PopUpFeaturedItem. Its price is set explicitly rather than
+// summed from its items, since a bundle is often discounted against its parts.
 model Set {
-  id        String   @id @default(cuid())
-  name      String
-  sortOrder Int      @default(0)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id         String   @id @default(cuid())
+  name       String
+  priceCents Int      @default(0)
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   items      SetItem[]
   featuredIn PopUpFeaturedSet[]

@@ -729,7 +729,7 @@ export default function CookieBuilder() {
           <div
             style={{
               width: 'min(600px, 92%)',
-              background: 'oklch(0.965 0.02 95)',
+              background: CREAM,
               border: `2px solid ${RED}`,
               boxShadow: `6px 7px 0 rgba(166,52,42,0.16)`,
               padding: '16px 22px 18px',
@@ -747,10 +747,10 @@ export default function CookieBuilder() {
               }}
             >
               <span style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 24, lineHeight: 1, color: CREAM }}>
-                Cookie
+                Spec
               </span>
               <span style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 24, lineHeight: 1, color: CREAM }}>
-                Check
+                Sheet
               </span>
             </div>
 

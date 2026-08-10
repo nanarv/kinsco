@@ -6,11 +6,18 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const body = await req.json().catch(() => null);
   if (!body) return NextResponse.json({ error: 'Invalid body' }, { status: 400 });
 
-  const data: { name?: string; sortOrder?: number } = {};
+  const data: { name?: string; priceCents?: number; sortOrder?: number } = {};
   if (typeof body.name === 'string') {
     const name = body.name.trim();
     if (!name) return NextResponse.json({ error: 'name cannot be empty' }, { status: 400 });
     data.name = name;
+  }
+  if (body.priceCents !== undefined) {
+    const priceCents = Number(body.priceCents);
+    if (!Number.isInteger(priceCents) || priceCents < 0) {
+      return NextResponse.json({ error: 'priceCents must be a non-negative integer' }, { status: 400 });
+    }
+    data.priceCents = priceCents;
   }
   if (body.sortOrder !== undefined) data.sortOrder = Number(body.sortOrder);
 

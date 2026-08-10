@@ -3,9 +3,7 @@ import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import EventCardEditor from '@/components/features/admin/EventCardEditor';
 import PreorderCardEditor from '@/components/features/admin/PreorderCardEditor';
-import PickupSlotsManager from '@/components/features/admin/PickupSlotsManager';
 import { toResolvedSet } from '@/lib/sets';
-import { RED } from '@/lib/theme';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,6 +15,7 @@ export default async function EditPopUpPage({ params }: { params: Promise<{ id: 
       where: { id },
       include: {
         featuredItems: { include: { menuItem: true }, orderBy: { sortOrder: 'asc' } },
+        orderableItems: { include: { menuItem: true }, orderBy: { sortOrder: 'asc' } },
         featuredSets: {
           include: { set: { include: { items: { include: { menuItem: true } } } } },
           orderBy: { sortOrder: 'asc' },
@@ -30,7 +29,6 @@ export default async function EditPopUpPage({ params }: { params: Promise<{ id: 
 
   if (!popUp) notFound();
 
-  const choosePastriesItems = popUp.featuredItems.map((f) => f.menuItem).filter((m) => m.isActive);
   const resolvedSets = popUp.featuredSets.map((f) => toResolvedSet(f.set));
 
   return (
@@ -50,20 +48,17 @@ export default async function EditPopUpPage({ params }: { params: Promise<{ id: 
         />
       </section>
 
-      <section style={{ borderTop: `2px solid ${RED}`, paddingTop: 32 }}>
-        <h2 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 20px' }}>Pre-order page</h2>
+      <section>
+        <h2 style={{ fontSize: 28, fontWeight: 700, margin: '0 0 20px', letterSpacing: -0.5 }}>Pre-order page</h2>
         <PreorderCardEditor
           popUp={{ id: popUp.id, preorderIntro: popUp.preorderIntro }}
-          choosePastriesItems={choosePastriesItems}
+          orderableItems={popUp.orderableItems.map((o) => ({ id: o.id, menuItem: o.menuItem }))}
+          allMenuItems={allMenuItems.map((m) => ({ id: m.id, name: m.name }))}
+          pickupSlots={popUp.pickupSlots.map((s) => ({ id: s.id, label: s.label }))}
           featuredSets={popUp.featuredSets.map((f) => ({ id: f.id, set: { id: f.set.id, name: f.set.name } }))}
           resolvedSets={resolvedSets}
           allSets={allSets.map((s) => ({ id: s.id, name: s.name }))}
         />
-      </section>
-
-      <section style={{ borderTop: `2px solid ${RED}`, paddingTop: 32 }}>
-        <h2 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 20px' }}>Pickup slots</h2>
-        <PickupSlotsManager popUpId={popUp.id} slots={popUp.pickupSlots} />
       </section>
     </div>
   );

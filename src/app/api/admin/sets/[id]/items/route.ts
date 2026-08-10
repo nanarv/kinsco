@@ -1,30 +1,56 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
-export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+interface ItemInput {
+  menuItemId: string;
+  quantity: number;
+}
+
+/**
+ * Replaces a set's contents wholesale.
+ *
+ * The editor keeps a set's items in local draft state so they can be arranged before
+ * the set exists, then saves everything in one pass — so it sends the final list
+ * rather than a stream of add/remove calls. Nothing outside the UI references a
+ * SetItem id, so recreating the rows is safe.
+ */
+export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id: setId } = await params;
   const body = await req.json().catch(() => null);
-  const menuItemId = typeof body?.menuItemId === 'string' ? body.menuItemId : '';
-  const quantity = Number(body?.quantity ?? 1);
 
-  if (!menuItemId) return NextResponse.json({ error: 'menuItemId is required' }, { status: 400 });
-  if (!Number.isInteger(quantity) || quantity <= 0) {
-    return NextResponse.json({ error: 'quantity must be a positive integer' }, { status: 400 });
+  if (!Array.isArray(body?.items)) {
+    return NextResponse.json({ error: 'items must be an array' }, { status: 400 });
   }
 
-  const [set, menuItem] = await Promise.all([
+  const items: ItemInput[] = [];
+  for (const raw of body.items) {
+    const menuItemId = typeof raw?.menuItemId === 'string' ? raw.menuItemId : '';
+    const quantity = Number(raw?.quantity ?? 1);
+    if (!menuItemId) return NextResponse.json({ error: 'Each item needs a menuItemId' }, { status: 400 });
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      return NextResponse.json({ error: 'Each quantity must be a positive integer' }, { status: 400 });
+    }
+    items.push({ menuItemId, quantity });
+  }
+
+  const uniqueIds = new Set(items.map((i) => i.menuItemId));
+  if (uniqueIds.size !== items.length) {
+    return NextResponse.json({ error: 'An item can only appear once in a set' }, { status: 400 });
+  }
+
+  const [set, menuItemCount] = await Promise.all([
     prisma.set.findUnique({ where: { id: setId } }),
-    prisma.menuItem.findUnique({ where: { id: menuItemId } }),
+    prisma.menuItem.count({ where: { id: { in: [...uniqueIds] } } }),
   ]);
-  if (!set || !menuItem) return NextResponse.json({ error: 'Set or menu item not found' }, { status: 404 });
+  if (!set) return NextResponse.json({ error: 'Set not found' }, { status: 404 });
+  if (menuItemCount !== uniqueIds.size) {
+    return NextResponse.json({ error: 'One or more items no longer exist' }, { status: 400 });
+  }
 
-  const existing = await prisma.setItem.findUnique({
-    where: { setId_menuItemId: { setId, menuItemId } },
-  });
-  if (existing) return NextResponse.json({ error: 'That item is already in this set' }, { status: 409 });
+  await prisma.$transaction([
+    prisma.setItem.deleteMany({ where: { setId } }),
+    prisma.setItem.createMany({ data: items.map((i) => ({ setId, ...i })) }),
+  ]);
 
-  const created = await prisma.setItem.create({
-    data: { setId, menuItemId, quantity },
-  });
-  return NextResponse.json(created, { status: 201 });
+  return NextResponse.json({ ok: true });
 }

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { RED, CREAM, RED_16 } from '@/lib/theme';
 import { STATUS_LABELS, CTA_LABELS, ctaHref, type EventStatus } from '@/lib/events';
+import { FeaturedItemRow, EventMetaLines, EventNoteSection } from './eventCardElements';
 
 export interface EventCardData {
   id: string;
@@ -90,11 +91,7 @@ export default function EventCardStack({ events }: { events: EventCardData[] }) 
                   <div style={{ fontSize: 38, fontWeight: 500, letterSpacing: -1, lineHeight: 1.05 }}>{e.name}</div>
                   <div style={{ fontSize: 18, lineHeight: 1.4, marginTop: 8, maxWidth: '46ch' }}>{e.desc}</div>
                 </div>
-                <div style={{ fontSize: 16, lineHeight: 1.65, textAlign: 'right', flex: 'none' }}>
-                  <div>{e.date}</div>
-                  <div>{e.time}</div>
-                  <div>{e.location}</div>
-                </div>
+                <EventMetaLines date={e.date} time={e.time} location={e.location} />
               </div>
 
               {open && (
@@ -114,31 +111,14 @@ export default function EventCardStack({ events }: { events: EventCardData[] }) 
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                       {e.items.map((it, idx) => (
-                        <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                          {it.img ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={it.img} alt="" style={{ width: 52, height: 52, objectFit: 'contain', flex: 'none' }} />
-                          ) : (
-                            <div style={{ width: 52, height: 52, flex: 'none' }} />
-                          )}
-                          <div style={{ minWidth: 0 }}>
-                            <div style={{ fontSize: 17, fontWeight: 500 }}>{it.name}</div>
-                            <div style={{ fontSize: 14, opacity: 0.8 }}>{it.note}</div>
-                          </div>
-                        </div>
+                        <FeaturedItemRow key={idx} item={it} />
                       ))}
                     </div>
                   </div>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-                    <div>
-                      <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.5, marginBottom: 8 }}>PICKUP</div>
-                      <div style={{ fontSize: 16, lineHeight: 1.5 }}>{e.pickup}</div>
-                    </div>
-                    <div>
-                      <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.5, marginBottom: 8 }}>{e.hostLabel}</div>
-                      <div style={{ fontSize: 16, lineHeight: 1.5, maxWidth: '38ch' }}>{e.host}</div>
-                    </div>
+                    <EventNoteSection label="PICKUP" note={e.pickup} />
+                    <EventNoteSection label={e.hostLabel} note={e.host} maxWidth="38ch" />
                     <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
                       <Link
                         href={ctaHref(e.status, e.slug)}

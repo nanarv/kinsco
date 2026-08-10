@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { pruneUnusedImages } from '@/lib/preorderImages';
 
 const VALID_STATUSES = ['draft', 'open', 'walkup', 'past'];
 
@@ -31,6 +32,12 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if (body.sortOrder !== undefined) data.sortOrder = Number(body.sortOrder);
 
   const updated = await prisma.popUp.update({ where: { id }, data });
+
+  if (data.preorderIntro !== undefined) {
+    // Best-effort cleanup — never let a blob-storage hiccup fail the save itself.
+    pruneUnusedImages().catch((err) => console.error('pruneUnusedImages failed', err));
+  }
+
   return NextResponse.json(updated);
 }
 
