@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { generatePickupCode } from '@/lib/pickupCode';
-import { TAX_RATE, MIN_ITEMS } from '@/lib/orderConstants';
+import { TAX_RATE } from '@/lib/orderConstants';
 import { CUSTOMER_SESSION_COOKIE, getCurrentCustomer } from '@/lib/customerAuth';
 
 const EMAIL_RE = /.+@.+\..+/; // matches the design handoff's own validation exactly
@@ -37,9 +37,8 @@ export async function POST(req: NextRequest) {
   if (!EMAIL_RE.test(customerEmail)) return NextResponse.json({ error: 'A valid email is required' }, { status: 400 });
   if (!pickupSlotId) return NextResponse.json({ error: 'A pickup window is required' }, { status: 400 });
 
-  const totalQuantity = itemsInput.reduce((n, i) => n + i.quantity, 0);
-  if (totalQuantity < MIN_ITEMS) {
-    return NextResponse.json({ error: `Minimum ${MIN_ITEMS} pastries per pre-order` }, { status: 400 });
+  if (itemsInput.length === 0) {
+    return NextResponse.json({ error: 'Choose at least one item' }, { status: 400 });
   }
 
   const popUp = await prisma.popUp.findUnique({ where: { slug: popUpSlug } });

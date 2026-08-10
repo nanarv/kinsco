@@ -23,7 +23,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     'pickupNote',
     'hostLabel',
     'hostNote',
-    'capacityNote',
+    'preorderIntro',
   ] as const;
   for (const field of stringFields) {
     if (typeof body[field] === 'string') data[field] = body[field].trim();

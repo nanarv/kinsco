@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma';
 
-export { TAX_RATE, MIN_ITEMS } from '@/lib/orderConstants';
+export { TAX_RATE } from '@/lib/orderConstants';
 
 /**
  * The payment extension point. Phase 1 marks the order paid immediately (mock —

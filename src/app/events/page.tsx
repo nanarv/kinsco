@@ -29,7 +29,6 @@ export default async function EventsPage() {
     pickup: p.pickupNote,
     hostLabel: p.hostLabel,
     host: p.hostNote,
-    capacity: p.capacityNote,
     items: p.featuredItems.map((f) => ({
       img: f.menuItem.imagePath,
       name: f.menuItem.name,

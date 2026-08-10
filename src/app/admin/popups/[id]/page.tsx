@@ -1,28 +1,37 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
-import { RED } from '@/lib/theme';
-import PopUpForm from '@/components/features/admin/PopUpForm';
-import FeaturedItemsManager from '@/components/features/admin/FeaturedItemsManager';
+import EventCardEditor from '@/components/features/admin/EventCardEditor';
+import PreorderCardEditor from '@/components/features/admin/PreorderCardEditor';
 import PickupSlotsManager from '@/components/features/admin/PickupSlotsManager';
+import { toResolvedSet } from '@/lib/sets';
+import { RED } from '@/lib/theme';
 
 export const dynamic = 'force-dynamic';
 
 export default async function EditPopUpPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
-  const [popUp, allMenuItems] = await Promise.all([
+  const [popUp, allMenuItems, allSets] = await Promise.all([
     prisma.popUp.findUnique({
       where: { id },
       include: {
         featuredItems: { include: { menuItem: true }, orderBy: { sortOrder: 'asc' } },
+        featuredSets: {
+          include: { set: { include: { items: { include: { menuItem: true } } } } },
+          orderBy: { sortOrder: 'asc' },
+        },
         pickupSlots: { orderBy: { sortOrder: 'asc' } },
       },
     }),
     prisma.menuItem.findMany({ where: { isActive: true }, orderBy: { sortOrder: 'asc' } }),
+    prisma.set.findMany({ orderBy: { sortOrder: 'asc' } }),
   ]);
 
   if (!popUp) notFound();
+
+  const choosePastriesItems = popUp.featuredItems.map((f) => f.menuItem).filter((m) => m.isActive);
+  const resolvedSets = popUp.featuredSets.map((f) => toResolvedSet(f.set));
 
   return (
     <div style={{ padding: '28px', maxWidth: 1180, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 32 }}>
@@ -34,16 +43,21 @@ export default async function EditPopUpPage({ params }: { params: Promise<{ id: 
       </div>
 
       <section>
-        <h2 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 20px' }}>Details</h2>
-        <PopUpForm popUp={popUp} />
+        <EventCardEditor
+          popUp={popUp}
+          featuredItems={popUp.featuredItems.map((f) => ({ id: f.id, note: f.note, menuItem: f.menuItem }))}
+          allMenuItems={allMenuItems.map((m) => ({ id: m.id, name: m.name }))}
+        />
       </section>
 
       <section style={{ borderTop: `2px solid ${RED}`, paddingTop: 32 }}>
-        <h2 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 20px' }}>Featured items (shown on the Events card)</h2>
-        <FeaturedItemsManager
-          popUpId={popUp.id}
-          featuredItems={popUp.featuredItems.map((f) => ({ id: f.id, note: f.note, menuItem: f.menuItem }))}
-          allMenuItems={allMenuItems.map((m) => ({ id: m.id, name: m.name }))}
+        <h2 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 20px' }}>Pre-order page</h2>
+        <PreorderCardEditor
+          popUp={{ id: popUp.id, preorderIntro: popUp.preorderIntro }}
+          choosePastriesItems={choosePastriesItems}
+          featuredSets={popUp.featuredSets.map((f) => ({ id: f.id, set: { id: f.set.id, name: f.set.name } }))}
+          resolvedSets={resolvedSets}
+          allSets={allSets.map((s) => ({ id: s.id, name: s.name }))}
         />
       </section>
 

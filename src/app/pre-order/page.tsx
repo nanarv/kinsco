@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import { prisma } from '@/lib/prisma';
 import { CUSTOMER_SESSION_COOKIE, getCurrentCustomer, publicCustomer } from '@/lib/customerAuth';
+import { toResolvedSet } from '@/lib/sets';
 import PreorderForm from '@/components/features/preorder/PreorderForm';
 
 export const dynamic = 'force-dynamic';
@@ -35,11 +36,27 @@ export default async function PreorderPage({
   }
 
   const cookieStore = await cookies();
-  const [pickupSlots, menuItems, customer] = await Promise.all([
+  const [pickupSlots, featuredItems, featuredSets, customer] = await Promise.all([
     prisma.pickupSlot.findMany({ where: { popUpId: popUp.id }, orderBy: { sortOrder: 'asc' } }),
-    prisma.menuItem.findMany({ where: { isActive: true }, orderBy: { sortOrder: 'asc' } }),
+    // Choose Pastries only shows what's curated for THIS event via the admin's
+    // "featured items" list — not the entire global catalog.
+    prisma.popUpFeaturedItem.findMany({
+      where: { popUpId: popUp.id },
+      include: { menuItem: true },
+      orderBy: { sortOrder: 'asc' },
+    }),
+    // Sets are curated per-event too, via the admin's "featured sets" dropdown —
+    // same pattern as featured items.
+    prisma.popUpFeaturedSet.findMany({
+      where: { popUpId: popUp.id },
+      include: { set: { include: { items: { include: { menuItem: true } } } } },
+      orderBy: { sortOrder: 'asc' },
+    }),
     getCurrentCustomer(cookieStore.get(CUSTOMER_SESSION_COOKIE)?.value),
   ]);
+
+  const sets = featuredSets.map((fs) => toResolvedSet(fs.set));
+  const displayItems = featuredItems.map((f) => f.menuItem).filter((m) => m.isActive);
 
   return (
     <PreorderForm
@@ -50,15 +67,17 @@ export default async function PreorderPage({
         eventDate: popUp.eventDate,
         eventTime: popUp.eventTime,
         location: popUp.location,
+        preorderIntro: popUp.preorderIntro,
       }}
       slots={pickupSlots.map((s) => ({ id: s.id, label: s.label }))}
-      items={menuItems.map((m) => ({
+      items={displayItems.map((m) => ({
         id: m.id,
         name: m.name,
         description: m.description,
         priceCents: m.priceCents,
         imagePath: m.imagePath,
       }))}
+      sets={sets}
     />
   );
 }

@@ -3,14 +3,15 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { RED, CREAM, RED_40 } from '@/lib/theme';
-import { TAX_RATE, MIN_ITEMS } from '@/lib/orderConstants';
+import { TAX_RATE } from '@/lib/orderConstants';
+import type { ResolvedSet } from '@/lib/sets';
 
 interface MenuItemData {
   id: string;
   name: string;
   description: string;
   priceCents: number;
-  imagePath: string;
+  imagePath: string | null;
 }
 
 interface CustomerData {
@@ -20,9 +21,10 @@ interface CustomerData {
 }
 
 interface PreorderFormProps {
-  popUp: { slug: string; name: string; eventDate: string; eventTime: string; location: string };
+  popUp: { slug: string; name: string; eventDate: string; eventTime: string; location: string; preorderIntro: string };
   slots: { id: string; label: string }[];
   items: MenuItemData[];
+  sets: ResolvedSet[];
   initialCustomer?: CustomerData | null;
 }
 
@@ -62,9 +64,10 @@ const linkButtonStyle = {
 // password-only mini-form is open (name + email are already in the details grid above).
 type AccountFormMode = 'closed' | 'signup' | 'login';
 
-export default function PreorderForm({ popUp, slots, items, initialCustomer = null }: PreorderFormProps) {
+export default function PreorderForm({ popUp, slots, items, sets, initialCustomer = null }: PreorderFormProps) {
   const [slotId, setSlotId] = useState<string | null>(null);
   const [qty, setQty] = useState<Record<string, number>>({});
+  const [bundleQty, setBundleQty] = useState<Record<string, number>>({});
   const [name, setName] = useState(initialCustomer?.name ?? '');
   const [email, setEmail] = useState(initialCustomer?.email ?? '');
   const [phone, setPhone] = useState('');
@@ -99,6 +102,19 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
     const digits = raw.replace(/[^0-9]/g, '');
     const next = digits === '' ? 0 : Math.max(0, Math.min(24, parseInt(digits, 10)));
     setQty((prev) => ({ ...prev, [id]: next }));
+  }
+
+  function bumpSet(id: string, delta: number) {
+    setBundleQty((prev) => {
+      const next = Math.max(0, Math.min(24, (prev[id] || 0) + delta));
+      return { ...prev, [id]: next };
+    });
+  }
+
+  function setSetQtyFromInput(id: string, raw: string) {
+    const digits = raw.replace(/[^0-9]/g, '');
+    const next = digits === '' ? 0 : Math.max(0, Math.min(24, parseInt(digits, 10)));
+    setBundleQty((prev) => ({ ...prev, [id]: next }));
   }
 
   async function handleAuthSubmit() {
@@ -139,19 +155,23 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
   }
 
   const chosen = items.filter((it) => (qty[it.id] || 0) > 0);
-  const totalQuantity = chosen.reduce((n, it) => n + (qty[it.id] || 0), 0);
-  const subtotalCents = chosen.reduce((n, it) => n + (qty[it.id] || 0) * it.priceCents, 0);
+  const chosenSets = sets.filter((s) => (bundleQty[s.id] || 0) > 0);
+  const hasSelection = chosen.length > 0 || chosenSets.length > 0;
+
+  const itemSubtotalCents = chosen.reduce((n, it) => n + (qty[it.id] || 0) * it.priceCents, 0);
+  const setSubtotalCents = chosenSets.reduce((n, s) => n + (bundleQty[s.id] || 0) * s.priceCents, 0);
+  const subtotalCents = itemSubtotalCents + setSubtotalCents;
   const taxCents = Math.round(subtotalCents * TAX_RATE);
   const totalCents = subtotalCents + taxCents;
 
   const cardOk = card.length >= 12 && expiry.length >= 4 && cvc.length >= 3;
   const detailsOk = name.trim().length > 0 && EMAIL_RE.test(email);
   const accountDecided = !!customer || guestConfirmed;
-  const ready = totalQuantity >= MIN_ITEMS && !!slotId && detailsOk && accountDecided && cardOk;
+  const ready = hasSelection && !!slotId && detailsOk && accountDecided && cardOk;
 
   const missingRequirement =
-    totalQuantity < MIN_ITEMS
-      ? `Add at least ${MIN_ITEMS} pastries.`
+    !hasSelection
+      ? 'Choose at least one pastry or set.'
       : !slotId
         ? 'Choose a pickup window.'
         : !detailsOk
@@ -162,9 +182,29 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
               ? 'Fill in your card details.'
               : '';
 
-  const lines = chosen.length
-    ? chosen.map((it) => ({ label: `${qty[it.id]} × ${it.name}`, amount: money((qty[it.id] || 0) * it.priceCents) }))
+  const lines = hasSelection
+    ? [
+        ...chosen.map((it) => ({ label: `${qty[it.id]} × ${it.name}`, amount: money((qty[it.id] || 0) * it.priceCents) })),
+        ...chosenSets.map((s) => ({ label: `${bundleQty[s.id]} × ${s.name}`, amount: money((bundleQty[s.id] || 0) * s.priceCents) })),
+      ]
     : [{ label: 'Nothing selected yet', amount: '—' }];
+
+  // Sets have no order-line concept of their own on the server — expand each
+  // chosen set into its underlying menuItemId/quantity pairs and merge with
+  // individually-chosen items so /api/orders only ever deals with real MenuItem ids.
+  function buildOrderItemsPayload(): { menuItemId: string; quantity: number }[] {
+    const totals = new Map<string, number>();
+    for (const it of chosen) {
+      totals.set(it.id, (totals.get(it.id) || 0) + (qty[it.id] || 0));
+    }
+    for (const s of chosenSets) {
+      const count = bundleQty[s.id] || 0;
+      for (const c of s.components) {
+        totals.set(c.menuItemId, (totals.get(c.menuItemId) || 0) + c.quantity * count);
+      }
+    }
+    return Array.from(totals.entries()).map(([menuItemId, quantity]) => ({ menuItemId, quantity }));
+  }
 
   async function handleSubmit() {
     if (!ready || !slotId) return;
@@ -180,7 +220,7 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
           customerName: name.trim(),
           customerEmail: email.trim(),
           customerPhone: phone.trim() || null,
-          items: chosen.map((it) => ({ menuItemId: it.id, quantity: qty[it.id] })),
+          items: buildOrderItemsPayload(),
         }),
       });
       const data = await res.json().catch(() => null);
@@ -315,21 +355,9 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
           {popUp.name}
         </h1>
 
-        <p style={{ fontSize: 18, lineHeight: 1.15, margin: 0 }}>
-          Kinsco is a Chicago-based bakery built by students, reimagining everyday pastries through unique flavors.
-          Our pastries are designed to be shared, bringing people together through food, culture, and experience.
-        </p>
-
-        <p style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.15, margin: 0 }}>Pre-order now to secure your favorites.</p>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.15 }}>Kinsco&apos;s Pre-order Policies</div>
-          <ul style={{ margin: 0, paddingLeft: 20, fontSize: 18, lineHeight: 1.15, display: 'flex', flexDirection: 'column', gap: 0 }}>
-            <li>Please arrive before the final pick-up time. Orders not picked up within the window may be forfeited.</li>
-            <li>All sales are final. No refunds or cancellations.</li>
-            <li>Enjoy your pastries. We hope you love every bite, and thank you for supporting Kinsco.</li>
-          </ul>
-        </div>
+        {popUp.preorderIntro && (
+          <div style={{ fontSize: 18, lineHeight: 1.15 }} dangerouslySetInnerHTML={{ __html: popUp.preorderIntro }} />
+        )}
       </header>
 
       <section style={{ padding: '0 44px 46px', maxWidth: 1180, margin: '0 auto' }}>
@@ -392,14 +420,16 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
                 key={it.id}
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: '130px 1fr 210px',
+                  gridTemplateColumns: it.imagePath ? '130px 1fr 210px' : '1fr 210px',
                   borderTop: i === 0 ? 'none' : `2px solid ${RED}`,
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '18px 14px', borderRight: `2px solid ${RED}` }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={it.imagePath} alt="" style={{ width: 82, height: 82, objectFit: 'contain', display: 'block' }} />
-                </div>
+                {it.imagePath && (
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '18px 14px', borderRight: `2px solid ${RED}` }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={it.imagePath} alt="" style={{ width: 82, height: 82, objectFit: 'contain', display: 'block' }} />
+                  </div>
+                )}
                 <div style={{ padding: '18px 26px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 5, borderRight: `2px solid ${RED}`, minWidth: 0 }}>
                   <div style={{ fontSize: 21, fontWeight: 500, letterSpacing: -0.3 }}>{it.name}</div>
                   <div style={{ fontSize: 14, lineHeight: 1.4, maxWidth: '54ch' }}>{it.description}</div>
@@ -472,12 +502,110 @@ export default function PreorderForm({ popUp, slots, items, initialCustomer = nu
               </div>
             );
           })}
+          {items.length === 0 && sets.length === 0 && (
+            <div style={{ padding: '18px 20px', fontSize: 15, opacity: 0.7 }}>No pastries have been set for this event yet.</div>
+          )}
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 20, marginTop: 20, flexWrap: 'wrap' }}>
-          <div style={{ fontSize: 14 }}>Minimum {MIN_ITEMS} pastries. Boxes of six get a Kinsco sticker.</div>
+          <div style={{ fontSize: 14 }}>Boxes of six get a Kinsco sticker.</div>
         </div>
       </section>
+
+      {sets.length > 0 && (
+        <section style={{ padding: '0 44px 46px', maxWidth: 1180, margin: '0 auto' }}>
+          <div style={{ marginBottom: 18 }}>
+            <h2 style={{ fontSize: 30, fontWeight: 500, letterSpacing: -0.5, margin: 0 }}>Sets</h2>
+          </div>
+
+          <div style={{ border: `2px solid ${RED}` }}>
+            {sets.map((s, i) => {
+              const q = bundleQty[s.id] || 0;
+              const componentsLabel = s.components.map((c) => `${c.quantity} × ${c.name}`).join(', ');
+              return (
+                <div
+                  key={s.id}
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: '1fr 210px',
+                    borderTop: i === 0 ? 'none' : `2px solid ${RED}`,
+                  }}
+                >
+                  <div style={{ padding: '18px 26px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 5, borderRight: `2px solid ${RED}`, minWidth: 0 }}>
+                    <div style={{ fontSize: 21, fontWeight: 500, letterSpacing: -0.3 }}>{s.name}</div>
+                    <div style={{ fontSize: 14, lineHeight: 1.4 }}>{componentsLabel}</div>
+                    <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: 0.5, marginTop: 3 }}>{money(s.priceCents)} each</div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, padding: '18px 20px' }}>
+                    <button
+                      onClick={() => bumpSet(s.id, -1)}
+                      style={{
+                        width: 44,
+                        height: 44,
+                        borderRadius: '50%',
+                        border: `3px solid ${RED}`,
+                        background: 'transparent',
+                        color: RED,
+                        fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
+                        fontSize: 22,
+                        fontWeight: 500,
+                        lineHeight: 1,
+                        cursor: 'pointer',
+                        flex: 'none',
+                        opacity: q === 0 ? 0.35 : 1,
+                      }}
+                    >
+                      −
+                    </button>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      value={q === 0 ? '' : q}
+                      onChange={(e) => setSetQtyFromInput(s.id, e.target.value)}
+                      placeholder="0"
+                      aria-label={`Quantity for ${s.name}`}
+                      style={{
+                        width: 44,
+                        minWidth: 44,
+                        textAlign: 'center',
+                        fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
+                        fontSize: 34,
+                        fontWeight: 500,
+                        lineHeight: 1,
+                        color: RED,
+                        background: 'transparent',
+                        border: 'none',
+                        outline: 'none',
+                        padding: 0,
+                      }}
+                    />
+                    <button
+                      onClick={() => bumpSet(s.id, 1)}
+                      style={{
+                        width: 44,
+                        height: 44,
+                        borderRadius: '50%',
+                        border: `3px solid ${RED}`,
+                        background: 'transparent',
+                        color: RED,
+                        fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
+                        fontSize: 22,
+                        fontWeight: 500,
+                        lineHeight: 1,
+                        cursor: 'pointer',
+                        flex: 'none',
+                      }}
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       <section style={{ padding: '0 44px 46px', maxWidth: 1180, margin: '0 auto' }}>
         <div style={{ marginBottom: 22 }}>

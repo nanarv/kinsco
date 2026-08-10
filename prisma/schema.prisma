@@ -26,24 +26,25 @@ enum OrderStatus {
 }
 
 model PopUp {
-  id           String      @id @default(cuid())
-  slug         String      @unique
-  name         String
-  description  String
-  eventDate    String // display string, e.g. "Saturday, August 22" — some events have
+  id            String      @id @default(cuid())
+  slug          String      @unique
+  name          String
+  description   String
+  eventDate     String // display string, e.g. "Saturday, August 22" — some events have
   // free-text ranges instead of a single instant (e.g. "Orders open Friday, September 4")
-  eventTime    String
-  location     String
-  status       PopUpStatus @default(draft)
-  pickupNote   String // the "PICKUP" detail block
-  hostLabel    String // varies per event: "ABOUT THE HOST" / "GOOD TO KNOW" / etc.
-  hostNote     String
-  capacityNote String // admin-typed, e.g. "38 of 120 boxes claimed" — not computed
-  sortOrder    Int         @default(0)
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
+  eventTime     String
+  location      String
+  status        PopUpStatus @default(draft)
+  pickupNote    String // the "PICKUP" detail block
+  hostLabel     String // varies per event: "ABOUT THE HOST" / "GOOD TO KNOW" / etc.
+  hostNote      String
+  preorderIntro String      @default("") // admin-authored rich text (HTML) shown at the top of the pre-order page
+  sortOrder     Int         @default(0)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
 
   featuredItems PopUpFeaturedItem[]
+  featuredSets  PopUpFeaturedSet[]
   pickupSlots   PickupSlot[]
   orders        Order[]
 }
@@ -61,19 +62,26 @@ model Customer {
   orders Order[]
 }
 
+enum MenuItemType {
+  Bun
+  Cookie
+}
+
 model MenuItem {
-  id          String   @id @default(cuid())
+  id          String       @id @default(cuid())
   name        String
   description String
+  type        MenuItemType
   priceCents  Int
-  imagePath   String // e.g. "/photo-mangorice.png" — existing public/ assets
-  isActive    Boolean  @default(true) // controls whether it's orderable on /pre-order
-  sortOrder   Int      @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  imagePath   String? // e.g. "/photo-mangorice.png" — existing public/ assets; null when no photo exists yet
+  isActive    Boolean      @default(true) // controls whether it's orderable on /pre-order
+  sortOrder   Int          @default(0)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 
   featuredIn PopUpFeaturedItem[]
   orderItems OrderItem[]
+  setItems   SetItem[]
 }
 
 model PopUpFeaturedItem {
@@ -86,6 +94,44 @@ model PopUpFeaturedItem {
   sortOrder  Int      @default(0)
 
   @@unique([popUpId, menuItemId])
+}
+
+// A Set is a global, reusable bundle definition (e.g. "Kinsco Best Sellers") — created
+// once in Admin → Sets, then attached to specific events via PopUpFeaturedSet, the same
+// dropdown-select pattern as PopUpFeaturedItem. Price is never stored here; it's always
+// computed as the sum of its SetItem components' current MenuItem prices (see
+// src/lib/sets.ts), so it can't drift out of sync with menu pricing.
+model Set {
+  id        String   @id @default(cuid())
+  name      String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items      SetItem[]
+  featuredIn PopUpFeaturedSet[]
+}
+
+model SetItem {
+  id         String   @id @default(cuid())
+  setId      String
+  set        Set      @relation(fields: [setId], references: [id], onDelete: Cascade)
+  menuItemId String
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
+  quantity   Int      @default(1)
+
+  @@unique([setId, menuItemId])
+}
+
+model PopUpFeaturedSet {
+  id        String @id @default(cuid())
+  popUpId   String
+  popUp     PopUp  @relation(fields: [popUpId], references: [id], onDelete: Cascade)
+  setId     String
+  set       Set    @relation(fields: [setId], references: [id], onDelete: Cascade)
+  sortOrder Int    @default(0)
+
+  @@unique([popUpId, setId])
 }
 
 model PickupSlot {

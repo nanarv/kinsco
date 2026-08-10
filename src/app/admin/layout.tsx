@@ -25,6 +25,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <Link href="/admin/menu" style={{ textDecoration: 'none' }}>
             Menu
           </Link>
+          <Link href="/admin/sets" style={{ textDecoration: 'none' }}>
+            Sets
+          </Link>
         </div>
         <LogoutButton />
       </nav>

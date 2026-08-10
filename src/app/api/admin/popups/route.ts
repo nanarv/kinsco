@@ -22,7 +22,6 @@ export async function POST(req: NextRequest) {
   const pickupNote = typeof body?.pickupNote === 'string' ? body.pickupNote.trim() : '';
   const hostLabel = typeof body?.hostLabel === 'string' ? body.hostLabel.trim() : '';
   const hostNote = typeof body?.hostNote === 'string' ? body.hostNote.trim() : '';
-  const capacityNote = typeof body?.capacityNote === 'string' ? body.capacityNote.trim() : '';
 
   if (!name || !eventDate || !eventTime || !location) {
     return NextResponse.json({ error: 'name, eventDate, eventTime, and location are required' }, { status: 400 });
@@ -49,7 +48,6 @@ export async function POST(req: NextRequest) {
       pickupNote,
       hostLabel,
       hostNote,
-      capacityNote,
       sortOrder: (maxSort._max.sortOrder ?? 0) + 1,
     },
   });

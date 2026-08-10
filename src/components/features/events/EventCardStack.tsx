@@ -17,8 +17,7 @@ export interface EventCardData {
   pickup: string;
   hostLabel: string;
   host: string;
-  capacity: string;
-  items: { img: string; name: string; note: string }[];
+  items: { img: string | null; name: string; note: string }[];
 }
 
 // Tilt and overlap match the design handoff's defaults exactly (cardTilt 1.1deg,
@@ -116,8 +115,12 @@ export default function EventCardStack({ events }: { events: EventCardData[] }) 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                       {e.items.map((it, idx) => (
                         <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={it.img} alt="" style={{ width: 52, height: 52, objectFit: 'contain', flex: 'none' }} />
+                          {it.img ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={it.img} alt="" style={{ width: 52, height: 52, objectFit: 'contain', flex: 'none' }} />
+                          ) : (
+                            <div style={{ width: 52, height: 52, flex: 'none' }} />
+                          )}
                           <div style={{ minWidth: 0 }}>
                             <div style={{ fontSize: 17, fontWeight: 500 }}>{it.name}</div>
                             <div style={{ fontSize: 14, opacity: 0.8 }}>{it.note}</div>
@@ -154,7 +157,6 @@ export default function EventCardStack({ events }: { events: EventCardData[] }) 
                       >
                         {CTA_LABELS[e.status]}
                       </Link>
-                      <div style={{ fontSize: 14 }}>{e.capacity}</div>
                     </div>
                   </div>
                 </div>
