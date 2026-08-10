@@ -64,13 +64,7 @@ export default async function PreorderPage({
       popUp={{
         slug: popUp.slug,
         name: popUp.name,
-        eventDate: popUp.eventDate,
-        eventTime: popUp.eventTime,
-        location: popUp.location,
         preorderIntro: popUp.preorderIntro,
-        pickupNote: popUp.pickupNote,
-        hostLabel: popUp.hostLabel,
-        hostNote: popUp.hostNote,
       }}
       slots={pickupSlots.map((s) => ({ id: s.id, label: s.label }))}
       items={displayItems.map((m) => ({

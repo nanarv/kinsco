@@ -15,7 +15,6 @@ import {
   sectionHeadingStyle,
   type PastryRowItem,
 } from '@/components/features/preorder/preorderElements';
-import { EventMetaLines, EventNoteSection } from '@/components/features/events/eventCardElements';
 
 type MenuItemData = PastryRowItem;
 
@@ -29,13 +28,7 @@ interface PreorderFormProps {
   popUp: {
     slug: string;
     name: string;
-    eventDate: string;
-    eventTime: string;
-    location: string;
     preorderIntro: string;
-    pickupNote: string;
-    hostLabel: string;
-    hostNote: string;
   };
   slots: { id: string; label: string }[];
   items: MenuItemData[];
@@ -496,20 +489,6 @@ export default function PreorderForm({ popUp, slots, items, sets, initialCustome
           ))}
           {slots.length === 0 && <div style={{ fontSize: 15, opacity: 0.7 }}>No pickup windows have been set for this event yet.</div>}
         </PickupPillRow>
-
-        <div style={{ marginTop: 24 }}>
-          <EventMetaLines date={popUp.eventDate} time={popUp.eventTime} location={popUp.location} align="left" />
-          <div style={{ fontSize: 15, lineHeight: 1.4, marginTop: 10, opacity: 0.8 }}>
-            Pre-orders are held for the full pickup window. In-store orders available until close or sold out.
-          </div>
-        </div>
-
-        {(popUp.pickupNote || popUp.hostNote) && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 22, marginTop: 24 }}>
-            <EventNoteSection label="PICKUP" note={popUp.pickupNote} />
-            <EventNoteSection label={popUp.hostLabel} note={popUp.hostNote} maxWidth="60ch" />
-          </div>
-        )}
       </section>
 
       <section style={{ padding: '0 44px 46px', maxWidth: 1180, margin: '0 auto' }}>
