@@ -16,6 +16,18 @@ body {
   font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /*
+   * Default Helvetica spacing for the whole site: optical kerning, -20 tracking
+   * (Adobe/Sketch tracking units are 1/1000 em, so -20 = -0.02em), and compact
+   * leading — about 5px tighter than the font size, not a unitless multiplier,
+   * so it scales the same way at every font size. `letter-spacing`/`line-height`
+   * are inherited, so any element that stays in the Helvetica stack picks this
+   * up automatically; an element switching to a different font-family should
+   * reset both explicitly rather than inherit these Helvetica-tuned values.
+   */
+  font-kerning: normal;
+  letter-spacing: -0.02em;
+  line-height: calc(1em - 5px);
 }
 
 * {

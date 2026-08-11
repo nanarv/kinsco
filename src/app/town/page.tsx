@@ -5,6 +5,7 @@ const AREAS = [
   { href: '/events', label: 'Events' },
   { href: '/cookie-factory', label: 'Cookie Factory' },
   { href: '/feedback', label: 'Feedback' },
+  { href: '/about', label: 'About' },
 ];
 
 export default function TownPage() {

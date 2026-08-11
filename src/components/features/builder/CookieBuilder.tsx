@@ -302,7 +302,7 @@ export default function CookieBuilder() {
       <img
         src="/ic-rollingpin-new.webp"
         alt=""
-        style={{ position: 'absolute', left: 'calc(2% + 8px)', top: 470, width: 122, zIndex: 0 }}
+        style={{ position: 'absolute', left: 'calc(2% + 8px)', top: 400, width: 122, zIndex: 0 }}
       />
       <img src="/ic-milk-new.webp" alt="" style={{ position: 'absolute', right: 'calc(4% + 20px)', top: 110, width: 57, zIndex: 0 }} />
       <img src="/ic-eggs-new.webp" alt="" style={{ position: 'absolute', right: 'calc(3% + 80px)', top: 450, width: 85, zIndex: 0 }} />
@@ -746,10 +746,10 @@ export default function CookieBuilder() {
                 padding: '9px 22px 10px',
               }}
             >
-              <span style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 24, lineHeight: 1, color: CREAM }}>
+              <span style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 24, lineHeight: 1, letterSpacing: 'normal', color: CREAM }}>
                 Spec
               </span>
-              <span style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 24, lineHeight: 1, color: CREAM }}>
+              <span style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 24, lineHeight: 1, letterSpacing: 'normal', color: CREAM }}>
                 Sheet
               </span>
             </div>

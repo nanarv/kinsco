@@ -30,7 +30,18 @@ export default function EventCardStack({ events }: { events: EventCardData[] }) 
   const [openId, setOpenId] = useState<string | null>(null);
 
   return (
-    <div style={{ padding: '24px 24px 120px', maxWidth: 1180, margin: '0 auto' }}>
+    <div style={{ padding: '24px 24px 56px', maxWidth: 1180, margin: '0 auto' }}>
+      {/*
+        On a phone there genuinely isn't room for two columns, so the head stacks. When
+        it does, the date block has to switch to left alignment — right-aligned text at
+        the start of a full-width line is what made the wrap look like a bug.
+      */}
+      <style>{`
+        @media (max-width: 700px) {
+          .event-card-head { flex-direction: column; align-items: flex-start; }
+          .event-card-head > :last-child { text-align: left; }
+        }
+      `}</style>
       {events.map((e, i) => {
         const open = openId === e.id;
         const tilt = (i % 2 === 0 ? -1 : 1) * TILT_DEG;
@@ -77,6 +88,7 @@ export default function EventCardStack({ events }: { events: EventCardData[] }) 
               </div>
 
               <div
+                className="event-card-head"
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -86,7 +98,14 @@ export default function EventCardStack({ events }: { events: EventCardData[] }) 
                   flexWrap: 'wrap',
                 }}
               >
-                <div style={{ minWidth: 0 }}>
+                {/*
+                  `flex: 1 1 280px` is what keeps the date block on this line. Without a
+                  flex-basis the title/description sized to its content, and flexbox wraps
+                  before it shrinks — so longer names (Logan Square, Mochi-Center) pushed
+                  the dates onto their own line, still right-aligned, which read as broken.
+                  Now the text column absorbs the leftover space and wraps internally.
+                */}
+                <div style={{ flex: '1 1 280px', minWidth: 0 }}>
                   <div style={{ fontSize: 38, fontWeight: 500, letterSpacing: -1, lineHeight: 1.05 }}>{e.name}</div>
                   <div style={{ fontSize: 18, lineHeight: 1.4, marginTop: 8 }}>{e.desc}</div>
                 </div>
@@ -150,7 +169,7 @@ export default function EventCardStack({ events }: { events: EventCardData[] }) 
                 style={{
                   display: 'flex',
                   justifyContent: 'flex-end',
-                  marginTop: 18,
+                  marginTop: 50,
                   fontSize: 12,
                   fontWeight: 700,
                   letterSpacing: 1.4,

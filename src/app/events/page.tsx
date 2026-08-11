@@ -1,5 +1,4 @@
 import { prisma } from '@/lib/prisma';
-import { RED } from '@/lib/theme';
 import EventCardStack, { type EventCardData } from '@/components/features/events/EventCardStack';
 import type { EventStatus } from '@/lib/events';
 
@@ -37,7 +36,7 @@ export default async function EventsPage() {
 
   return (
     <div>
-      <header style={{ padding: '74px 44px 34px', maxWidth: 1180, margin: '0 auto' }}>
+      <header style={{ padding: '60px 44px 34px', maxWidth: 1180, margin: '0 auto' }}>
         <h1
           className="events-title"
           style={{
@@ -61,14 +60,6 @@ export default async function EventsPage() {
       </header>
 
       <EventCardStack events={events} />
-
-      <footer style={{ padding: '48px 44px 64px', borderTop: `2px solid ${RED}` }}>
-        <div style={{ maxWidth: 1180, margin: '0 auto' }}>
-          <div style={{ fontSize: 16 }}>
-            Hosting something? <a href="mailto:hello@kinsco.cafe">Email us</a> about a pop-up.
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }
