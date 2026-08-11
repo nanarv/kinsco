@@ -19,9 +19,7 @@ export async function POST(req: NextRequest) {
   const eventTime = typeof body?.eventTime === 'string' ? body.eventTime.trim() : '';
   const location = typeof body?.location === 'string' ? body.location.trim() : '';
   const status = VALID_STATUSES.includes(body?.status) ? body.status : 'draft';
-  const pickupNote = typeof body?.pickupNote === 'string' ? body.pickupNote.trim() : '';
-  const hostLabel = typeof body?.hostLabel === 'string' ? body.hostLabel.trim() : '';
-  const hostNote = typeof body?.hostNote === 'string' ? body.hostNote.trim() : '';
+  const infoNote = typeof body?.infoNote === 'string' ? body.infoNote.trim() : '';
 
   if (!name || !eventDate || !eventTime || !location) {
     return NextResponse.json({ error: 'name, eventDate, eventTime, and location are required' }, { status: 400 });
@@ -45,9 +43,7 @@ export async function POST(req: NextRequest) {
       eventTime,
       location,
       status,
-      pickupNote,
-      hostLabel,
-      hostNote,
+      infoNote,
       sortOrder: (maxSort._max.sortOrder ?? 0) + 1,
     },
   });

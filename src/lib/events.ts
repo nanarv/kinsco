@@ -7,7 +7,7 @@ export const STATUS_LABELS: Record<EventStatus, string> = {
 };
 
 export const CTA_LABELS: Record<EventStatus, string> = {
-  open: 'PRE-ORDER FOR THIS EVENT',
+  open: 'PRE-ORDER HERE',
   walkup: 'SEE THE MENU',
   past: 'GET NOTIFIED',
 };

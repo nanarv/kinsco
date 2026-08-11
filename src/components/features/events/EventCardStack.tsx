@@ -15,9 +15,7 @@ export interface EventCardData {
   time: string;
   location: string;
   status: EventStatus;
-  pickup: string;
-  hostLabel: string;
-  host: string;
+  info: string;
   items: { img: string | null; name: string; note: string }[];
 }
 
@@ -117,8 +115,7 @@ export default function EventCardStack({ events }: { events: EventCardData[] }) 
                   </div>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-                    <EventNoteSection label="PICKUP" note={e.pickup} />
-                    <EventNoteSection label={e.hostLabel} note={e.host} maxWidth="38ch" />
+                    <EventNoteSection label="INFO" note={e.info} maxWidth="38ch" />
                     <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
                       <Link
                         href={ctaHref(e.status, e.slug)}

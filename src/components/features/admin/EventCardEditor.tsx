@@ -31,9 +31,7 @@ interface EventCardEditorProps {
     eventTime: string;
     location: string;
     status: string;
-    pickupNote: string;
-    hostLabel: string;
-    hostNote: string;
+    infoNote: string;
   };
   featuredItems: FeaturedItem[];
   allMenuItems: MenuItemOption[];
@@ -92,9 +90,7 @@ export default function EventCardEditor({ popUp, featuredItems, allMenuItems }: 
   const [eventTime, setEventTime] = useState(popUp?.eventTime ?? '');
   const [location, setLocation] = useState(popUp?.location ?? '');
   const [status, setStatus] = useState(popUp?.status ?? 'draft');
-  const [pickupNote, setPickupNote] = useState(popUp?.pickupNote ?? '');
-  const [hostLabel, setHostLabel] = useState(popUp?.hostLabel ?? 'ABOUT THE HOST');
-  const [hostNote, setHostNote] = useState(popUp?.hostNote ?? '');
+  const [infoNote, setInfoNote] = useState(popUp?.infoNote ?? '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Only an existing event has something to preview — a brand-new one goes straight
@@ -111,9 +107,7 @@ export default function EventCardEditor({ popUp, featuredItems, allMenuItems }: 
       eventTime: eventTime.trim(),
       location: location.trim(),
       status,
-      pickupNote: pickupNote.trim(),
-      hostLabel: hostLabel.trim(),
-      hostNote: hostNote.trim(),
+      infoNote: infoNote.trim(),
     };
     try {
       const res = await fetch(popUp ? `/api/admin/popups/${popUp.id}` : '/api/admin/popups', {
@@ -180,8 +174,7 @@ export default function EventCardEditor({ popUp, featuredItems, allMenuItems }: 
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-              <EventNoteSection label="PICKUP" note={pickupNote} />
-              <EventNoteSection label={hostLabel} note={hostNote} maxWidth="38ch" />
+              <EventNoteSection label="INFO" note={infoNote} maxWidth="38ch" />
               <Link
                 href={ctaHref(status as EventStatus, popUp.slug)}
                 style={{
@@ -197,7 +190,7 @@ export default function EventCardEditor({ popUp, featuredItems, allMenuItems }: 
                   letterSpacing: 1.4,
                 }}
               >
-                {CTA_LABELS[status as EventStatus] ?? 'PRE-ORDER FOR THIS EVENT'}
+                {CTA_LABELS[status as EventStatus] ?? 'PRE-ORDER HERE'}
               </Link>
             </div>
           </div>
@@ -303,16 +296,8 @@ export default function EventCardEditor({ popUp, featuredItems, allMenuItems }: 
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
             <div>
-              <div style={sectionLabelStyle}>PICKUP</div>
-              <AutoTextarea value={pickupNote} onChange={setPickupNote} style={{ ...editableStyle, fontSize: 16, lineHeight: 1.5, width: '100%' }} />
-            </div>
-            <div>
-              <input
-                value={hostLabel}
-                onChange={(e) => setHostLabel(e.target.value)}
-                style={{ ...editableStyle, fontSize: 11, fontWeight: 700, letterSpacing: 1.5, textTransform: 'uppercase', width: '100%', marginBottom: 8 }}
-              />
-              <AutoTextarea value={hostNote} onChange={setHostNote} style={{ ...editableStyle, fontSize: 16, lineHeight: 1.5, width: '100%' }} />
+              <div style={sectionLabelStyle}>INFO</div>
+              <AutoTextarea value={infoNote} onChange={setInfoNote} style={{ ...editableStyle, fontSize: 16, lineHeight: 1.5, width: '100%' }} />
             </div>
           </div>
         </div>

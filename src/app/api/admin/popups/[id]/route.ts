@@ -21,9 +21,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     'eventTime',
     'location',
     'status',
-    'pickupNote',
-    'hostLabel',
-    'hostNote',
+    'infoNote',
     'preorderIntro',
   ] as const;
   for (const field of stringFields) {

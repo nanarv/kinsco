@@ -35,9 +35,7 @@ model PopUp {
   eventTime     String
   location      String
   status        PopUpStatus @default(draft)
-  pickupNote    String // the "PICKUP" detail block
-  hostLabel     String // varies per event: "ABOUT THE HOST" / "GOOD TO KNOW" / etc.
-  hostNote      String
+  infoNote      String      @default("") // the card's single "INFO" paragraph
   preorderIntro String      @default("") // admin-authored rich text (HTML) shown at the top of the pre-order page
   sortOrder     Int         @default(0)
   createdAt     DateTime    @default(now())
