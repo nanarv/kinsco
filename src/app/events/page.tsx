@@ -26,6 +26,7 @@ export default async function EventsPage() {
     time: p.eventTime,
     location: p.location,
     status: p.status as EventStatus,
+    preorderOpensOn: p.preorderOpensOn,
     info: p.infoNote,
     items: p.featuredItems.map((f) => ({
       img: f.menuItem.imagePath,

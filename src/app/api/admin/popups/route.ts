@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
-const VALID_STATUSES = ['draft', 'open', 'walkup', 'past'];
+const VALID_STATUSES = ['draft', 'opening_soon', 'open', 'closed', 'walkup', 'past'];
 
 function slugify(input: string): string {
   return input
@@ -20,6 +20,7 @@ export async function POST(req: NextRequest) {
   const location = typeof body?.location === 'string' ? body.location.trim() : '';
   const status = VALID_STATUSES.includes(body?.status) ? body.status : 'draft';
   const infoNote = typeof body?.infoNote === 'string' ? body.infoNote.trim() : '';
+  const preorderOpensOn = typeof body?.preorderOpensOn === 'string' ? body.preorderOpensOn.trim() : '';
 
   if (!name || !eventDate || !eventTime || !location) {
     return NextResponse.json({ error: 'name, eventDate, eventTime, and location are required' }, { status: 400 });
@@ -44,6 +45,7 @@ export async function POST(req: NextRequest) {
       location,
       status,
       infoNote,
+      preorderOpensOn,
       sortOrder: (maxSort._max.sortOrder ?? 0) + 1,
     },
   });

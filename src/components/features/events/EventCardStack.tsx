@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { RED, CREAM, RED_16 } from '@/lib/theme';
-import { STATUS_LABELS, CTA_LABELS, ctaHref, type EventStatus } from '@/lib/events';
+import { statusLabel, ctaFor, type EventStatus } from '@/lib/events';
 import { FeaturedItemRow, EventMetaLines, EventNoteSection } from './eventCardElements';
 
 export interface EventCardData {
@@ -15,6 +15,7 @@ export interface EventCardData {
   time: string;
   location: string;
   status: EventStatus;
+  preorderOpensOn: string;
   info: string;
   items: { img: string | null; name: string; note: string }[];
 }
@@ -71,7 +72,7 @@ export default function EventCardStack({ events }: { events: EventCardData[] }) 
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  {STATUS_LABELS[e.status]}
+                  {statusLabel(e.status, e.preorderOpensOn)}
                 </div>
               </div>
 
@@ -116,25 +117,31 @@ export default function EventCardStack({ events }: { events: EventCardData[] }) 
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
                     <EventNoteSection label="INFO" note={e.info} maxWidth="38ch" />
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
-                      <Link
-                        href={ctaHref(e.status, e.slug)}
-                        onClick={(evt) => evt.stopPropagation()}
-                        style={{
-                          textDecoration: 'none',
-                          padding: '13px 26px',
-                          borderRadius: 100,
-                          background: e.status === 'past' ? 'transparent' : RED,
-                          color: e.status === 'past' ? RED : CREAM,
-                          border: `3px solid ${RED}`,
-                          fontSize: 12,
-                          fontWeight: 700,
-                          letterSpacing: 1.4,
-                        }}
-                      >
-                        {CTA_LABELS[e.status]}
-                      </Link>
-                    </div>
+                    {(() => {
+                      const cta = ctaFor(e.status, e.slug);
+                      if (!cta) return null;
+                      return (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
+                          <Link
+                            href={cta.href}
+                            onClick={(evt) => evt.stopPropagation()}
+                            style={{
+                              textDecoration: 'none',
+                              padding: '13px 26px',
+                              borderRadius: 100,
+                              background: RED,
+                              color: CREAM,
+                              border: `3px solid ${RED}`,
+                              fontSize: 12,
+                              fontWeight: 700,
+                              letterSpacing: 1.4,
+                            }}
+                          >
+                            {cta.label}
+                          </Link>
+                        </div>
+                      );
+                    })()}
                   </div>
                 </div>
               )}

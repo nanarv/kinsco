@@ -14,7 +14,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
 
   const orders = await prisma.order.findMany({
     where: { popUpId },
-    include: { pickupSlot: true, items: true },
+    include: { items: true },
     orderBy: { createdAt: 'asc' },
   });
 
@@ -24,7 +24,6 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     'Customer Name',
     'Customer Email',
     'Customer Phone',
-    'Pickup Slot',
     'Items',
     'Subtotal',
     'Tax',
@@ -40,7 +39,6 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     o.customerName,
     o.customerEmail,
     o.customerPhone ?? '',
-    o.pickupSlot.label,
     o.items.map((i) => `${i.nameSnapshot} x${i.quantity} @ $${money(i.unitPriceCentsSnapshot)}`).join('; '),
     money(o.subtotalCents),
     money(o.taxCents),

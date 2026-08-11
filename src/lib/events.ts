@@ -1,19 +1,35 @@
-export type EventStatus = 'open' | 'walkup' | 'past';
+export type EventStatus = 'opening_soon' | 'open' | 'closed' | 'walkup' | 'past';
 
-export const STATUS_LABELS: Record<EventStatus, string> = {
-  open: 'Pre-orders open',
-  walkup: 'Walk-up only',
-  past: 'Past',
-};
+/**
+ * The text inside the card's status pill.
+ *
+ * `opening_soon` interpolates the admin-entered date, which is why this is a
+ * function rather than the static map it used to be. The date is free text, so it
+ * falls back to a dateless phrasing when nobody has filled it in yet.
+ */
+export function statusLabel(status: EventStatus, preorderOpensOn = ''): string {
+  if (status === 'opening_soon') {
+    const on = preorderOpensOn.trim();
+    return on ? `Pre-Order Opens ${on}` : 'Pre-Order Opening Soon';
+  }
+  const labels: Record<Exclude<EventStatus, 'opening_soon'>, string> = {
+    open: 'Pre-Orders Open',
+    closed: 'Pre-Orders Closed',
+    walkup: 'Walk-Up Only',
+    past: 'Past',
+  };
+  return labels[status];
+}
 
-export const CTA_LABELS: Record<EventStatus, string> = {
-  open: 'PRE-ORDER HERE',
-  walkup: 'SEE THE MENU',
-  past: 'GET NOTIFIED',
-};
-
-export function ctaHref(status: EventStatus, slug: string): string {
-  if (status === 'open') return `/pre-order?event=${slug}`;
-  if (status === 'walkup') return '/menu';
-  return '#'; // past — not wired, per the design handoff (Phase 2)
+/**
+ * The card's call to action, or null when a status has nothing to act on.
+ *
+ * `opening_soon` will eventually get a "Get notified" button; until that's built,
+ * showing one would be a dead control, so it returns null alongside `closed` and
+ * `past`. Returning label and href together keeps them from drifting apart.
+ */
+export function ctaFor(status: EventStatus, slug: string): { label: string; href: string } | null {
+  if (status === 'open') return { label: 'PRE-ORDER HERE', href: `/pre-order?event=${slug}` };
+  if (status === 'walkup') return { label: 'SEE THE MENU', href: '/menu' };
+  return null;
 }

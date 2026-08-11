@@ -4,11 +4,21 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { RED, RED_16, CREAM } from '@/lib/theme';
-import { STATUS_LABELS, CTA_LABELS, ctaHref, type EventStatus } from '@/lib/events';
+import { statusLabel, ctaFor, type EventStatus } from '@/lib/events';
 import FeaturedItemsManager from '@/components/features/admin/FeaturedItemsManager';
 import { FeaturedItemRow, EventMetaLines, EventNoteSection } from '@/components/features/events/eventCardElements';
 
-const STATUSES = ['draft', 'open', 'walkup', 'past'] as const;
+const STATUSES = ['draft', 'opening_soon', 'open', 'closed', 'walkup', 'past'] as const;
+
+/** Admin-facing names for the dropdown, title-cased to match the public pill. */
+const STATUS_OPTION_LABELS: Record<(typeof STATUSES)[number], string> = {
+  draft: 'Draft (Hidden)',
+  opening_soon: 'Pre-Order Opens On…',
+  open: 'Pre-Orders Open',
+  closed: 'Pre-Orders Closed',
+  walkup: 'Walk-Up Only',
+  past: 'Past',
+};
 
 interface MenuItemOption {
   id: string;
@@ -31,6 +41,7 @@ interface EventCardEditorProps {
     eventTime: string;
     location: string;
     status: string;
+    preorderOpensOn: string;
     infoNote: string;
   };
   featuredItems: FeaturedItem[];
@@ -90,6 +101,7 @@ export default function EventCardEditor({ popUp, featuredItems, allMenuItems }: 
   const [eventTime, setEventTime] = useState(popUp?.eventTime ?? '');
   const [location, setLocation] = useState(popUp?.location ?? '');
   const [status, setStatus] = useState(popUp?.status ?? 'draft');
+  const [preorderOpensOn, setPreorderOpensOn] = useState(popUp?.preorderOpensOn ?? '');
   const [infoNote, setInfoNote] = useState(popUp?.infoNote ?? '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -107,6 +119,7 @@ export default function EventCardEditor({ popUp, featuredItems, allMenuItems }: 
       eventTime: eventTime.trim(),
       location: location.trim(),
       status,
+      preorderOpensOn: preorderOpensOn.trim(),
       infoNote: infoNote.trim(),
     };
     try {
@@ -150,7 +163,7 @@ export default function EventCardEditor({ popUp, featuredItems, allMenuItems }: 
                 whiteSpace: 'nowrap',
               }}
             >
-              {STATUS_LABELS[status as EventStatus] ?? status}
+              {statusLabel(status as EventStatus, preorderOpensOn)}
             </div>
           </div>
 
@@ -175,23 +188,29 @@ export default function EventCardEditor({ popUp, featuredItems, allMenuItems }: 
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
               <EventNoteSection label="INFO" note={infoNote} maxWidth="38ch" />
-              <Link
-                href={ctaHref(status as EventStatus, popUp.slug)}
-                style={{
-                  alignSelf: 'flex-start',
-                  textDecoration: 'none',
-                  padding: '13px 26px',
-                  borderRadius: 100,
-                  background: status === 'past' ? 'transparent' : RED,
-                  color: status === 'past' ? RED : CREAM,
-                  border: `3px solid ${RED}`,
-                  fontSize: 12,
-                  fontWeight: 700,
-                  letterSpacing: 1.4,
-                }}
-              >
-                {CTA_LABELS[status as EventStatus] ?? 'PRE-ORDER HERE'}
-              </Link>
+              {(() => {
+                const cta = ctaFor(status as EventStatus, popUp.slug);
+                if (!cta) return null;
+                return (
+                  <Link
+                    href={cta.href}
+                    style={{
+                      alignSelf: 'flex-start',
+                      textDecoration: 'none',
+                      padding: '13px 26px',
+                      borderRadius: 100,
+                      background: RED,
+                      color: CREAM,
+                      border: `3px solid ${RED}`,
+                      fontSize: 12,
+                      fontWeight: 700,
+                      letterSpacing: 1.4,
+                    }}
+                  >
+                    {cta.label}
+                  </Link>
+                );
+              })()}
             </div>
           </div>
         </div>
@@ -230,29 +249,67 @@ export default function EventCardEditor({ popUp, featuredItems, allMenuItems }: 
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <select
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
+          {/* The oval is the container now, so the date sits inside the pill exactly
+              where it appears on the live card. */}
+          <div
             style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
               flex: 'none',
               padding: '7px 16px',
               borderRadius: 100,
               border: `2px solid ${RED}`,
               background: RED,
-              color: CREAM,
-              fontSize: 11,
-              fontWeight: 700,
-              letterSpacing: 1.3,
-              cursor: 'pointer',
-              fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
             }}
           >
-            {STATUSES.map((s) => (
-              <option key={s} value={s} style={{ color: RED, background: CREAM }}>
-                {s}
-              </option>
-            ))}
-          </select>
+            <style>{`.status-date::placeholder { color: rgba(255,255,255,0.55); }`}</style>
+            <select
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+              aria-label="Event status"
+              style={{
+                border: 'none',
+                outline: 'none',
+                background: 'transparent',
+                color: CREAM,
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: 1.3,
+                cursor: 'pointer',
+                fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
+              }}
+            >
+              {STATUSES.map((s) => (
+                <option key={s} value={s} style={{ color: RED, background: CREAM }}>
+                  {STATUS_OPTION_LABELS[s]}
+                </option>
+              ))}
+            </select>
+
+            {status === 'opening_soon' && (
+              <input
+                className="status-date"
+                value={preorderOpensOn}
+                onChange={(e) => setPreorderOpensOn(e.target.value)}
+                placeholder="09/12"
+                aria-label="Date pre-orders open"
+                style={{
+                  width: 56,
+                  border: 'none',
+                  outline: 'none',
+                  background: 'transparent',
+                  borderBottom: '1px dashed rgba(255,255,255,0.5)',
+                  color: CREAM,
+                  fontSize: 11,
+                  fontWeight: 700,
+                  letterSpacing: 1.3,
+                  fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
+                  padding: 0,
+                }}
+              />
+            )}
+          </div>
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 24, marginTop: 14, flexWrap: 'wrap' }}>

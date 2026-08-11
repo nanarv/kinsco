@@ -20,7 +20,6 @@ export default async function EditPopUpPage({ params }: { params: Promise<{ id: 
           include: { set: { include: { items: { include: { menuItem: true } } } } },
           orderBy: { sortOrder: 'asc' },
         },
-        pickupSlots: { orderBy: { sortOrder: 'asc' } },
       },
     }),
     prisma.menuItem.findMany({ where: { isActive: true }, orderBy: { sortOrder: 'asc' } }),
@@ -54,7 +53,6 @@ export default async function EditPopUpPage({ params }: { params: Promise<{ id: 
           popUp={{ id: popUp.id, preorderIntro: popUp.preorderIntro }}
           orderableItems={popUp.orderableItems.map((o) => ({ id: o.id, menuItem: o.menuItem }))}
           allMenuItems={allMenuItems.map((m) => ({ id: m.id, name: m.name }))}
-          pickupSlots={popUp.pickupSlots.map((s) => ({ id: s.id, label: s.label }))}
           featuredSets={popUp.featuredSets.map((f) => ({ id: f.id, set: { id: f.set.id, name: f.set.name } }))}
           resolvedSets={resolvedSets}
           allSets={allSets.map((s) => ({ id: s.id, name: s.name }))}

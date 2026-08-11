@@ -9,8 +9,6 @@ import {
   ItemTable,
   PastryRow,
   SetRow,
-  PickupPillRow,
-  pickupPillStyle,
   sectionHeadingStyle,
   type PastryRowItem,
 } from '@/components/features/preorder/preorderElements';
@@ -26,16 +24,10 @@ interface MenuItemOption {
   name: string;
 }
 
-interface PickupSlot {
-  id: string;
-  label: string;
-}
-
 interface PreorderCardEditorProps {
   popUp: { id: string; preorderIntro: string };
   orderableItems: OrderableItem[];
   allMenuItems: MenuItemOption[];
-  pickupSlots: PickupSlot[];
   featuredSets: { id: string; set: { id: string; name: string } }[];
   resolvedSets: ResolvedSet[];
   allSets: MenuItemOption[];
@@ -81,108 +73,10 @@ const bareInputStyle = {
 
 const selectStyle = { ...bareInputStyle, cursor: 'pointer' } as const;
 
-/** Inline add/edit/remove for the pickup windows, rendered as the real pills. */
-function PickupSlotsEditor({ popUpId, slots }: { popUpId: string; slots: PickupSlot[] }) {
-  const router = useRouter();
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [draft, setDraft] = useState('');
-  const [newLabel, setNewLabel] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function call(url: string, init: RequestInit) {
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await fetch(url, init);
-      if (!res.ok) {
-        const data = await res.json().catch(() => null);
-        setError(data?.error ?? 'Something went wrong');
-        return false;
-      }
-      router.refresh();
-      return true;
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const json = (body: unknown): RequestInit => ({
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-
-  return (
-    <div>
-      <PickupPillRow>
-        {slots.map((s) =>
-          editingId === s.id ? (
-            <input
-              key={s.id}
-              value={draft}
-              autoFocus
-              onChange={(e) => setDraft(e.target.value)}
-              onBlur={async () => {
-                if (draft.trim() && draft.trim() !== s.label) {
-                  await call(`/api/admin/pickup-slots/${s.id}`, { ...json({ label: draft.trim() }), method: 'PATCH' });
-                }
-                setEditingId(null);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') e.currentTarget.blur();
-                if (e.key === 'Escape') setEditingId(null);
-              }}
-              style={{ ...pickupPillStyle(false), cursor: 'text' }}
-            />
-          ) : (
-            <span key={s.id} style={{ ...pickupPillStyle(false), position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
-              <button
-                onClick={() => {
-                  setDraft(s.label);
-                  setEditingId(s.id);
-                }}
-                title="Rename this window"
-                style={{ ...ghostButtonStyle, fontSize: 15, textDecoration: 'none', flex: 1 }}
-              >
-                {s.label}
-              </button>
-              <button onClick={() => call(`/api/admin/pickup-slots/${s.id}`, { method: 'DELETE' })} title="Remove" style={{ ...ghostButtonStyle, textDecoration: 'none', fontSize: 15, opacity: 0.55 }}>
-                ×
-              </button>
-            </span>
-          ),
-        )}
-      </PickupPillRow>
-
-      <form
-        onSubmit={async (e) => {
-          e.preventDefault();
-          if (!newLabel.trim()) return;
-          if (await call(`/api/admin/popups/${popUpId}/pickup-slots`, json({ label: newLabel.trim() }))) setNewLabel('');
-        }}
-        style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 12 }}
-      >
-        <input
-          value={newLabel}
-          onChange={(e) => setNewLabel(e.target.value)}
-          placeholder="e.g. 10:00 AM – 12:00 PM"
-          style={{ ...bareInputStyle, width: 240 }}
-        />
-        <button type="submit" disabled={busy} style={{ ...pillButtonStyle, opacity: busy ? 0.6 : 1 }}>
-          ADD WINDOW
-        </button>
-      </form>
-      {error && <div style={{ fontSize: 13, color: RED, marginTop: 8 }}>{error}</div>}
-    </div>
-  );
-}
-
 export default function PreorderCardEditor({
   popUp,
   orderableItems,
   allMenuItems,
-  pickupSlots,
   featuredSets,
   resolvedSets,
   allSets,
@@ -259,23 +153,7 @@ export default function PreorderCardEditor({
         )}
 
         <div style={{ marginTop: 36 }}>
-          <h3 style={{ ...sectionHeadingStyle, marginBottom: 16 }}>Pickup window</h3>
-          {editing ? (
-            <PickupSlotsEditor popUpId={popUp.id} slots={pickupSlots} />
-          ) : (
-            <PickupPillRow>
-              {pickupSlots.map((s) => (
-                <span key={s.id} style={pickupPillStyle(false)}>
-                  {s.label}
-                </span>
-              ))}
-              {pickupSlots.length === 0 && <div style={{ fontSize: 15, opacity: 0.7 }}>No pickup windows set yet.</div>}
-            </PickupPillRow>
-          )}
-        </div>
-
-        <div style={{ marginTop: 36 }}>
-          <h3 style={{ ...sectionHeadingStyle, marginBottom: 16 }}>Choose pastries</h3>
+          <h3 style={{ ...sectionHeadingStyle, marginBottom: 16 }}>Your Order</h3>
           <ItemTable>
             {orderableItems.map((o, i) => (
               <PastryRow

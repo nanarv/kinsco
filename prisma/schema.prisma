@@ -13,7 +13,9 @@ datasource db {
 // lifecycle state once the event has happened, not a live customer choice.
 enum PopUpStatus {
   draft
+  opening_soon
   open
+  closed
   walkup
   past
 }
@@ -26,25 +28,27 @@ enum OrderStatus {
 }
 
 model PopUp {
-  id            String      @id @default(cuid())
-  slug          String      @unique
-  name          String
-  description   String
-  eventDate     String // display string, e.g. "Saturday, August 22" — some events have
+  id              String      @id @default(cuid())
+  slug            String      @unique
+  name            String
+  description     String
+  eventDate       String // display string, e.g. "Saturday, August 22" — some events have
   // free-text ranges instead of a single instant (e.g. "Orders open Friday, September 4")
-  eventTime     String
-  location      String
-  status        PopUpStatus @default(draft)
-  infoNote      String      @default("") // the card's single "INFO" paragraph
-  preorderIntro String      @default("") // admin-authored rich text (HTML) shown at the top of the pre-order page
-  sortOrder     Int         @default(0)
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
+  eventTime       String
+  location        String
+  status          PopUpStatus @default(draft)
+  // Free text like eventDate ("09/12", "Sept 12") — shown inside the status pill
+  // when status is opening_soon. Avoids date parsing for a purely display value.
+  preorderOpensOn String      @default("")
+  infoNote        String      @default("") // the card's single "INFO" paragraph
+  preorderIntro   String      @default("") // admin-authored rich text (HTML) shown at the top of the pre-order page
+  sortOrder       Int         @default(0)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
 
   featuredItems  PopUpFeaturedItem[]
   orderableItems PopUpOrderableItem[]
   featuredSets   PopUpFeaturedSet[]
-  pickupSlots    PickupSlot[]
   orders         Order[]
 }
 
@@ -144,22 +148,10 @@ model PopUpFeaturedSet {
   @@unique([popUpId, setId])
 }
 
-model PickupSlot {
-  id        String @id @default(cuid())
-  popUpId   String
-  popUp     PopUp  @relation(fields: [popUpId], references: [id], onDelete: Cascade)
-  label     String // e.g. "10:00 AM – 12:00 PM"
-  sortOrder Int    @default(0)
-
-  orders Order[]
-}
-
 model Order {
   id              String      @id @default(cuid())
   popUpId         String
   popUp           PopUp       @relation(fields: [popUpId], references: [id])
-  pickupSlotId    String
-  pickupSlot      PickupSlot  @relation(fields: [pickupSlotId], references: [id])
   customerId      String? // set when the orderer is logged in; null for guest checkout
   customer        Customer?   @relation(fields: [customerId], references: [id])
   customerName    String

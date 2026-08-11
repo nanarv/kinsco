@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { pruneUnusedImages } from '@/lib/preorderImages';
 
-const VALID_STATUSES = ['draft', 'open', 'walkup', 'past'];
+const VALID_STATUSES = ['draft', 'opening_soon', 'open', 'closed', 'walkup', 'past'];
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -22,6 +22,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     'location',
     'status',
     'infoNote',
+    'preorderOpensOn',
     'preorderIntro',
   ] as const;
   for (const field of stringFields) {

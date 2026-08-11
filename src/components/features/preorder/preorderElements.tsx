@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { RED, CREAM } from '@/lib/theme';
+import { RED } from '@/lib/theme';
 
 // The presentational pieces of the pre-order page, shared verbatim between the live
 // customer form (PreorderForm) and the admin editor (PreorderCardEditor). Keeping one
@@ -136,26 +136,4 @@ export function SetRow({
       {hasTrailing && <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '18px 20px' }}>{trailing}</div>}
     </div>
   );
-}
-
-export const pickupPillStyle = (active: boolean) =>
-  ({
-    flex: '1 1 160px',
-    padding: '13px 22px',
-    borderRadius: 100,
-    // Matches the 2px used by the pastry/sets tables.
-    border: `2px solid ${RED}`,
-    background: active ? RED : 'transparent',
-    color: active ? CREAM : RED,
-    fontFamily: FONT_STACK,
-    fontSize: 15,
-    fontWeight: 500,
-    textAlign: 'center',
-    cursor: 'pointer',
-    transition: 'background 0.2s ease, color 0.2s ease',
-  }) as const;
-
-/** The pickup-window pill row. */
-export function PickupPillRow({ children }: { children: React.ReactNode }) {
-  return <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>{children}</div>;
 }

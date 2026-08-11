@@ -9,8 +9,6 @@ import {
   ItemTable,
   PastryRow,
   SetRow,
-  PickupPillRow,
-  pickupPillStyle,
   money,
   sectionHeadingStyle,
   type PastryRowItem,
@@ -30,7 +28,6 @@ interface PreorderFormProps {
     name: string;
     preorderIntro: string;
   };
-  slots: { id: string; label: string }[];
   items: MenuItemData[];
   sets: ResolvedSet[];
   initialCustomer?: CustomerData | null;
@@ -181,8 +178,7 @@ const linkButtonStyle = {
 // password-only mini-form is open (name + email are already in the details grid above).
 type AccountFormMode = 'closed' | 'signup' | 'login';
 
-export default function PreorderForm({ popUp, slots, items, sets, initialCustomer = null }: PreorderFormProps) {
-  const [slotId, setSlotId] = useState<string | null>(null);
+export default function PreorderForm({ popUp, items, sets, initialCustomer = null }: PreorderFormProps) {
   const [qty, setQty] = useState<Record<string, number>>({});
   const [bundleQty, setBundleQty] = useState<Record<string, number>>({});
   const [name, setName] = useState(initialCustomer?.name ?? '');
@@ -284,14 +280,12 @@ export default function PreorderForm({ popUp, slots, items, sets, initialCustome
   const cardOk = card.length >= 12 && expiry.length >= 4 && cvc.length >= 3;
   const detailsOk = name.trim().length > 0 && EMAIL_RE.test(email);
   const accountDecided = !!customer || guestConfirmed;
-  const ready = hasSelection && !!slotId && detailsOk && accountDecided && cardOk;
+  const ready = hasSelection && detailsOk && accountDecided && cardOk;
 
   const missingRequirement =
     !hasSelection
       ? 'Choose at least one pastry or set.'
-      : !slotId
-        ? 'Choose a pickup window.'
-        : !detailsOk
+      : !detailsOk
           ? 'Enter your name and a valid email.'
           : !accountDecided
             ? 'Choose "Continue as guest" or create an account above.'
@@ -324,7 +318,7 @@ export default function PreorderForm({ popUp, slots, items, sets, initialCustome
   }
 
   async function handleSubmit() {
-    if (!ready || !slotId) return;
+    if (!ready) return;
     setSubmitting(true);
     setSubmitError(null);
     try {
@@ -333,7 +327,6 @@ export default function PreorderForm({ popUp, slots, items, sets, initialCustome
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           popUpSlug: popUp.slug,
-          pickupSlotId: slotId,
           customerName: name.trim(),
           customerEmail: email.trim(),
           customerPhone: phone.trim() || null,
@@ -400,7 +393,7 @@ export default function PreorderForm({ popUp, slots, items, sets, initialCustome
             >
               <span style={{ fontSize: 16, fontWeight: 700, letterSpacing: 1.4 }}>PICKUP</span>
               <span style={{ fontSize: 16, fontWeight: 500, textAlign: 'right' }}>
-                {popUp.name} · {slots.find((s) => s.id === slotId)?.label}
+                {popUp.name}
               </span>
             </div>
             {lines.map((l, i) => (
@@ -479,21 +472,7 @@ export default function PreorderForm({ popUp, slots, items, sets, initialCustome
 
       <section style={{ padding: '0 44px 46px', maxWidth: 1180, margin: '0 auto' }}>
         <div style={{ marginBottom: 18 }}>
-          <h2 style={sectionHeadingStyle}>Pickup window</h2>
-        </div>
-        <PickupPillRow>
-          {slots.map((s) => (
-            <button key={s.id} onClick={() => setSlotId(s.id)} style={pickupPillStyle(slotId === s.id)}>
-              {s.label}
-            </button>
-          ))}
-          {slots.length === 0 && <div style={{ fontSize: 15, opacity: 0.7 }}>No pickup windows have been set for this event yet.</div>}
-        </PickupPillRow>
-      </section>
-
-      <section style={{ padding: '0 44px 46px', maxWidth: 1180, margin: '0 auto' }}>
-        <div style={{ marginBottom: 18 }}>
-          <h2 style={sectionHeadingStyle}>Choose pastries</h2>
+          <h2 style={sectionHeadingStyle}>Your Order</h2>
         </div>
 
         <ItemTable>
@@ -516,10 +495,6 @@ export default function PreorderForm({ popUp, slots, items, sets, initialCustome
             <div style={{ padding: '18px 20px', fontSize: 15, opacity: 0.7 }}>No pastries have been set for this event yet.</div>
           )}
         </ItemTable>
-
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 20, marginTop: 20, flexWrap: 'wrap' }}>
-          <div style={{ fontSize: 14 }}>Boxes of six get a Kinsco sticker.</div>
-        </div>
       </section>
 
       {sets.length > 0 && (
@@ -552,7 +527,7 @@ export default function PreorderForm({ popUp, slots, items, sets, initialCustome
 
       <section style={{ padding: '0 44px 46px', maxWidth: 1180, margin: '0 auto' }}>
         <div style={{ marginBottom: 22 }}>
-          <h2 style={{ fontSize: 30, fontWeight: 500, letterSpacing: -0.5, margin: 0 }}>Your details</h2>
+          <h2 style={{ fontSize: 30, fontWeight: 500, letterSpacing: -0.5, margin: 0 }}>Your Details</h2>
         </div>
         <div style={{ border: `2px solid ${RED}`, padding: '6px 26px 22px' }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0 32px' }}>

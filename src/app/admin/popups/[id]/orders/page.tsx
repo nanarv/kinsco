@@ -20,7 +20,7 @@ export default async function AdminOrdersPage({ params }: { params: Promise<{ id
     where: { id },
     include: {
       orders: {
-        include: { pickupSlot: true, items: true },
+        include: { items: true },
         orderBy: { createdAt: 'desc' },
       },
     },
@@ -83,7 +83,6 @@ export default async function AdminOrdersPage({ params }: { params: Promise<{ id
               <div style={{ fontSize: 12, opacity: 0.7 }}>{o.customerEmail}</div>
             </div>
             <div style={cellStyle}>{o.pickupCode}</div>
-            <div style={cellStyle}>{o.pickupSlot.label}</div>
             <div style={{ ...cellStyle, fontSize: 13, display: 'flex', flexDirection: 'column', gap: 2 }}>
               {o.items.map((i) => (
                 <div key={i.id}>

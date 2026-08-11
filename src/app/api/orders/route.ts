@@ -16,7 +16,6 @@ export async function POST(req: NextRequest) {
   if (!body) return NextResponse.json({ error: 'Invalid body' }, { status: 400 });
 
   const popUpSlug = typeof body.popUpSlug === 'string' ? body.popUpSlug : '';
-  const pickupSlotId = typeof body.pickupSlotId === 'string' ? body.pickupSlotId : '';
   const customerName = typeof body.customerName === 'string' ? body.customerName.trim() : '';
   const customerEmail = typeof body.customerEmail === 'string' ? body.customerEmail.trim() : '';
   const customerPhone = typeof body.customerPhone === 'string' ? body.customerPhone.trim() : null;
@@ -35,7 +34,6 @@ export async function POST(req: NextRequest) {
 
   if (!customerName) return NextResponse.json({ error: 'Name is required' }, { status: 400 });
   if (!EMAIL_RE.test(customerEmail)) return NextResponse.json({ error: 'A valid email is required' }, { status: 400 });
-  if (!pickupSlotId) return NextResponse.json({ error: 'A pickup window is required' }, { status: 400 });
 
   if (itemsInput.length === 0) {
     return NextResponse.json({ error: 'Choose at least one item' }, { status: 400 });
@@ -44,11 +42,6 @@ export async function POST(req: NextRequest) {
   const popUp = await prisma.popUp.findUnique({ where: { slug: popUpSlug } });
   if (!popUp || popUp.status !== 'open') {
     return NextResponse.json({ error: 'This event is not accepting pre-orders' }, { status: 400 });
-  }
-
-  const pickupSlot = await prisma.pickupSlot.findUnique({ where: { id: pickupSlotId } });
-  if (!pickupSlot || pickupSlot.popUpId !== popUp.id) {
-    return NextResponse.json({ error: 'Invalid pickup window' }, { status: 400 });
   }
 
   const menuItemIds = itemsInput.map((i) => i.menuItemId);
@@ -82,7 +75,6 @@ export async function POST(req: NextRequest) {
       const order = await prisma.order.create({
         data: {
           popUpId: popUp.id,
-          pickupSlotId,
           customerId: customer?.id ?? null,
           customerName,
           customerEmail,
