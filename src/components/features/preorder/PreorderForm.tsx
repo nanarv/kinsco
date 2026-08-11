@@ -282,16 +282,13 @@ export default function PreorderForm({ popUp, items, sets, initialCustomer = nul
   const accountDecided = !!customer || guestConfirmed;
   const ready = hasSelection && detailsOk && accountDecided && cardOk;
 
-  const missingRequirement =
-    !hasSelection
-      ? 'Choose at least one pastry or set.'
-      : !detailsOk
-          ? 'Enter your name and a valid email.'
-          : !accountDecided
-            ? 'Choose "Continue as guest" or create an account above.'
-            : !cardOk
-              ? 'Fill in your card details.'
-              : '';
+  const missingRequirement = !detailsOk
+    ? 'Enter your name and a valid email.'
+    : !accountDecided
+      ? 'Choose "Continue as guest" or create an account above.'
+      : !cardOk
+        ? 'Fill in your card details.'
+        : '';
 
   const lines = hasSelection
     ? [

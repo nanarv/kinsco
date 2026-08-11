@@ -96,7 +96,7 @@ export function PastryRow({
       <div style={{ ...rowContentCellStyle, borderRight: hasTrailing ? rowContentCellStyle.borderRight : 'none' }}>
         <div style={{ fontSize: 21, fontWeight: 500, letterSpacing: -0.3 }}>{item.name}</div>
         <div style={{ fontSize: 14, lineHeight: 1.4 }}>{item.description}</div>
-        <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: 0.5, marginTop: 3 }}>{money(item.priceCents)} each</div>
+        <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: 0.5, marginTop: 3 }}>{money(item.priceCents)}</div>
       </div>
       {hasTrailing && <div style={rowTrailingCellStyle}>{trailing}</div>}
     </div>
