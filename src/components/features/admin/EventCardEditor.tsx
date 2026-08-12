@@ -187,7 +187,7 @@ export default function EventCardEditor({ popUp, featuredItems, allMenuItems }: 
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-              <EventNoteSection label="INFO" note={infoNote} maxWidth="38ch" />
+              <EventNoteSection label="INFO" note={infoNote} />
               {(() => {
                 const cta = ctaFor(status as EventStatus, popUp.slug);
                 if (!cta) return null;
@@ -195,7 +195,7 @@ export default function EventCardEditor({ popUp, featuredItems, allMenuItems }: 
                   <Link
                     href={cta.href}
                     style={{
-                      alignSelf: 'flex-start',
+                      alignSelf: 'flex-end',
                       textDecoration: 'none',
                       padding: '13px 26px',
                       borderRadius: 100,

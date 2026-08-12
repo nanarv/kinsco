@@ -148,12 +148,12 @@ export default function EventCardStack({ events }: { events: EventCardData[] }) 
                   </div>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-                    <EventNoteSection label="INFO" note={e.info} maxWidth="38ch" />
+                    <EventNoteSection label="INFO" note={e.info} />
                     {(() => {
                       const cta = ctaFor(e.status, e.slug);
                       if (!cta) return null;
                       return (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
                           <Link
                             href={cta.href}
                             onClick={(evt) => evt.stopPropagation()}

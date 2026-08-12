@@ -48,12 +48,12 @@ export function EventMetaLines({
 
 export const eventSectionLabelStyle = { fontSize: 11, fontWeight: 700, letterSpacing: 1.5, marginBottom: 8 } as const;
 
-export function EventNoteSection({ label, note, maxWidth }: { label: string; note: string; maxWidth?: string }) {
+export function EventNoteSection({ label, note }: { label: string; note: string }) {
   if (!note) return null;
   return (
     <div>
       <div style={eventSectionLabelStyle}>{label}</div>
-      <div style={{ fontSize: 16, lineHeight: 1.5, maxWidth }}>{note}</div>
+      <div style={{ fontSize: 16, lineHeight: 1.5 }}>{note}</div>
     </div>
   );
 }
