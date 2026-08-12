@@ -44,12 +44,14 @@ function orderSummaryLines(order: OrderEmailOrder): string[] {
   ];
 }
 
-export async function sendOrderConfirmationEmail(order: OrderEmailOrder): Promise<void> {
+// Returns whether the send succeeded. Callers persist this: the confirmation is the only
+// thing a customer gets after paying, so a silent failure has to be visible to an admin.
+export async function sendOrderConfirmationEmail(order: OrderEmailOrder): Promise<boolean> {
   const text = [`Hi ${order.customerName},`, '', `Thanks for your order from ${order.popUp.name}!`, '', ...orderSummaryLines(order)].join(
     '\n',
   );
 
-  await sendEmail({
+  return sendEmail({
     to: order.customerEmail,
     subject: `Order confirmed — ${order.popUp.name}`,
     text,
@@ -68,6 +70,32 @@ export async function sendOrderStatusEmail(order: OrderEmailOrder, status: 'PAID
   await sendEmail({
     to: order.customerEmail,
     subject: `Order update — ${order.popUp.name}`,
+    text,
+  });
+}
+
+interface ReminderOrder {
+  customerName: string;
+  customerEmail: string;
+  pickupCode: string;
+}
+
+export async function sendPickupReminderEmail(order: ReminderOrder, popUp: OrderEmailPopUp): Promise<boolean> {
+  const text = [
+    `Hi ${order.customerName},`,
+    '',
+    `Quick reminder — pickup for your Kinsco order is today!`,
+    '',
+    `${popUp.name}`,
+    `${popUp.eventDate}, ${popUp.eventTime}`,
+    `${popUp.location}`,
+    '',
+    `Pickup code: ${order.pickupCode}`,
+  ].join('\n');
+
+  return sendEmail({
+    to: order.customerEmail,
+    subject: `Reminder — pickup today for ${popUp.name}`,
     text,
   });
 }

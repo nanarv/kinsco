@@ -1,6 +1,6 @@
 import nodemailer from 'nodemailer';
 
-const KINSCO_EMAIL = 'kinscoconnect@gmail.com';
+const KINSCO_EMAIL = 'kinsco.connect@gmail.com';
 
 let transporter: ReturnType<typeof nodemailer.createTransport> | null = null;
 

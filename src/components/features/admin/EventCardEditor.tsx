@@ -43,6 +43,7 @@ interface EventCardEditorProps {
     status: string;
     preorderOpensOn: string;
     infoNote: string;
+    eventStartDate?: Date | string | null;
   };
   featuredItems: FeaturedItem[];
   allMenuItems: MenuItemOption[];
@@ -61,6 +62,41 @@ const editableStyle = {
 } as const;
 
 const sectionLabelStyle = { fontSize: 11, fontWeight: 700, letterSpacing: 1.5, marginBottom: 8 } as const;
+
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+// `<input type="date">` value ("YYYY-MM-DD") for whatever eventStartDate came back as
+// (Date from Prisma, or an ISO string once it's round-tripped through JSON).
+function toDateInputValue(d?: Date | string | null): string {
+  if (!d) return '';
+  const date = typeof d === 'string' ? new Date(d) : d;
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toISOString().slice(0, 10);
+}
+
+// Parses the date input's "YYYY-MM-DD" as a UTC calendar date (not local time) so the
+// displayed day-of-week can't shift by one depending on the admin's timezone, then
+// formats it the same way the pre-order handoff writes dates by hand, e.g. "Saturday,
+// August 22".
+function formatEventDateDisplay(dateInputValue: string): string {
+  const [y, m, d] = dateInputValue.split('-').map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return `${WEEKDAYS[date.getUTCDay()]}, ${MONTHS[date.getUTCMonth()]} ${date.getUTCDate()}`;
+}
 
 function autoGrow(el: HTMLTextAreaElement | null) {
   if (!el) return;
@@ -99,6 +135,7 @@ export default function EventCardEditor({ popUp, featuredItems, allMenuItems }: 
   const [description, setDescription] = useState(popUp?.description ?? '');
   const [eventDate, setEventDate] = useState(popUp?.eventDate ?? '');
   const [eventTime, setEventTime] = useState(popUp?.eventTime ?? '');
+  const [eventStartDate, setEventStartDate] = useState(toDateInputValue(popUp?.eventStartDate));
   const [location, setLocation] = useState(popUp?.location ?? '');
   const [status, setStatus] = useState(popUp?.status ?? 'draft');
   const [preorderOpensOn, setPreorderOpensOn] = useState(popUp?.preorderOpensOn ?? '');
@@ -118,6 +155,7 @@ export default function EventCardEditor({ popUp, featuredItems, allMenuItems }: 
       eventDate: eventDate.trim(),
       eventTime: eventTime.trim(),
       location: location.trim(),
+      eventStartDate,
       status,
       preorderOpensOn: preorderOpensOn.trim(),
       infoNote: infoNote.trim(),
@@ -329,6 +367,19 @@ export default function EventCardEditor({ popUp, featuredItems, allMenuItems }: 
             <input value={eventDate} onChange={(e) => setEventDate(e.target.value)} style={{ ...editableStyle, fontSize: 16, textAlign: 'right', width: 220 }} />
             <input value={eventTime} onChange={(e) => setEventTime(e.target.value)} style={{ ...editableStyle, fontSize: 16, textAlign: 'right', width: 220, display: 'block', marginTop: 4 }} />
             <input value={location} onChange={(e) => setLocation(e.target.value)} style={{ ...editableStyle, fontSize: 16, textAlign: 'right', width: 220, display: 'block', marginTop: 4 }} />
+            <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 3 }}>
+              <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.2, opacity: 0.6 }}>PICKUP DATE (for reminder email)</div>
+              <input
+                type="date"
+                value={eventStartDate}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setEventStartDate(val);
+                  if (val) setEventDate(formatEventDateDisplay(val));
+                }}
+                style={{ ...editableStyle, fontSize: 14, textAlign: 'right', width: 220 }}
+              />
+            </div>
           </div>
         </div>
 

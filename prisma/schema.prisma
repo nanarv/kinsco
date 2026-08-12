@@ -37,6 +37,12 @@ model PopUp {
   eventTime       String
   location        String
   status          PopUpStatus @default(draft)
+  // The actual calendar day picked via the admin's date picker, kept separate from the
+  // free-text eventDate above because that field sometimes holds a range and can't be
+  // parsed reliably. Null means no pickup reminder can be scheduled for this event.
+  eventStartDate  DateTime?   @db.Date
+  // Set once the pickup reminder email has gone out, so the hourly cron never double-sends.
+  reminderSentAt  DateTime?
   // Free text like eventDate ("09/12", "Sept 12") — shown inside the status pill
   // when status is opening_soon. Avoids date parsing for a purely display value.
   preorderOpensOn String      @default("")
@@ -162,9 +168,20 @@ model Order {
   subtotalCents   Int
   taxCents        Int
   totalCents      Int
-  paymentProvider String? // null now; "mock" today, real provider later
+  paymentProvider String? // null until paid; "stripe" once a Stripe payment succeeds
   paidAt          DateTime?
   createdAt       DateTime    @default(now())
+
+  // The webhook finds orders via the session's metadata.orderId, not these. They're
+  // stored so a "what happened to this charge?" question can be traced between an
+  // order row and the Stripe dashboard in either direction.
+  stripeSessionId       String? @unique
+  stripePaymentIntentId String? @unique
+
+  // When the confirmation email was actually accepted for delivery. Null on a PAID order
+  // means the customer paid but was never told their pickup code — the one failure the
+  // admin has to notice, since the email is the only thing they receive.
+  confirmationEmailSentAt DateTime?
 
   items OrderItem[]
 

@@ -184,9 +184,6 @@ export default function PreorderForm({ popUp, items, sets, initialCustomer = nul
   const [name, setName] = useState(initialCustomer?.name ?? '');
   const [email, setEmail] = useState(initialCustomer?.email ?? '');
   const [phone, setPhone] = useState('');
-  const [card, setCard] = useState('');
-  const [expiry, setExpiry] = useState('');
-  const [cvc, setCvc] = useState('');
 
   const [customer, setCustomer] = useState<CustomerData | null>(initialCustomer);
   const [guestConfirmed, setGuestConfirmed] = useState(false);
@@ -197,12 +194,6 @@ export default function PreorderForm({ popUp, items, sets, initialCustomer = nul
 
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [confirmation, setConfirmation] = useState<{
-    pickupCode: string;
-    subtotalCents: number;
-    taxCents: number;
-    totalCents: number;
-  } | null>(null);
 
   function bump(id: string, delta: number) {
     setQty((prev) => {
@@ -277,18 +268,15 @@ export default function PreorderForm({ popUp, items, sets, initialCustomer = nul
   const taxCents = Math.round(subtotalCents * TAX_RATE);
   const totalCents = subtotalCents + taxCents;
 
-  const cardOk = card.length >= 12 && expiry.length >= 4 && cvc.length >= 3;
   const detailsOk = name.trim().length > 0 && EMAIL_RE.test(email);
   const accountDecided = !!customer || guestConfirmed;
-  const ready = hasSelection && detailsOk && accountDecided && cardOk;
+  const ready = hasSelection && detailsOk && accountDecided;
 
   const missingRequirement = !detailsOk
     ? 'Enter your name and a valid email.'
     : !accountDecided
       ? 'Choose "Continue as guest" or create an account above.'
-      : !cardOk
-        ? 'Fill in your card details.'
-        : '';
+      : '';
 
   const lines = hasSelection
     ? [
@@ -333,112 +321,28 @@ export default function PreorderForm({ popUp, items, sets, initialCustomer = nul
       const data = await res.json().catch(() => null);
       if (!res.ok) {
         setSubmitError(data?.error ?? 'Something went wrong — please try again.');
+        setSubmitting(false);
         return;
       }
 
-      const payRes = await fetch(`/api/orders/${data.orderId}/pay`, { method: 'POST' });
-      if (!payRes.ok) {
-        setSubmitError('Payment failed — please try again.');
+      const sessionRes = await fetch(`/api/orders/${data.orderId}/checkout-session`, { method: 'POST' });
+      const sessionData = await sessionRes.json().catch(() => null);
+      if (!sessionRes.ok || !sessionData?.url) {
+        setSubmitError("We couldn't start the payment — please try again.");
+        setSubmitting(false);
         return;
       }
 
-      setConfirmation({
-        pickupCode: data.pickupCode,
-        subtotalCents: data.subtotalCents,
-        taxCents: data.taxCents,
-        totalCents: data.totalCents,
-      });
+      // Leaves the site for Stripe's hosted checkout page, which comes back to
+      // /pre-order/confirmation on success. A real navigation, not router.push — the URL
+      // is on Stripe's domain. `submitting` is deliberately never cleared here: the
+      // button should stay disabled and labelled for the moment before the page unloads,
+      // so a second click can't create a second order.
+      window.location.href = sessionData.url;
     } catch {
       setSubmitError('Something went wrong — please try again.');
-    } finally {
       setSubmitting(false);
     }
-  }
-
-  if (confirmation) {
-    return (
-      <div style={{ padding: '80px 44px 120px', maxWidth: 760, margin: '0 auto' }}>
-        <div style={{ border: `2px solid ${RED}`, background: CREAM }}>
-          <div
-            style={{
-              background: RED,
-              padding: '22px 34px',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'baseline',
-              gap: 20,
-              flexWrap: 'wrap',
-            }}
-          >
-            <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1.6, color: CREAM }}>PICKUP CODE</span>
-            <span style={{ fontSize: 20, fontWeight: 700, letterSpacing: 1.5, color: CREAM }}>{confirmation.pickupCode}</span>
-          </div>
-          <div style={{ padding: '30px 34px 34px' }}>
-            <p style={{ fontSize: 20, lineHeight: 1.5, margin: '0 0 26px' }}>
-              You&apos;re in! Thank you for placing an order :) Save the pickup code or screenshot this page and
-              we&apos;ll see you at pickup!
-            </p>
-
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                gap: 16,
-                borderBottom: `2px solid ${RED}`,
-                paddingBottom: 12,
-              }}
-            >
-              <span style={{ fontSize: 16, fontWeight: 700, letterSpacing: 1.4 }}>PICKUP</span>
-              <span style={{ fontSize: 16, fontWeight: 500, textAlign: 'right' }}>
-                {popUp.name}
-              </span>
-            </div>
-            {lines.map((l, i) => (
-              <div
-                key={i}
-                style={{ display: 'flex', justifyContent: 'space-between', gap: 16, borderBottom: `1.5px solid ${RED_40}`, padding: '13px 0' }}
-              >
-                <span style={{ fontSize: 17 }}>{l.label}</span>
-                <span style={{ fontSize: 17, fontWeight: 500 }}>{l.amount}</span>
-              </div>
-            ))}
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'flex-end',
-                alignItems: 'baseline',
-                borderTop: `2px solid ${RED}`,
-                marginTop: 16,
-                paddingTop: 16,
-              }}
-            >
-              <span style={{ fontSize: 32, fontWeight: 500 }}>{money(confirmation.totalCents)}</span>
-            </div>
-
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 16 }}>
-              <Link
-                href="/events"
-                style={{
-                  textDecoration: 'none',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: '14px 28px',
-                  borderRadius: 100,
-                  background: RED,
-                  color: CREAM,
-                  fontSize: 12,
-                  fontWeight: 700,
-                  letterSpacing: 1.4,
-                }}
-              >
-                BACK TO EVENTS
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
   }
 
   return (
@@ -666,102 +570,81 @@ export default function PreorderForm({ popUp, items, sets, initialCustomer = nul
         </div>
       </section>
 
-      <section
-        style={{
-          padding: '0 44px 40px',
-          maxWidth: 1180,
-          margin: '0 auto',
-          display: 'grid',
-          gridTemplateColumns: '1.05fr 1fr',
-          gap: 44,
-          alignItems: 'start',
-        }}
-      >
-        <div>
-          <div style={{ marginBottom: 22 }}>
-            <h2 style={{ fontSize: 30, fontWeight: 500, letterSpacing: -0.5, margin: 0 }}>Payment</h2>
-          </div>
-          <div style={{ border: `2px solid ${RED}`, padding: '6px 26px 22px' }}>
-            <div style={{ borderBottom: `2px solid ${RED}`, padding: '18px 0 8px' }}>
-              <label style={fieldLabelStyle}>CARD NUMBER</label>
-              <input style={fieldInputStyle} value={card} onChange={(e) => setCard(e.target.value)} placeholder="0000 0000 0000 0000" />
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
-              <div style={{ padding: '18px 0 0' }}>
-                <label style={fieldLabelStyle}>EXPIRY</label>
-                <input style={fieldInputStyle} value={expiry} onChange={(e) => setExpiry(e.target.value)} placeholder="MM / YY" />
+      <section style={{ padding: '0 44px 40px', maxWidth: 1180, margin: '0 auto' }}>
+        <div style={{ marginBottom: 22 }}>
+          <h2 style={{ fontSize: 30, fontWeight: 500, letterSpacing: -0.5, margin: 0 }}>Your Order</h2>
+        </div>
+        <div style={{ background: CREAM, border: `2px solid ${RED}`, padding: '8px 26px 22px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            {lines.map((l, i) => (
+              <div
+                key={i}
+                style={{ display: 'flex', justifyContent: 'space-between', gap: 16, borderBottom: `1.5px solid ${RED_40}`, padding: '13px 0' }}
+              >
+                <span style={{ fontSize: 17 }}>{l.label}</span>
+                <span style={{ fontSize: 17, fontWeight: 500 }}>{l.amount}</span>
               </div>
-              <div style={{ padding: '18px 0 0' }}>
-                <label style={fieldLabelStyle}>CVC</label>
-                <input style={fieldInputStyle} value={cvc} onChange={(e) => setCvc(e.target.value)} placeholder="000" />
-              </div>
-            </div>
+            ))}
           </div>
-          <button
-            onClick={handleSubmit}
-            disabled={!ready || submitting}
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', padding: '14px 0 0', fontSize: 16 }}>
+            <span>Subtotal</span>
+            <span>{money(subtotalCents)}</span>
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0 0', fontSize: 16 }}>
+            <span>Tax</span>
+            <span>{money(taxCents)}</span>
+          </div>
+          <div
             style={{
-              marginTop: 52,
-              padding: '19px 42px',
-              borderRadius: 100,
-              border: `3px solid ${RED}`,
-              background: ready ? RED : 'transparent',
-              color: ready ? CREAM : RED,
-              opacity: ready ? 1 : 0.5,
-              fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
-              fontSize: 15,
-              fontWeight: 700,
-              letterSpacing: 1.6,
-              cursor: ready && !submitting ? 'pointer' : 'not-allowed',
-              transition: 'background 0.2s ease, color 0.2s ease, opacity 0.2s ease',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'baseline',
+              borderTop: `2px solid ${RED}`,
+              marginTop: 14,
+              paddingTop: 14,
             }}
           >
-            {submitting ? 'PLACING ORDER...' : 'PLACE PRE-ORDER'}
-          </button>
-          {!ready && !submitting && (
-            <div style={{ fontSize: 13, opacity: 0.6, marginTop: 12 }}>{missingRequirement}</div>
-          )}
-          {submitError && <div style={{ fontSize: 14, color: RED, marginTop: 12 }}>{submitError}</div>}
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.4 }}>TOTAL</span>
+            <span style={{ fontSize: 32, fontWeight: 500 }}>{money(totalCents)}</span>
+          </div>
         </div>
 
-        <div>
-          <div style={{ marginBottom: 22 }}>
-            <h2 style={{ fontSize: 30, fontWeight: 500, letterSpacing: -0.5, margin: 0 }}>Your Order</h2>
-          </div>
-          <div style={{ background: CREAM, border: `2px solid ${RED}`, padding: '8px 26px 22px' }}>
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              {lines.map((l, i) => (
-                <div
-                  key={i}
-                  style={{ display: 'flex', justifyContent: 'space-between', gap: 16, borderBottom: `1.5px solid ${RED_40}`, padding: '12px 0' }}
-                >
-                  <span style={{ fontSize: 16 }}>{l.label}</span>
-                  <span style={{ fontSize: 16, fontWeight: 500 }}>{l.amount}</span>
-                </div>
-              ))}
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '14px 0 0', fontSize: 15 }}>
-              <span>Subtotal</span>
-              <span>{money(subtotalCents)}</span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0 0', fontSize: 15 }}>
-              <span>Tax</span>
-              <span>{money(taxCents)}</span>
-            </div>
-            <div
+        <div
+          style={{
+            marginTop: 26,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 32,
+            flexWrap: 'wrap',
+          }}
+        >
+          <div style={{ marginLeft: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 10 }}>
+            <button
+              onClick={handleSubmit}
+              disabled={!ready || submitting}
               style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'baseline',
-                borderTop: `2px solid ${RED}`,
-                marginTop: 14,
-                paddingTop: 14,
+                padding: '19px 42px',
+                borderRadius: 100,
+                border: `3px solid ${RED}`,
+                background: ready ? RED : 'transparent',
+                color: ready ? CREAM : RED,
+                opacity: ready ? 1 : 0.5,
+                fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
+                fontSize: 15,
+                fontWeight: 700,
+                letterSpacing: 1.6,
+                cursor: ready && !submitting ? 'pointer' : 'not-allowed',
+                transition: 'background 0.2s ease, color 0.2s ease, opacity 0.2s ease',
               }}
             >
-              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.4 }}>TOTAL</span>
-              <span style={{ fontSize: 30, fontWeight: 500 }}>{money(totalCents)}</span>
-            </div>
+              {submitting ? 'TAKING YOU TO STRIPE...' : 'CONTINUE TO PAYMENT'}
+            </button>
+            {!ready && !submitting && (
+              <div style={{ fontSize: 13, opacity: 0.6, textAlign: 'right' }}>{missingRequirement}</div>
+            )}
+            {submitError && <div style={{ fontSize: 14, color: RED, textAlign: 'right' }}>{submitError}</div>}
           </div>
         </div>
       </section>

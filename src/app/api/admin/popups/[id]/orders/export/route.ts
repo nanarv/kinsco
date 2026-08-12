@@ -30,6 +30,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     'Total',
     'Status',
     'Paid At',
+    'Confirmation Email Sent At',
     'Created At',
   ];
 
@@ -45,6 +46,8 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     money(o.totalCents),
     o.status,
     o.paidAt ? o.paidAt.toISOString() : '',
+    // Blank on a PAID row means the customer was never sent their pickup code.
+    o.confirmationEmailSentAt ? o.confirmationEmailSentAt.toISOString() : '',
     o.createdAt.toISOString(),
   ]);
 

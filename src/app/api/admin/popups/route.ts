@@ -21,6 +21,7 @@ export async function POST(req: NextRequest) {
   const status = VALID_STATUSES.includes(body?.status) ? body.status : 'draft';
   const infoNote = typeof body?.infoNote === 'string' ? body.infoNote.trim() : '';
   const preorderOpensOn = typeof body?.preorderOpensOn === 'string' ? body.preorderOpensOn.trim() : '';
+  const eventStartDate = typeof body?.eventStartDate === 'string' && body.eventStartDate ? new Date(body.eventStartDate) : null;
 
   if (!name || !eventDate || !eventTime || !location) {
     return NextResponse.json({ error: 'name, eventDate, eventTime, and location are required' }, { status: 400 });
@@ -46,6 +47,7 @@ export async function POST(req: NextRequest) {
       status,
       infoNote,
       preorderOpensOn,
+      eventStartDate,
       sortOrder: (maxSort._max.sortOrder ?? 0) + 1,
     },
   });

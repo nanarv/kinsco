@@ -13,7 +13,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     return NextResponse.json({ error: 'Invalid status' }, { status: 400 });
   }
 
-  const data: Record<string, string | number> = {};
+  const data: Record<string, string | number | Date | null> = {};
   const stringFields = [
     'name',
     'description',
@@ -29,6 +29,12 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (typeof body[field] === 'string') data[field] = body[field].trim();
   }
   if (body.sortOrder !== undefined) data.sortOrder = Number(body.sortOrder);
+  if (body.eventStartDate !== undefined) {
+    // "" clears the date (event reverts to reminder-less); a set date re-arms the
+    // reminder by clearing any previous send stamp.
+    data.eventStartDate = body.eventStartDate ? new Date(body.eventStartDate) : null;
+    data.reminderSentAt = null;
+  }
 
   const updated = await prisma.popUp.update({ where: { id }, data });
 
