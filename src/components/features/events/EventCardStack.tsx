@@ -26,6 +26,19 @@ export interface EventCardData {
 const TILT_DEG = 1.1;
 const OVERLAP_PX = 26;
 
+// Cards currently render permanently expanded. The tap-to-open / tap-to-close
+// interaction below is intact and reachable by flipping this back to false.
+const ALWAYS_OPEN = true;
+
+// Always-open cards end on the featured-item list, so the last cookie image sits
+// right at the bottom edge. The 26px stack overlap was tuned for collapsed cards
+// (nothing but the tap hint down there) and crowds that cookie against the next
+// card's top border — the constant tilt swings a corner ~10px further up on one
+// side, which is what makes it read as a collision. Pull the overlap most of the
+// way back and give the card more room below its content. Measured at 1400px: the
+// three-item cards (the tightest) go from a 17px cookie-to-border gap to ~45px.
+const OPEN_OVERLAP_PX = 14;
+
 export default function EventCardStack({ events }: { events: EventCardData[] }) {
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -43,27 +56,27 @@ export default function EventCardStack({ events }: { events: EventCardData[] }) 
         }
       `}</style>
       {events.map((e, i) => {
-        const open = openId === e.id;
+        const open = ALWAYS_OPEN || openId === e.id;
         const tilt = (i % 2 === 0 ? -1 : 1) * TILT_DEG;
 
         return (
           <div
             key={e.id}
             style={{
-              marginTop: i === 0 ? 0 : -OVERLAP_PX,
+              marginTop: i === 0 ? 0 : -(ALWAYS_OPEN ? OPEN_OVERLAP_PX : OVERLAP_PX),
               position: 'relative',
               zIndex: open ? 10 : i + 1,
             }}
           >
             <div
-              onClick={() => setOpenId((prev) => (prev === e.id ? null : e.id))}
+              onClick={ALWAYS_OPEN ? undefined : () => setOpenId((prev) => (prev === e.id ? null : e.id))}
               style={{
                 border: `2px solid ${RED}`,
                 borderRadius: 34,
                 background: CREAM,
-                padding: '30px 36px 22px',
+                padding: ALWAYS_OPEN ? '30px 36px 38px' : '30px 36px 22px',
                 transform: `rotate(${tilt}deg)`,
-                cursor: 'pointer',
+                cursor: ALWAYS_OPEN ? 'default' : 'pointer',
                 boxShadow: open ? `8px 10px 0 ${RED_16}` : 'none',
                 transition: 'background 0.25s ease, box-shadow 0.25s ease',
               }}
@@ -165,18 +178,20 @@ export default function EventCardStack({ events }: { events: EventCardData[] }) 
                 </div>
               )}
 
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'flex-end',
-                  marginTop: 50,
-                  fontSize: 12,
-                  fontWeight: 700,
-                  letterSpacing: 1.4,
-                }}
-              >
-                {open ? 'TAP TO CLOSE' : 'TAP FOR DETAILS'}
-              </div>
+              {!ALWAYS_OPEN && (
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'flex-end',
+                    marginTop: 50,
+                    fontSize: 12,
+                    fontWeight: 700,
+                    letterSpacing: 1.4,
+                  }}
+                >
+                  {open ? 'TAP TO CLOSE' : 'TAP FOR DETAILS'}
+                </div>
+              )}
             </div>
           </div>
         );

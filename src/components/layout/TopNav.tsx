@@ -9,7 +9,7 @@ export default function TopNav() {
         zIndex: 20,
         display: 'flex',
         alignItems: 'center',
-        padding: '16px 64px 16px 24px',
+        padding: '24px 96px 16px 32px',
         fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
       }}
     >

@@ -95,7 +95,7 @@ export default function Footer() {
           unoptimized on purpose: the asset's line is positioned to the exact pixel row,
           and letting the image pipeline re-encode it to some other width resamples that
           line — which both softened the strokes and knocked the join out of alignment
-          with the CSS rule. At 2× the 98×64 asset maps 1:1 onto the 49×32 box anyway.
+          with the CSS rule. At 2× the 90×64 asset maps 1:1 onto the 45×32 box anyway.
         */}
         <Image
           src="/mascot-on-rule.webp"

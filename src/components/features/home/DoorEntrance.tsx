@@ -27,9 +27,6 @@ const DOOR = {
   origin: '40.2% 67.2%',
 } as const;
 
-/** TopNav's rendered height: a 48px logo plus its 16px vertical padding. */
-const NAV_HEIGHT = 80;
-
 const OPEN_TO_ZOOM_MS = 420;
 const ZOOM_TO_TOWN_MS = 1400;
 
@@ -67,11 +64,10 @@ export default function DoorEntrance() {
     <section
       style={{
         position: 'relative',
-        minHeight: '100vh',
-        // The nav renders above this section, which would push the wordmark
-        // half a nav below the viewport's true center. The nav is transparent
-        // and the wordmark sits nowhere near it, so pull back underneath it.
-        marginTop: -NAV_HEIGHT,
+        // Claims the leftover column height between nav and footer rather than a fixed
+        // 100vh. With a footer below, 100vh overflowed the viewport and pushed the
+        // wordmark below centre; this centres it in the space actually available.
+        flex: '1 0 auto',
         overflow: 'hidden',
         display: 'flex',
         alignItems: 'center',

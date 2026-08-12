@@ -12,15 +12,28 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <div style={{ position: 'relative', overflowX: 'hidden' }}>
+        {/*
+          Column layout so the footer settles at the bottom on short pages and, more
+          importantly, so a page can claim the leftover height between nav and footer
+          instead of guessing at it — see DoorEntrance, which centres itself in it.
+        */}
+        <div
+          style={{
+            position: 'relative',
+            overflowX: 'hidden',
+            minHeight: '100vh',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
           <TopNav />
           {/*
             The 63px gutter originally reserved space for the fixed checkerboard strips.
             They're gone, but page content keeps the gutter so widths and line lengths
             stay put. The nav sits outside it, so the mascot stays tight to the edge.
+            The footer shares the gutter so its rule lines up with page content.
           */}
-          {/* Footer shares the gutter so its rule lines up with page content. */}
-          <div style={{ padding: '0 63px' }}>
+          <div style={{ padding: '0 63px', flex: '1 0 auto', display: 'flex', flexDirection: 'column' }}>
             {children}
             <Footer />
           </div>

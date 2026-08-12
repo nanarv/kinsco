@@ -2,10 +2,10 @@ import Link from 'next/link';
 import { RED } from '@/lib/theme';
 
 const AREAS = [
-  { href: '/events', label: 'Events' },
-  { href: '/cookie-factory', label: 'Cookie Factory' },
-  { href: '/feedback', label: 'Feedback' },
-  { href: '/about', label: 'About' },
+  { href: '/events', label: 'KINSCO CAFE' },
+  { href: '/cookie-factory', label: 'PRODUCTION LAB' },
+  { href: '/townhall', label: 'TOWNHALL' },
+  { href: '/about', label: 'KIN’S HOME' },
 ];
 
 export default function TownPage() {

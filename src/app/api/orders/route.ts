@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { generatePickupCode } from '@/lib/pickupCode';
 import { TAX_RATE } from '@/lib/orderConstants';
 import { CUSTOMER_SESSION_COOKIE, getCurrentCustomer } from '@/lib/customerAuth';
+import { sendOrderConfirmationEmail } from '@/lib/orderEmails';
 
 const EMAIL_RE = /.+@.+\..+/; // matches the design handoff's own validation exactly
 
@@ -86,6 +87,17 @@ export async function POST(req: NextRequest) {
           items: { create: orderItemsData },
         },
       });
+      await sendOrderConfirmationEmail({
+        customerName,
+        customerEmail,
+        pickupCode: order.pickupCode,
+        subtotalCents,
+        taxCents,
+        totalCents,
+        items: orderItemsData,
+        popUp,
+      });
+
       return NextResponse.json(
         { orderId: order.id, pickupCode: order.pickupCode, subtotalCents, taxCents, totalCents },
         { status: 201 },

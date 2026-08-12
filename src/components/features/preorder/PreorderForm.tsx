@@ -468,7 +468,7 @@ export default function PreorderForm({ popUp, items, sets, initialCustomer = nul
       </header>
 
       <section style={{ padding: '0 44px 46px', maxWidth: 1180, margin: '0 auto' }}>
-        <div style={{ marginBottom: 18 }}>
+        <div style={{ marginBottom: 22 }}>
           <h2 style={sectionHeadingStyle}>Your Order</h2>
         </div>
 
@@ -726,7 +726,7 @@ export default function PreorderForm({ popUp, items, sets, initialCustomer = nul
 
         <div>
           <div style={{ marginBottom: 22 }}>
-            <h2 style={{ fontSize: 30, fontWeight: 500, letterSpacing: -0.5, margin: 0 }}>Your order</h2>
+            <h2 style={{ fontSize: 30, fontWeight: 500, letterSpacing: -0.5, margin: 0 }}>Your Order</h2>
           </div>
           <div style={{ background: CREAM, border: `2px solid ${RED}`, padding: '8px 26px 22px' }}>
             <div style={{ display: 'flex', flexDirection: 'column' }}>

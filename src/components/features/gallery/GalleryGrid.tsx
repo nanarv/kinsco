@@ -1,44 +1,43 @@
-'use client';
-
-import { useEffect, useState } from 'react';
-import type { SavedCookie } from '@/lib/types';
-import { getSavedCookies, removeCookie, GALLERY_UPDATED_EVENT } from '@/lib/localGallery';
+import { cookies } from 'next/headers';
+import { ADMIN_SESSION_COOKIE, verifySessionToken } from '@/lib/adminAuth';
+import { listGalleryCookies } from '@/lib/gallery';
+import { VOTER_COOKIE, getVoterState } from '@/lib/galleryVotes';
 import GalleryCard from './GalleryCard';
 
-export default function GalleryGrid() {
-  const [items, setItems] = useState<SavedCookie[] | null>(null);
+/** Server component: the gallery is shared, so it reads from the database rather than
+ * from whichever browser happens to be looking at it. */
+export default async function GalleryGrid({ emptyMessage }: { emptyMessage?: string }) {
+  const cookieStore = await cookies();
+  const [items, isAdmin, voterState] = await Promise.all([
+    listGalleryCookies(),
+    verifySessionToken(cookieStore.get(ADMIN_SESSION_COOKIE)?.value),
+    getVoterState(cookieStore.get(VOTER_COOKIE)?.value),
+  ]);
 
-  useEffect(() => {
-    // Reads localStorage after mount so the static export's pre-rendered HTML (no
-    // window/localStorage at build time) matches the client's first render, avoiding
-    // a hydration mismatch — this is not the cascading-render pattern the rule targets.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setItems(getSavedCookies());
-
-    // The builder can live on the same page as this grid (homepage), so saving a
-    // cookie there won't otherwise trigger a re-render here — listen for our own
-    // update signal so a new save appears immediately without a page reload.
-    const onUpdate = () => setItems(getSavedCookies());
-    window.addEventListener(GALLERY_UPDATED_EVENT, onUpdate);
-    return () => window.removeEventListener(GALLERY_UPDATED_EVENT, onUpdate);
-  }, []);
-
-  function handleRemove(id: string) {
-    removeCookie(id); // dispatches GALLERY_UPDATED_EVENT, which the listener above picks up
+  if (items.length === 0) {
+    return emptyMessage ? (
+      <p style={{ fontSize: 16, opacity: 0.7, textAlign: 'center' }}>{emptyMessage}</p>
+    ) : null;
   }
-
-  if (items === null || items.length === 0) return null;
 
   return (
     <div
       style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
-        gap: 24,
+        gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+        columnGap: 56,
+        rowGap: 72,
+        alignItems: 'start',
       }}
     >
       {items.map((cookie) => (
-        <GalleryCard key={cookie.id} cookie={cookie} onRemove={() => handleRemove(cookie.id)} />
+        <GalleryCard
+          key={cookie.id}
+          cookie={cookie}
+          canRemove={isAdmin}
+          voted={voterState.votedCookieIds.has(cookie.id)}
+          voteSpent={voterState.spent}
+        />
       ))}
     </div>
   );

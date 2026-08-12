@@ -3,8 +3,6 @@
 import { useState } from 'react';
 import { RED, CREAM } from '@/lib/theme';
 
-const FEEDBACK_EMAIL = 'hello@kinsco.cafe';
-
 const fieldLabelStyle = { display: 'block', fontSize: 10, fontWeight: 700, letterSpacing: 1.4, marginBottom: 8 } as const;
 
 const fieldInputStyle = {
@@ -22,18 +20,28 @@ export default function FeedbackForm() {
   const [message, setMessage] = useState('');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [sent, setSent] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
 
-  const ready = message.trim().length > 0;
+  const ready = message.trim().length > 0 && status !== 'sending';
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!ready) return;
-    const subject = `Feedback from ${name.trim() || 'the website'}`;
-    const bodyLines = [message.trim(), '', email.trim() ? `Reply to: ${email.trim()}` : null].filter((l) => l !== null);
-    const mailto = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
-    window.location.href = mailto;
-    setSent(true);
+    setStatus('sending');
+    try {
+      const res = await fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: message.trim(), name: name.trim(), email: email.trim() }),
+      });
+      if (!res.ok) throw new Error('Feedback request failed');
+      setStatus('sent');
+      setMessage('');
+      setName('');
+      setEmail('');
+    } catch {
+      setStatus('error');
+    }
   }
 
   return (
@@ -92,14 +100,13 @@ export default function FeedbackForm() {
             flex: 'none',
           }}
         >
-          Send feedback
+          {status === 'sending' ? 'Sending…' : 'Send feedback'}
         </button>
       </div>
 
-      {sent && (
-        <p style={{ fontSize: 14, marginTop: 16 }}>
-          Your email app should have a draft ready to {FEEDBACK_EMAIL} — hit send there to reach us.
-        </p>
+      {status === 'sent' && <p style={{ fontSize: 14, marginTop: 16 }}>Thanks — your feedback has been sent to the Kinsco team.</p>}
+      {status === 'error' && (
+        <p style={{ fontSize: 14, marginTop: 16 }}>Something went wrong sending your feedback. Please try again in a moment.</p>
       )}
     </form>
   );

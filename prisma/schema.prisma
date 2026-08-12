@@ -184,3 +184,78 @@ model OrderItem {
   quantity               Int
   lineTotalCents         Int
 }
+
+// A cookie someone designed in the Cookie Factory, shown in the public gallery.
+// Server-side so a creation outlives the browser that made it — the gallery is the
+// point of the feature, and localStorage made it invisible to everyone else.
+model GalleryCookie {
+  id          String @id @default(cuid())
+  // The catalog number shown in the spec sheet's corner, rendered as CK-0001 by
+  // formatSku(). A Postgres sequence rather than a count() so two people saving at the
+  // same moment can never be handed the same number, and so a deleted cookie doesn't
+  // hand its number to the next one.
+  skuNumber   Int    @unique @default(autoincrement())
+  cookieName  String
+  creatorName String
+  // Collected under "we'll email you if it gets baked" — stored so that promise can
+  // actually be kept. Never selected for public rendering (see lib/gallery.ts).
+  email       String @default("")
+
+  // The recipe, kept alongside the rendered image so a creation can be re-rendered or
+  // re-described later if the art/catalog changes.
+  baseFamilyId  String
+  baseVariantId String
+  mixins        Json // Selection[] — [{ familyId, variantId }]
+  topping       Json? // Selection | null
+  // Snapshot of the generated blurb, the same reasoning as OrderItem.nameSnapshot:
+  // retiring a flavor from the catalog must not blank out an existing card.
+  description   String
+
+  imageUrl  String // Vercel Blob URL of the rendered cookie
+  createdAt DateTime @default(now())
+
+  // Denormalized sum of GalleryCookieVote.voteCount, kept in the same transaction as
+  // the vote itself — every gallery card shows it, and a count() per card wouldn't.
+  voteCount Int                 @default(0)
+  votes     GalleryCookieVote[]
+
+  @@index([createdAt])
+}
+
+// A browser that has voted, and the sole enforcement point for the limit: one upvote
+// per browser per rolling 24h across the whole gallery, not per cookie. Because the
+// limit is global, it has to live on a row the voter has exactly one of — checking it
+// on the per-cookie rows would let two simultaneous votes on two different cookies
+// both through. See lib/galleryVotes.ts.
+model GalleryVoter {
+  // The opaque random id from the kinsco_voter cookie — identifies a browser, not a
+  // person, and is its own primary key so a first vote can't race itself.
+  id          String   @id
+  // Salted hash of the last address voted from, never the raw one. Only used to blunt
+  // vote-by-clearing-cookies.
+  ipHash      String
+  lastVotedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+
+  votes GalleryCookieVote[]
+
+  @@index([ipHash, lastVotedAt])
+}
+
+// Which cookies a browser has upvoted, and when. This is the record, not the limit —
+// it's what puts a card's arrow in the voted state. `voteCount` is how many separate
+// days that browser has spent its one vote on this particular cookie.
+model GalleryCookieVote {
+  id       String        @id @default(cuid())
+  cookieId String
+  cookie   GalleryCookie @relation(fields: [cookieId], references: [id], onDelete: Cascade)
+  voterId  String
+  voter    GalleryVoter  @relation(fields: [voterId], references: [id], onDelete: Cascade)
+
+  voteCount   Int      @default(1)
+  lastVotedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+
+  @@unique([cookieId, voterId])
+  @@index([voterId, lastVotedAt])
+}
