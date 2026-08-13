@@ -1,48 +1,17 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { RED, DARK_RED } from '@/lib/theme';
+import { SOCIAL_ICON_PX, SOCIAL_LINKS, SOCIAL_STROKE, SocialIcon } from './socialLinks';
 
 /*
- * The social marks are redrawn as single-weight line art rather than using each
- * platform's official full-colour logo — the site is entirely flat red line drawings
- * (mascot, About illustrations), and the real marks would be the only full-colour
- * thing on it. Each link carries an aria-label so the destination is unambiguous
- * regardless of how well a hand-drawn glyph reads.
+ * Routes that carry these links themselves and so don't want them twice. The check lives
+ * here rather than in the layout because a server layout can't see the pathname — this is
+ * the only reason the footer is a client component.
  */
-const LINKS = [
-  {
-    label: 'Kinsco on Instagram',
-    href: 'https://instagram.com/kinsco.cafe',
-    icon: (
-      <>
-        <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
-        <circle cx="12" cy="12" r="4" />
-        <circle cx="16.9" cy="7.1" r="1.15" fill="currentColor" stroke="none" />
-      </>
-    ),
-  },
-  {
-    label: 'Kinsco on TikTok',
-    href: 'https://tiktok.com/@kinsco.cafe',
-    icon: (
-      <>
-        <path d="M13.8 3.6v10.8a3.6 3.6 0 1 1-3.2-3.6" />
-        <path d="M13.8 3.6c.3 2.7 2 4.4 4.7 4.7" />
-      </>
-    ),
-  },
-  {
-    label: 'Kinsco on Substack',
-    href: 'https://substack.com/@kinsco',
-    icon: (
-      <>
-        <path d="M5 4.8h14" />
-        <path d="M5 9.7h14" />
-        <path d="M5 14.6v5.9l7-3.4 7 3.4v-5.9z" />
-      </>
-    ),
-  },
-];
+const ROUTES_WITHOUT_FOOTER = ['/townhall/contact'];
 
 /*
  * The mascot straddles the rule, legs dangling over it. The artwork carries its own
@@ -57,7 +26,7 @@ const LINKS = [
  * size; an odd row put it on a half pixel and the CSS rule visibly stepped off it.
  * Resizing the mascot means regenerating the asset, not just changing these numbers.
  */
-const RULE_PX = 1.5;
+const RULE_PX = SOCIAL_STROKE;
 const MASCOT_HEIGHT = 32;
 const MASCOT_WIDTH = 45;
 const RULE_TOP = (46 / 64) * MASCOT_HEIGHT;
@@ -65,14 +34,14 @@ const RULE_TOP = (46 / 64) * MASCOT_HEIGHT;
 // The rule spans the icon row plus a little breathing room, rather than the full page
 // width. The mascot's own drawn segment is part of that total, so the CSS piece only
 // covers the remainder.
-// Rendered at the viewBox's own 24 units so the strokeWidth below is exactly that many
-// pixels on screen — any other render size would scale the stroke off its nominal value.
-const ICON_PX = 24;
 const ICON_GAP = 22;
-const ICONS_WIDTH = ICON_PX * 3 + ICON_GAP * 2;
+const ICONS_WIDTH = SOCIAL_ICON_PX * SOCIAL_LINKS.length + ICON_GAP * (SOCIAL_LINKS.length - 1);
 const RULE_WIDTH = ICONS_WIDTH + 38;
 
 export default function Footer() {
+  const pathname = usePathname();
+  if (ROUTES_WITHOUT_FOOTER.includes(pathname)) return null;
+
   return (
     // Pages carry their own bottom padding, so this only needs to add a little more.
     <footer style={{ marginTop: 20, paddingBottom: 36 }}>
@@ -116,35 +85,23 @@ export default function Footer() {
           paddingTop: 8,
         }}
       >
-        {LINKS.map((link) => (
+        {SOCIAL_LINKS.map((link) => (
           <a
             key={link.href}
             className="footer-social"
             href={link.href}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={link.label}
+            aria-label={link.ariaLabel}
           >
-            <svg
-              width={ICON_PX}
-              height={ICON_PX}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={RULE_PX}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              {link.icon}
-            </svg>
+            <SocialIcon icon={link.icon} />
           </a>
         ))}
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: 14 }}>
         {/* Weight and tracking left unset so this inherits the global Helvetica defaults. */}
-        <Link href="/feedback" style={{ fontSize: 14 }}>
+        <Link href="/townhall/contact" style={{ fontSize: 14 }}>
           Contact Us
         </Link>
       </div>

@@ -36,7 +36,7 @@ export default async function EventsPage() {
 
   return (
     <div>
-      <header style={{ padding: '60px 44px 34px', maxWidth: 1180, margin: '0 auto' }}>
+      <header style={{ padding: '40px 44px 34px', maxWidth: 1180, margin: '0 auto' }}>
         <h1
           className="events-title"
           style={{

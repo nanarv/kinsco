@@ -7,9 +7,15 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: 'https', hostname: '**.public.blob.vercel-storage.com' }],
   },
   async redirects() {
-    // The gallery used to be its own page; it now lives under the builder on
-    // /cookie-factory. Kept so any link already shared doesn't dead-end.
-    return [{ source: '/gallery', destination: '/cookie-factory', permanent: false }];
+    return [
+      // The gallery used to be its own page; it now lives under the builder on
+      // /cookie-factory. Kept so any link already shared doesn't dead-end.
+      { source: '/gallery', destination: '/cookie-factory', permanent: false },
+      // The feedback form is now the second half of the Contact page. `/feedback` never
+      // existed as a route but the footer linked to it for a while, so it's covered too.
+      { source: '/townhall/feedback', destination: '/townhall/contact', permanent: false },
+      { source: '/feedback', destination: '/townhall/contact', permanent: false },
+    ];
   },
 };
 

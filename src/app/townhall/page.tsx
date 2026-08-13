@@ -4,7 +4,7 @@ import { RED } from '@/lib/theme';
 const AREAS = [
   { href: '/townhall/about', label: 'About' },
   { href: '/townhall/artifacts', label: 'Artifacts' },
-  { href: '/townhall/feedback', label: 'Contact' },
+  { href: '/townhall/contact', label: 'Contact' },
 ];
 
 export default function TownPage() {
