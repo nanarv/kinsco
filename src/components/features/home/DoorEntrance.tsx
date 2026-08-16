@@ -30,53 +30,67 @@ const DOOR = {
   panel: { left: '31.75%', top: '25.85%', width: '16.83%' },
   /** knob, positioned within the panel so it swings with the door */
   knob: { left: '59.95%', top: '55.6%', width: '16.9%' },
-  /** the doorway's center, as a share of the wordmark box — the zoom origin */
-  origin: { x: 0.402, y: 0.672 },
 } as const;
+
+/** the wordmark image's own pixel box — every percentage above is a share of it */
+const WORDMARK = { width: 2460, height: 650 } as const;
 
 const FRAME = {
   /** doorframe.webp's own aspect, trimmed to the artwork */
   aspect: 350 / 396,
-  /**
-   * Where the frame's inner edge sits inside its own box, read off the file's alpha
-   * channel. Only used to work out how far to zoom — see zoomToFill.
-   */
+  /** where the frame's inner edge sits in its own box, read off the file's alpha channel */
   inner: { left: 0.18, right: 0.82, top: 0.149, bottom: 0.841 },
 } as const;
+
+const pct = (v: string) => parseFloat(v) / 100;
+
+/**
+ * The gap you actually travel through, as a share of the wordmark box. Derived rather
+ * than eyeballed, so it stays true if the frame's box or measurements change: the frame
+ * is laid out at the panel's width and takes its own height from its aspect, which the
+ * wordmark's aspect then converts into a share of the wordmark's height.
+ */
+const DOORWAY = (() => {
+  const width = pct(DOOR.panel.width);
+  const height = (width / FRAME.aspect) * (WORDMARK.width / WORDMARK.height);
+  return {
+    x: pct(DOOR.panel.left) + width * ((FRAME.inner.left + FRAME.inner.right) / 2),
+    y: pct(DOOR.panel.top) + height * ((FRAME.inner.top + FRAME.inner.bottom) / 2),
+    width: width * (FRAME.inner.right - FRAME.inner.left),
+    height: height * (FRAME.inner.bottom - FRAME.inner.top),
+  };
+})();
 
 const OPEN_TO_ZOOM_MS = 420;
 const ZOOM_TO_TOWN_MS = 1400;
 /** The zoom has to be finished when /town paints, or it visibly cuts off mid-flight. */
 const ZOOM_MS = ZOOM_TO_TOWN_MS - OPEN_TO_ZOOM_MS;
 
-const pct = (v: string) => parseFloat(v) / 100;
-
 /**
- * How far to scale so the doorway swallows the viewport — a fixed scale can't, because
- * the wordmark stops growing at 620px while the screen doesn't, so one number is too
- * small on a large display and the frame is still on screen at the handoff.
+ * The camera move, measured against the two boxes it depends on: `stage` is the wordmark,
+ * `view` is the visible area the zoom is clipped to.
  *
- * Scaling is about DOOR.origin, so a point d away from it lands d * scale away. Each
- * inner edge of the frame therefore has to out-travel the viewport edge it faces.
+ * Both halves have to be computed rather than hardcoded. The pan, because the doorway is
+ * the "n" — parked left of centre in the wordmark, so scaling in place reads as veering
+ * off to one side. The scale, because the wordmark stops growing at 620px while the
+ * screen doesn't, so any single number is too small on a large display and leaves the
+ * red frame on screen at the handoff.
  */
-function zoomToFill(stage: DOMRect) {
-  const frameLeft = stage.left + pct(DOOR.panel.left) * stage.width;
-  const frameWidth = pct(DOOR.panel.width) * stage.width;
-  const frameTop = stage.top + pct(DOOR.panel.top) * stage.height;
-  const frameHeight = frameWidth / FRAME.aspect;
+function zoomIntoDoorway(stage: DOMRect, view: DOMRect) {
+  const doorwayX = stage.left + DOORWAY.x * stage.width;
+  const doorwayY = stage.top + DOORWAY.y * stage.height;
 
-  const originX = stage.left + DOOR.origin.x * stage.width;
-  const originY = stage.top + DOOR.origin.y * stage.height;
-
-  const covered = Math.max(
-    originX / (originX - (frameLeft + FRAME.inner.left * frameWidth)),
-    (window.innerWidth - originX) / (frameLeft + FRAME.inner.right * frameWidth - originX),
-    originY / (originY - (frameTop + FRAME.inner.top * frameHeight)),
-    (window.innerHeight - originY) / (frameTop + FRAME.inner.bottom * frameHeight - originY),
-  );
-
-  // Past "just covered", so subpixel rounding never leaves a red hairline at an edge.
-  return covered * 1.08;
+  return {
+    // Walk the doorway to the middle of the view as it grows, so the zoom lands centred.
+    dx: view.left + view.width / 2 - doorwayX,
+    dy: view.top + view.height / 2 - doorwayY,
+    // Then open it wider than the view, with margin for subpixel rounding at the edges.
+    scale:
+      Math.max(
+        view.width / (DOORWAY.width * stage.width),
+        view.height / (DOORWAY.height * stage.height),
+      ) * 1.08,
+  };
 }
 
 type Phase = 'closed' | 'open' | 'zoom';
@@ -84,7 +98,8 @@ type Phase = 'closed' | 'open' | 'zoom';
 export default function DoorEntrance() {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>('closed');
-  const [zoom, setZoom] = useState(1);
+  const [zoom, setZoom] = useState({ dx: 0, dy: 0, scale: 1 });
+  const view = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -105,7 +120,14 @@ export default function DoorEntrance() {
 
     // Measured now rather than on mount: it depends on the window size, and the window
     // can have been resized since.
-    if (stage.current) setZoom(zoomToFill(stage.current.getBoundingClientRect()));
+    if (stage.current && view.current) {
+      setZoom(
+        zoomIntoDoorway(
+          stage.current.getBoundingClientRect(),
+          view.current.getBoundingClientRect(),
+        ),
+      );
+    }
 
     setPhase('open');
     timers.current.push(setTimeout(() => setPhase('zoom'), OPEN_TO_ZOOM_MS));
@@ -117,6 +139,7 @@ export default function DoorEntrance() {
 
   return (
     <section
+      ref={view}
       style={{
         position: 'relative',
         // Claims the leftover column height between nav and footer rather than a fixed
@@ -138,8 +161,8 @@ export default function DoorEntrance() {
       <div style={{ position: 'relative' }}>
       <div
         style={{
-          transformOrigin: `${DOOR.origin.x * 100}% ${DOOR.origin.y * 100}%`,
-          transform: zoomed ? `scale(${zoom})` : 'scale(1)',
+          transformOrigin: `${DOORWAY.x * 100}% ${DOORWAY.y * 100}%`,
+          transform: zoomed ? `translate(${zoom.dx}px, ${zoom.dy}px) scale(${zoom.scale})` : 'scale(1)',
           transition: `transform ${ZOOM_MS}ms cubic-bezier(.7,0,.3,1)`,
         }}
       >
