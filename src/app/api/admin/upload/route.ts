@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { put } from '@vercel/blob';
 import { PREORDER_IMAGE_PREFIX } from '@/lib/preorderImages';
+import { AUDIT_ACTIONS, adminActor, recordAudit } from '@/lib/audit';
 import { ImageUploadError, prepareImageUpload } from '@/lib/imageUpload';
 
 export async function POST(req: NextRequest) {
@@ -23,6 +24,15 @@ export async function POST(req: NextRequest) {
     access: 'public',
     addRandomSuffix: true,
     contentType: image.contentType,
+  });
+
+  await recordAudit({
+    action: AUDIT_ACTIONS.imageUpload,
+    actor: adminActor(req),
+    targetType: 'Blob',
+    targetId: blob.url,
+    summary: `Uploaded pre-order page image ${image.filename}`,
+    details: { url: blob.url, contentType: image.contentType, bytes: image.buffer.byteLength },
   });
 
   return NextResponse.json({ url: blob.url });

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { getStripe } from '@/lib/stripe';
+import { finalizeOrderFromSession } from '@/lib/checkout';
 import { RED, CREAM, RED_40 } from '@/lib/theme';
 
 export const dynamic = 'force-dynamic';
@@ -29,14 +30,14 @@ function Problem({ heading, body }: { heading: string; body: string }) {
 }
 
 /**
- * Where Stripe's hosted checkout returns on success. The session id in the URL is the
- * only thing identifying the order, so nothing is shown until Stripe itself confirms
- * the session was paid — and the order is matched by the id in the session's metadata,
- * never by anything the caller supplies.
+ * Where Stripe's hosted checkout returns on success, and — with the webhook — one of the two
+ * places an order row is born. The session id in the URL is the only thing identifying the
+ * payment, and nothing is shown until Stripe itself confirms the session was paid; the
+ * order's contents come from that session, never from anything the caller supplies.
  *
- * Deliberately independent of the webhook: this reads payment_status straight from
- * Stripe, so the pickup code appears immediately even if checkout.session.completed
- * hasn't landed yet. The webhook still owns marking the order PAID and emailing.
+ * The session is read twice on a first visit (once here to tell "no such checkout" apart from
+ * "not paid", once inside finalizeOrderFromSession) and once on any later visit, since
+ * finalization short-circuits on the existing row. Worth it for the specific error copy.
  */
 export default async function PreorderConfirmationPage({
   searchParams,
@@ -66,9 +67,13 @@ export default async function PreorderConfirmationPage({
     );
   }
 
-  const orderId = session.metadata?.orderId;
-  const order = orderId
-    ? await prisma.order.findUnique({ where: { id: orderId }, include: { items: true, popUp: true } })
+  // This page is where the order comes into existence, unless the webhook got here first.
+  // finalizeOrderFromSession is idempotent on the session id, so whichever arrives first
+  // writes the row and the other reads it — the customer never waits on a webhook to see
+  // their pickup code.
+  const finalized = await finalizeOrderFromSession(sessionId);
+  const order = finalized
+    ? await prisma.order.findUnique({ where: { id: finalized.order.id }, include: { items: true, popUp: true } })
     : null;
 
   if (!order) {

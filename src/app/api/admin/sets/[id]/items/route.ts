@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { AUDIT_ACTIONS, adminActor, recordAudit } from '@/lib/audit';
 
 interface ItemInput {
   menuItemId: string;
@@ -51,6 +52,19 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     prisma.setItem.deleteMany({ where: { setId } }),
     prisma.setItem.createMany({ data: items.map((i) => ({ setId, ...i })) }),
   ]);
+
+  // The whole list is sent on every save, so the trail records the resulting contents
+  // rather than a diff nobody sent.
+  await recordAudit({
+    action: AUDIT_ACTIONS.setItemsChange,
+    actor: adminActor(req),
+    targetType: 'Set',
+    targetId: setId,
+    summary: `Set “${set.name}” now contains ${items.length} item${items.length === 1 ? '' : 's'}`,
+    // Mapped to plain objects rather than passing `items` straight through: Prisma's JSON
+    // input type won't accept an interface-typed array.
+    details: { items: items.map((i) => ({ menuItemId: i.menuItemId, quantity: i.quantity })) },
+  });
 
   return NextResponse.json({ ok: true });
 }

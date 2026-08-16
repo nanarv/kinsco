@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { RED, RED_16, CREAM, FONT_FAMILY } from '@/lib/theme';
+import { RED, RED_16, CREAM, FONT_FAMILY, SITE_LINE_HEIGHT } from '@/lib/theme';
 import RichTextEditor from '@/components/features/admin/RichTextEditor';
 import FeaturedSetsManager from '@/components/features/admin/FeaturedSetsManager';
 import {
@@ -145,7 +145,7 @@ export default function PreorderCardEditor({
 
   return (
     <div>
-      <div style={{ border: `2px solid ${RED}`, borderRadius: 8, background: CREAM, padding: '30px 36px' }}>
+      <div style={{ border: `2px solid ${RED}`, borderRadius: 8, background: CREAM, padding: '30px 36px', lineHeight: SITE_LINE_HEIGHT }}>
         {editing ? (
           <RichTextEditor value={intro} onChange={setIntro} />
         ) : (

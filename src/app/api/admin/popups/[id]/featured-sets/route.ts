@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { AUDIT_ACTIONS, adminActor, recordAudit } from '@/lib/audit';
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id: popUpId } = await params;
@@ -24,5 +25,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const created = await prisma.popUpFeaturedSet.create({
     data: { popUpId, setId, sortOrder: (maxSort._max.sortOrder ?? -1) + 1 },
   });
+  await recordAudit({
+    action: AUDIT_ACTIONS.popUpItemsChange,
+    actor: adminActor(req),
+    targetType: 'PopUp',
+    targetId: popUpId,
+    summary: `Added ${set.name} to “${popUp.name}” as a featured set`,
+    details: { setId, linkId: created.id },
+  });
+
   return NextResponse.json(created, { status: 201 });
 }

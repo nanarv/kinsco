@@ -1,19 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { toCsv } from '@/lib/csv';
+import { AUDIT_ACTIONS, adminActor, recordAudit } from '@/lib/audit';
 
 function money(cents: number): string {
   return (cents / 100).toFixed(2);
 }
 
-export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id: popUpId } = await params;
 
   const popUp = await prisma.popUp.findUnique({ where: { id: popUpId } });
   if (!popUp) return NextResponse.json({ error: 'Pop-up not found' }, { status: 404 });
 
   const orders = await prisma.order.findMany({
-    where: { popUpId },
+    // Same exclusion as the admin orders table: an order only exists once it's paid for, so
+    // PENDING_PAYMENT can only be a pre-cutover row, and a packing list shouldn't have it.
+    where: { popUpId, status: { not: 'PENDING_PAYMENT' } },
     include: { items: true },
     orderBy: { createdAt: 'asc' },
   });
@@ -52,6 +55,17 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   ]);
 
   const csv = toCsv([header, ...rows]);
+
+  // Every export is a copy of the customer list leaving the system, which makes it worth a
+  // line in the trail even though it changes nothing.
+  await recordAudit({
+    action: AUDIT_ACTIONS.ordersExport,
+    actor: adminActor(req),
+    targetType: 'PopUp',
+    targetId: popUpId,
+    summary: `Exported ${orders.length} order${orders.length === 1 ? '' : 's'} for “${popUp.name}” as CSV`,
+    details: { orderCount: orders.length },
+  });
 
   return new NextResponse(csv, {
     status: 200,

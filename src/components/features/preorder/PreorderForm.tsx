@@ -307,7 +307,10 @@ export default function PreorderForm({ popUp, items, sets, initialCustomer = nul
     setSubmitting(true);
     setSubmitError(null);
     try {
-      const res = await fetch('/api/orders', {
+      // One request: the cart is priced server-side and handed straight to Stripe. Nothing
+      // is recorded as an order until the payment succeeds, so abandoning the hosted page
+      // leaves nothing behind to cancel.
+      const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -319,16 +322,8 @@ export default function PreorderForm({ popUp, items, sets, initialCustomer = nul
         }),
       });
       const data = await res.json().catch(() => null);
-      if (!res.ok) {
+      if (!res.ok || !data?.url) {
         setSubmitError(data?.error ?? 'Something went wrong — please try again.');
-        setSubmitting(false);
-        return;
-      }
-
-      const sessionRes = await fetch(`/api/orders/${data.orderId}/checkout-session`, { method: 'POST' });
-      const sessionData = await sessionRes.json().catch(() => null);
-      if (!sessionRes.ok || !sessionData?.url) {
-        setSubmitError("We couldn't start the payment — please try again.");
         setSubmitting(false);
         return;
       }
@@ -337,8 +332,8 @@ export default function PreorderForm({ popUp, items, sets, initialCustomer = nul
       // /pre-order/confirmation on success. A real navigation, not router.push — the URL
       // is on Stripe's domain. `submitting` is deliberately never cleared here: the
       // button should stay disabled and labelled for the moment before the page unloads,
-      // so a second click can't create a second order.
-      window.location.href = sessionData.url;
+      // so a second click can't open a second checkout.
+      window.location.href = data.url;
     } catch {
       setSubmitError('Something went wrong — please try again.');
       setSubmitting(false);

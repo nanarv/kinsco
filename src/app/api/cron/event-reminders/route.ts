@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { EVENT_TIMEZONE } from '@/lib/orderConstants';
+import { AUDIT_RETENTION_DAYS } from '@/lib/audit';
 import { sendPickupReminderEmail } from '@/lib/orderEmails';
 
 function isoDate(d: Date): string {
@@ -21,16 +22,12 @@ function businessToday(): string {
   }).format(new Date());
 }
 
-// A checkout the customer abandoned normally resolves via checkout.session.expired, but
-// a webhook can be missed (outage, misconfigured endpoint). This stops those rows sitting
-// in PENDING_PAYMENT forever and skewing the admin's order views.
-const ABANDONED_AFTER_MS = 48 * 60 * 60 * 1000;
-
-async function cancelStaleUnpaidOrders(): Promise<number> {
-  const { count } = await prisma.order.updateMany({
-    where: { status: 'PENDING_PAYMENT', createdAt: { lt: new Date(Date.now() - ABANDONED_AFTER_MS) } },
-    data: { status: 'CANCELED' },
-  });
+// Abandoned checkouts need no sweeping any more: an unpaid cart lives in the Stripe session
+// and never becomes a row here (see lib/checkout.ts). What does need sweeping is the audit
+// trail, which would otherwise keep addresses indefinitely.
+async function pruneExpiredAuditLogs(): Promise<number> {
+  const cutoff = new Date(Date.now() - AUDIT_RETENTION_DAYS * 24 * 60 * 60 * 1000);
+  const { count } = await prisma.auditLog.deleteMany({ where: { createdAt: { lt: cutoff } } });
   return count;
 }
 
@@ -53,9 +50,7 @@ export async function GET(req: NextRequest) {
     if (eventDay > today) continue; // event hasn't arrived yet — leave reminderSentAt null and recheck tomorrow
 
     if (eventDay === today) {
-      // PAID only. While payment was mocked, PENDING_PAYMENT effectively meant "ordered";
-      // now it means the customer opened checkout and never paid, and telling them to
-      // come pick something up would promise food they were never charged for.
+      // PAID only — a canceled or refunded order gets no "pickup today" email.
       const orders = await prisma.order.findMany({
         where: { popUpId: popUp.id, status: 'PAID' },
       });
@@ -75,13 +70,13 @@ export async function GET(req: NextRequest) {
     await prisma.popUp.update({ where: { id: popUp.id }, data: { reminderSentAt: new Date() } });
   }
 
-  const staleOrdersCanceled = await cancelStaleUnpaidOrders();
+  const auditLogsPruned = await pruneExpiredAuditLogs();
 
   return NextResponse.json({
     ok: true,
     checked: duePopUps.length,
     popUpsReminded,
     emailsSent: sent,
-    staleOrdersCanceled,
+    auditLogsPruned,
   });
 }

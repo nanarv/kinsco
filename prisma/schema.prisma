@@ -20,6 +20,9 @@ enum PopUpStatus {
   past
 }
 
+// PENDING_PAYMENT is retained for rows created before orders became paid-only; nothing
+// writes it any more. An unpaid cart now lives in the Stripe Checkout Session and nowhere
+// in this database, so an Order row means money changed hands (see lib/checkout.ts).
 enum OrderStatus {
   PENDING_PAYMENT
   PAID
@@ -164,7 +167,10 @@ model Order {
   customerEmail   String
   customerPhone   String?
   pickupCode      String      @unique
-  status          OrderStatus @default(PENDING_PAYMENT)
+  // No default: an order is only ever created by finalizeOrderFromSession() once Stripe
+  // says the session is paid, so the status is always passed explicitly. A default of
+  // PENDING_PAYMENT would now be a state no code path intends.
+  status          OrderStatus
   subtotalCents   Int
   taxCents        Int
   totalCents      Int
@@ -200,6 +206,50 @@ model OrderItem {
   unitPriceCentsSnapshot Int // menu edits must not retroactively change past orders
   quantity               Int
   lineTotalCents         Int
+}
+
+// Who did what, and when — the trail behind every state-changing action in the admin
+// console and on the pre-order path. Append-only by convention: nothing in the app updates
+// or deletes a row except the retention sweep in the daily cron.
+//
+// Recording is best-effort (see lib/audit.ts): a failed insert must never fail the action
+// it was describing, because refusing to cancel an order over a logging problem is worse
+// than a gap in the log.
+model AuditLog {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  // Dotted verb, e.g. "order.cancel", "menu_item.create", "preorder.checkout_started".
+  // A plain string rather than an enum so adding an audited action doesn't need a
+  // migration — the values are listed in lib/audit.ts's AUDIT_ACTIONS.
+  action String
+
+  // "admin" | "customer" | "guest" | "system". The admin console has a single shared
+  // password, so an admin actor is only ever labelled "admin" — there are no usernames to
+  // attribute to, which is exactly why the IP below matters.
+  actorType  String
+  actorLabel String  @default("") // customer email, or "admin"
+  actorId    String? // Customer.id when the actor was signed in
+
+  // Deliberately the raw address, unlike GalleryVoter.ipHash: a hash answers "was this the
+  // same voter twice?", but an audit trail has to answer "who did this?", and a hash can't
+  // be read back. Admin-only, and swept on the retention window below.
+  ip        String @default("")
+  userAgent String @default("")
+
+  // What was acted on — model name and id, kept as loose strings rather than relations so
+  // the trail survives the deletion of the thing it describes (which is often the point).
+  targetType String @default("")
+  targetId   String @default("")
+
+  // One human-readable line for the admin table ("Canceled order ABC123 — $24.50"), with
+  // the machine-readable specifics alongside it.
+  summary String @default("")
+  details Json?
+
+  @@index([createdAt])
+  @@index([action, createdAt])
+  @@index([targetType, targetId])
 }
 
 // A cookie someone designed in the Cookie Factory, shown in the public gallery.

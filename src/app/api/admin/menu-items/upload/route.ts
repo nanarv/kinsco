@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { put } from '@vercel/blob';
 import { MENU_IMAGE_PREFIX } from '@/lib/menuImages';
+import { AUDIT_ACTIONS, adminActor, recordAudit } from '@/lib/audit';
 import { ImageUploadError, prepareImageUpload } from '@/lib/imageUpload';
 
 // Mirrors /api/admin/upload but writes under the menu-items prefix — see
@@ -25,6 +26,15 @@ export async function POST(req: NextRequest) {
     access: 'public',
     addRandomSuffix: true,
     contentType: image.contentType,
+  });
+
+  await recordAudit({
+    action: AUDIT_ACTIONS.imageUpload,
+    actor: adminActor(req),
+    targetType: 'Blob',
+    targetId: blob.url,
+    summary: `Uploaded menu item image ${image.filename}`,
+    details: { url: blob.url, contentType: image.contentType, bytes: image.buffer.byteLength },
   });
 
   return NextResponse.json({ url: blob.url });

@@ -8,6 +8,7 @@ import {
   fieldLabelStyle,
   footerRowStyle,
   formBoxStyle,
+  messageAreaStyle,
   statusNoteStyle,
   submitButtonStyle,
 } from './formStyles';
@@ -126,23 +127,20 @@ export default function FeedbackForm({ menuItems }: { menuItems: FeedbackMenuIte
         </div>
 
         <div style={{ marginTop: 34 }}>
-          <label style={fieldLabelStyle} htmlFor="feedback-message">
-            Anything else? (optional)
-          </label>
           <textarea
             id="feedback-message"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="What did you love, and what should we fix?"
             rows={4}
-            style={{ ...fieldInputStyle, fontSize: 22, fontWeight: 500, resize: 'vertical', minHeight: 110 }}
+            style={{ ...messageAreaStyle, fontSize: 22, minHeight: 110 }}
           />
         </div>
 
         <div style={contactFieldsRowStyle}>
           <div>
             <label style={fieldLabelStyle} htmlFor="feedback-name">
-              Name (optional)
+              Optional
             </label>
             <input
               id="feedback-name"
@@ -155,7 +153,7 @@ export default function FeedbackForm({ menuItems }: { menuItems: FeedbackMenuIte
           </div>
           <div>
             <label style={fieldLabelStyle} htmlFor="feedback-email">
-              Email (if you want a reply!)
+              If you&rsquo;d like a reply!
             </label>
             <input
               id="feedback-email"

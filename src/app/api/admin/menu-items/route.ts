@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { pruneUnusedImages } from '@/lib/preorderImages';
+import { AUDIT_ACTIONS, adminActor, recordAudit } from '@/lib/audit';
 
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
@@ -15,6 +16,15 @@ export async function POST(req: NextRequest) {
 
   const created = await prisma.menuItem.create({
     data: { name, description, imagePath, priceCents },
+  });
+
+  await recordAudit({
+    action: AUDIT_ACTIONS.menuItemCreate,
+    actor: adminActor(req),
+    targetType: 'MenuItem',
+    targetId: created.id,
+    summary: `Added menu item “${created.name}” at $${(created.priceCents / 100).toFixed(2)}`,
+    details: { name: created.name, priceCents: created.priceCents, imagePath: created.imagePath },
   });
 
   // Best-effort cleanup — never let a blob-storage hiccup fail the save itself.

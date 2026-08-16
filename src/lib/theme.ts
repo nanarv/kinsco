@@ -8,3 +8,14 @@ export const RED_40 = 'oklch(0.489 0.178 25 / 0.4)';
 export const RED_16 = 'oklch(0.489 0.178 25 / 0.16)';
 
 export const FONT_FAMILY = 'Helvetica Neue, Helvetica, Arial, sans-serif';
+
+// The site's display leading, set on <body> in globals.css. Tight on purpose for the
+// marketing pages, but it collides when short lines stack (a name over a date), so the
+// admin overrides it with readable leading — anything in the admin that must look
+// exactly like the live site (the card previews) sets this back explicitly.
+export const SITE_LINE_HEIGHT = 'calc(1em - 5px)';
+
+// The side gutter every page sits inside (see src/app/layout.tsx). Exported so a
+// page that needs to run edge to edge can cancel it with a negative margin of the
+// same size instead of hardcoding the number in two places.
+export const PAGE_GUTTER = 63;

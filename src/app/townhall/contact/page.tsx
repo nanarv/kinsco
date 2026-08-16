@@ -25,7 +25,6 @@ export default async function ContactPage() {
     select: { id: true, name: true },
   });
 
-/* Same ask for name and email, just optional. */
   return (
     <div
       style={{

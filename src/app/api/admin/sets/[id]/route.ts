@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { AUDIT_ACTIONS, adminActor, recordAudit } from '@/lib/audit';
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -22,13 +23,36 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if (body.sortOrder !== undefined) data.sortOrder = Number(body.sortOrder);
 
   const updated = await prisma.set.update({ where: { id }, data });
+
+  const changed = Object.keys(data);
+  if (changed.some((field) => field !== 'sortOrder')) {
+    await recordAudit({
+      action: AUDIT_ACTIONS.setUpdate,
+      actor: adminActor(req),
+      targetType: 'Set',
+      targetId: id,
+      summary: `Edited set “${updated.name}” (${changed.join(', ')})`,
+      details: { changed: data },
+    });
+  }
+
   return NextResponse.json(updated);
 }
 
-export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const existing = await prisma.set.findUnique({ where: { id }, select: { name: true } });
   // SetItem and PopUpFeaturedSet both cascade on Set deletion (see schema) — deleting
   // a set cleanly removes its components and any event's reference to it.
   await prisma.set.delete({ where: { id } });
+
+  await recordAudit({
+    action: AUDIT_ACTIONS.setDelete,
+    actor: adminActor(req),
+    targetType: 'Set',
+    targetId: id,
+    summary: `Deleted set “${existing?.name ?? id}”`,
+  });
+
   return NextResponse.json({ ok: true });
 }

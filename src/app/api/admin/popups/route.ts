@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { AUDIT_ACTIONS, adminActor, recordAudit } from '@/lib/audit';
 
 const VALID_STATUSES = ['draft', 'opening_soon', 'open', 'closed', 'walkup', 'past'];
 
@@ -50,6 +51,15 @@ export async function POST(req: NextRequest) {
       eventStartDate,
       sortOrder: (maxSort._max.sortOrder ?? 0) + 1,
     },
+  });
+
+  await recordAudit({
+    action: AUDIT_ACTIONS.popUpCreate,
+    actor: adminActor(req),
+    targetType: 'PopUp',
+    targetId: created.id,
+    summary: `Created event “${created.name}” (${created.status})`,
+    details: { slug: created.slug, status: created.status, eventDate: created.eventDate },
   });
 
   return NextResponse.json(created, { status: 201 });

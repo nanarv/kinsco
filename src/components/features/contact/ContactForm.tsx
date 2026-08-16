@@ -7,6 +7,7 @@ import {
   fieldLabelStyle,
   footerRowStyle,
   formBoxStyle,
+  messageAreaStyle,
   statusNoteStyle,
   submitButtonStyle,
 } from './formStyles';
@@ -56,10 +57,10 @@ export default function ContactForm({ aside }: { aside?: React.ReactNode }) {
         <textarea
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="How can we work together?"
-          aria-label="How can we work together?"
-          rows={6}
-          style={{ ...fieldInputStyle, fontSize: 28, fontWeight: 500, resize: 'vertical', minHeight: 160 }}
+          placeholder="What's on your mind?"
+          aria-label="What's on your mind?"
+          rows={4}
+          style={{ ...messageAreaStyle, fontSize: 28, minHeight: 100 }}
         />
 
         <div style={contactFieldsRowStyle}>

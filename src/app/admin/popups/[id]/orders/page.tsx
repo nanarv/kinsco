@@ -16,6 +16,11 @@ const dividerStyle = { gridColumn: '1 / -1' } as const;
 // stay responsive. Without a limit this loaded every order for the event at once.
 const PAGE_SIZE = 50;
 
+// An order only exists once it's been paid for, so PENDING_PAYMENT can only be a row from
+// before that was true — an abandoned checkout that was never an order in any real sense.
+// Excluded here rather than deleted: they're history, just not order history.
+const PAID_OR_LATER = { status: { not: 'PENDING_PAYMENT' } } as const;
+
 function money(cents: number): string {
   return `$${(cents / 100).toFixed(2)}`;
 }
@@ -51,9 +56,9 @@ export default async function AdminOrdersPage({
   // Count and page are separate queries so the header can show the true total while the
   // grid only ever renders one page's worth of rows.
   const [totalOrders, orders] = await Promise.all([
-    prisma.order.count({ where: { popUpId: popUp.id } }),
+    prisma.order.count({ where: { popUpId: popUp.id, ...PAID_OR_LATER } }),
     prisma.order.findMany({
-      where: { popUpId: popUp.id },
+      where: { popUpId: popUp.id, ...PAID_OR_LATER },
       include: { items: true },
       orderBy: { createdAt: 'desc' },
       skip: (currentPage - 1) * PAGE_SIZE,

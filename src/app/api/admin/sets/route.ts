@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { AUDIT_ACTIONS, adminActor, recordAudit } from '@/lib/audit';
 
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
@@ -16,5 +17,13 @@ export async function POST(req: NextRequest) {
   const created = await prisma.set.create({
     data: { name, priceCents, sortOrder: (maxSort._max.sortOrder ?? -1) + 1 },
   });
+  await recordAudit({
+    action: AUDIT_ACTIONS.setCreate,
+    actor: adminActor(req),
+    targetType: 'Set',
+    targetId: created.id,
+    summary: `Created set “${created.name}” at $${(created.priceCents / 100).toFixed(2)}`,
+  });
+
   return NextResponse.json(created, { status: 201 });
 }

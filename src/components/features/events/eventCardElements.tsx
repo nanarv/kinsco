@@ -17,9 +17,12 @@ export function FeaturedItemRow({ item, trailing }: { item: FeaturedItemData; tr
       ) : (
         <div style={{ width: 52, height: 52, flex: 'none' }} />
       )}
+      {/* Both lines set their own leading: the body default is tighter than the font
+          size, which collides as soon as a long name or note wraps (narrow screens,
+          and the admin preview's narrower column). */}
       <div style={{ minWidth: 0, flex: 1 }}>
-        <div style={{ fontSize: 17, fontWeight: 500 }}>{item.name}</div>
-        <div style={{ fontSize: 14, opacity: 0.8 }}>{item.note}</div>
+        <div style={{ fontSize: 17, fontWeight: 500, lineHeight: 1.25 }}>{item.name}</div>
+        <div style={{ fontSize: 14, opacity: 0.8, lineHeight: 1.35 }}>{item.note}</div>
       </div>
       {trailing}
     </div>

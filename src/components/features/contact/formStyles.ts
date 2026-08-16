@@ -22,6 +22,16 @@ export const fieldInputStyle = {
   padding: '0 0 10px',
 } as const;
 
+/** The big message textareas, which drop the underline the one-line fields keep — the box's
+ * own outline already holds them, and a rule under something that tall reads as a stray
+ * line across the card rather than as a field. Spread a size on top of this. */
+export const messageAreaStyle = {
+  ...fieldInputStyle,
+  borderBottom: 'none',
+  resize: 'vertical',
+  fontWeight: 500,
+} as const;
+
 /** The rounded outline both forms sit inside. */
 export const formBoxStyle = {
   border: `2px solid ${RED}`,

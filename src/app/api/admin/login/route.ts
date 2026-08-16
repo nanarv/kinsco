@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { ADMIN_SESSION_COOKIE, createSessionToken } from '@/lib/adminAuth';
+import { AUDIT_ACTIONS, adminActor, recordAudit } from '@/lib/audit';
 
 function passwordsMatch(submitted: string, expected: string): boolean {
   // Hash both to fixed-length digests first — timingSafeEqual throws if the two
@@ -20,8 +21,17 @@ export async function POST(req: NextRequest) {
   }
 
   if (!password || !passwordsMatch(password, expected)) {
+    // Failures are recorded, not just successes: with one shared password, a run of these
+    // from one address is the only signal that someone is guessing at it.
+    await recordAudit({
+      action: AUDIT_ACTIONS.adminLoginFailed,
+      actor: adminActor(req),
+      summary: 'Failed admin sign-in',
+    });
     return NextResponse.json({ error: 'Incorrect password' }, { status: 401 });
   }
+
+  await recordAudit({ action: AUDIT_ACTIONS.adminLogin, actor: adminActor(req), summary: 'Admin signed in' });
 
   const token = await createSessionToken();
   const res = NextResponse.json({ ok: true });

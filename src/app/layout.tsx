@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import TopNav from '@/components/layout/TopNav';
 import Footer from '@/components/layout/Footer';
+import { PAGE_GUTTER } from '@/lib/theme';
 import '@/styles/globals.css';
 
 export const metadata: Metadata = {
@@ -33,7 +34,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             stay put. The nav sits outside it, so the mascot stays tight to the edge.
             The footer shares the gutter so its rule lines up with page content.
           */}
-          <div style={{ padding: '0 63px', flex: '1 0 auto', display: 'flex', flexDirection: 'column' }}>
+          <div
+            style={{
+              padding: `0 ${PAGE_GUTTER}px`,
+              flex: '1 0 auto',
+              display: 'flex',
+              flexDirection: 'column',
+            }}
+          >
             {children}
             <Footer />
           </div>

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { pruneUnusedImages } from '@/lib/preorderImages';
+import { AUDIT_ACTIONS, adminActor, recordAudit } from '@/lib/audit';
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -31,6 +32,21 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
   const updated = await prisma.menuItem.update({ where: { id }, data });
 
+  // `data` holds only the fields this request actually set, so the trail says what changed
+  // rather than restating the whole row. Reordering (sortOrder only) is dropped: the table
+  // editor fires one of those per row on every drag, and they'd bury everything else.
+  const changed = Object.keys(data);
+  if (changed.some((field) => field !== 'sortOrder')) {
+    await recordAudit({
+      action: AUDIT_ACTIONS.menuItemUpdate,
+      actor: adminActor(req),
+      targetType: 'MenuItem',
+      targetId: id,
+      summary: `Edited menu item “${updated.name}” (${changed.join(', ')})`,
+      details: { changed: data },
+    });
+  }
+
   if (data.imagePath !== undefined) {
     // Best-effort cleanup — never let a blob-storage hiccup fail the save itself.
     pruneUnusedImages().catch((err) => console.error('pruneUnusedImages failed', err));
@@ -39,8 +55,12 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   return NextResponse.json(updated);
 }
 
-export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+
+  // Read before deleting: the audit summary has to name the item, and after the transaction
+  // below there's nothing left to name it from.
+  const existing = await prisma.menuItem.findUnique({ where: { id }, select: { name: true, priceCents: true } });
 
   // Past orders keep a real foreign key to the menu item, so deleting one would
   // orphan order history. Those items get deactivated instead — OrderItem already
@@ -61,6 +81,15 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
     prisma.setItem.deleteMany({ where: { menuItemId: id } }),
     prisma.menuItem.delete({ where: { id } }),
   ]);
+
+  await recordAudit({
+    action: AUDIT_ACTIONS.menuItemDelete,
+    actor: adminActor(req),
+    targetType: 'MenuItem',
+    targetId: id,
+    summary: `Deleted menu item “${existing?.name ?? id}”`,
+    details: { name: existing?.name, priceCents: existing?.priceCents },
+  });
 
   pruneUnusedImages().catch((err) => console.error('pruneUnusedImages failed', err));
 

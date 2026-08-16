@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { sendOrderConfirmationEmail } from '@/lib/orderEmails';
+import { AUDIT_ACTIONS, adminActor, recordAudit } from '@/lib/audit';
 
 // Admin-only by virtue of src/proxy.ts, which 401s any unauthenticated /api/admin/* call.
-export async function POST(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
   const order = await prisma.order.findUnique({
@@ -27,6 +28,15 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
   await prisma.order.update({
     where: { id },
     data: { confirmationEmailSentAt: new Date() },
+  });
+
+  await recordAudit({
+    action: AUDIT_ACTIONS.orderConfirmationResend,
+    actor: adminActor(req),
+    targetType: 'Order',
+    targetId: id,
+    summary: `Resent confirmation for ${order.pickupCode} to ${order.customerEmail}`,
+    details: { popUp: order.popUp.name },
   });
 
   return NextResponse.json({ ok: true });

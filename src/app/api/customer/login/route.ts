@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { AUDIT_ACTIONS, publicActor, recordAudit } from '@/lib/audit';
 import { CUSTOMER_SESSION_COOKIE, createSessionToken, publicCustomer, verifyPassword } from '@/lib/customerAuth';
 
 export async function POST(req: NextRequest) {
@@ -11,6 +12,14 @@ export async function POST(req: NextRequest) {
   if (!customer || !verifyPassword(password, customer.passwordHash)) {
     return NextResponse.json({ error: 'Incorrect email or password' }, { status: 401 });
   }
+
+  await recordAudit({
+    action: AUDIT_ACTIONS.customerLogin,
+    actor: publicActor(req, customer),
+    targetType: 'Customer',
+    targetId: customer.id,
+    summary: `Customer signed in as ${customer.email}`,
+  });
 
   const token = createSessionToken(customer.id, customer.tokenVersion);
   const res = NextResponse.json({ customer: publicCustomer(customer) });

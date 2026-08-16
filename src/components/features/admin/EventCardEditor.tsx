@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { RED, RED_16, CREAM } from '@/lib/theme';
+import { RED, RED_16, CREAM, SITE_LINE_HEIGHT } from '@/lib/theme';
 import { statusLabel, ctaFor, type EventStatus } from '@/lib/events';
 import FeaturedItemsManager from '@/components/features/admin/FeaturedItemsManager';
 import { FeaturedItemRow, EventMetaLines, EventNoteSection } from '@/components/features/events/eventCardElements';
@@ -185,7 +185,7 @@ export default function EventCardEditor({ popUp, featuredItems, allMenuItems }: 
   if (mode === 'preview' && popUp) {
     return (
       <div>
-        <div style={{ border: `2px solid ${RED}`, borderRadius: 34, background: CREAM, padding: '30px 36px 22px' }}>
+        <div style={{ border: `2px solid ${RED}`, borderRadius: 34, background: CREAM, padding: '30px 36px 22px', lineHeight: SITE_LINE_HEIGHT }}>
           <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
             <div
               style={{
@@ -284,6 +284,7 @@ export default function EventCardEditor({ popUp, featuredItems, allMenuItems }: 
           borderRadius: 34,
           background: CREAM,
           padding: '30px 36px 22px',
+          lineHeight: SITE_LINE_HEIGHT,
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>

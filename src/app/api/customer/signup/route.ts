@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { AUDIT_ACTIONS, publicActor, recordAudit } from '@/lib/audit';
 import { CUSTOMER_SESSION_COOKIE, createSessionToken, hashPassword, publicCustomer } from '@/lib/customerAuth';
 
 const EMAIL_RE = /.+@.+\..+/;
@@ -25,6 +26,14 @@ export async function POST(req: NextRequest) {
     if (!isUniqueConflict) throw err;
     return NextResponse.json({ error: 'An account with that email already exists' }, { status: 409 });
   }
+
+  await recordAudit({
+    action: AUDIT_ACTIONS.customerSignup,
+    actor: publicActor(req, customer),
+    targetType: 'Customer',
+    targetId: customer.id,
+    summary: `New customer account for ${customer.email}`,
+  });
 
   const token = createSessionToken(customer.id, customer.tokenVersion);
   const res = NextResponse.json({ customer: publicCustomer(customer) }, { status: 201 });
