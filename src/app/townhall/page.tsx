@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { RED } from '@/lib/theme';
+import { RED, RED_12 } from '@/lib/theme';
 
 /**
  * The desk is one background image; the four clickable things are separate PNGs
@@ -15,7 +15,7 @@ import { RED } from '@/lib/theme';
  */
 const HOTSPOTS = [
   {
-    href: '/townhall/artifacts',
+    href: '/townhall/creations',
     label: 'Menu',
     src: '/townhall-papers.webp',
     width: 477,
@@ -59,7 +59,7 @@ const HOTSPOTS = [
  * their own they would otherwise collapse to nothing and be unclickable.
  */
 const WORDS = [
-  { href: '/townhall/artifacts', label: 'Menu', spot: { left: '71.80%', top: '12.31%', width: '4.95%', height: '2.72%' } },
+  { href: '/townhall/creations', label: 'Menu', spot: { left: '71.80%', top: '12.31%', width: '4.95%', height: '2.72%' } },
   { href: '/townhall/contact', label: 'Contact Info', spot: { left: '57.20%', top: '15.11%', width: '9.85%', height: '2.72%' } },
   { href: '/townhall/about', label: 'About Us', spot: { left: '67.10%', top: '15.11%', width: '7.40%', height: '2.72%' } },
   { href: '/townhall/feedback', label: 'Suggestion', spot: { left: '69.10%', top: '17.99%', width: '8.80%', height: '2.72%' } },
@@ -90,7 +90,7 @@ export default function TownhallPage() {
 
         /* The underline is already painted into the desk image. Add faint wash on hover.*/
         .th-word { position: absolute; display: block; border-radius: 5px; transition: background .15s ease; }
-        .th-word:hover { background: oklch(0.489 0.178 25 / 0.12); }
+        .th-word:hover { background: ${RED_12}; }
         .th-hotspot:focus-visible, .th-word:focus-visible { outline: 3px solid ${RED}; outline-offset: 4px; border-radius: 5px; }
 
         @media (prefers-reduced-motion: reduce) {

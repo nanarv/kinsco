@@ -6,7 +6,14 @@ import { useRouter } from 'next/navigation';
 import { RED, RED_16, CREAM, SITE_LINE_HEIGHT } from '@/lib/theme';
 import { statusLabel, ctaFor, type EventStatus } from '@/lib/events';
 import FeaturedItemsManager from '@/components/features/admin/FeaturedItemsManager';
-import { FeaturedItemRow, EventMetaLines, EventNoteSection } from '@/components/features/events/eventCardElements';
+import {
+  FeaturedItemRow,
+  EventMetaLines,
+  EventNoteSection,
+  EventStatusPill,
+  eventCtaStyle,
+  eventSectionLabelStyle,
+} from '@/components/features/events/eventCardElements';
 
 const STATUSES = ['draft', 'opening_soon', 'open', 'closed', 'walkup', 'past'] as const;
 
@@ -61,7 +68,9 @@ const editableStyle = {
   borderBottom: `1px dashed ${RED_16}`,
 } as const;
 
-const sectionLabelStyle = { fontSize: 11, fontWeight: 700, letterSpacing: 1.5, marginBottom: 8 } as const;
+// Was a third hand-maintained copy of the live card's heading style. Aliased instead so
+// the admin's headings track the customer-facing ones automatically.
+const sectionLabelStyle = eventSectionLabelStyle;
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = [
@@ -186,24 +195,7 @@ export default function EventCardEditor({ popUp, featuredItems, allMenuItems }: 
     return (
       <div>
         <div style={{ border: `2px solid ${RED}`, borderRadius: 34, background: CREAM, padding: '30px 36px 22px', lineHeight: SITE_LINE_HEIGHT }}>
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <div
-              style={{
-                flex: 'none',
-                padding: '7px 16px',
-                borderRadius: 100,
-                border: `2px solid ${RED}`,
-                background: RED,
-                color: CREAM,
-                fontSize: 11,
-                fontWeight: 700,
-                letterSpacing: 1.3,
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {statusLabel(status as EventStatus, preorderOpensOn)}
-            </div>
-          </div>
+          <EventStatusPill label={statusLabel(status as EventStatus, preorderOpensOn)} />
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 24, marginTop: 14, flexWrap: 'wrap' }}>
             <div style={{ minWidth: 0 }}>
@@ -230,21 +222,7 @@ export default function EventCardEditor({ popUp, featuredItems, allMenuItems }: 
                 const cta = ctaFor(status as EventStatus, popUp.slug);
                 if (!cta) return null;
                 return (
-                  <Link
-                    href={cta.href}
-                    style={{
-                      alignSelf: 'flex-end',
-                      textDecoration: 'none',
-                      padding: '13px 26px',
-                      borderRadius: 100,
-                      background: RED,
-                      color: CREAM,
-                      border: `3px solid ${RED}`,
-                      fontSize: 12,
-                      fontWeight: 700,
-                      letterSpacing: 1.4,
-                    }}
-                  >
+                  <Link href={cta.href} style={{ ...eventCtaStyle, alignSelf: 'flex-end' }}>
                     {cta.label}
                   </Link>
                 );

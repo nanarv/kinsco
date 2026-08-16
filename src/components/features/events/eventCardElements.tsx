@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { RED, CREAM, SERIF_FAMILY } from '@/lib/theme';
 
 // Shared verbatim between the live event card (EventCardStack) and the admin
 // editors (EventCardEditor's preview, FeaturedItemsManager's edit list) — so the
@@ -49,7 +50,52 @@ export function EventMetaLines({
   );
 }
 
-export const eventSectionLabelStyle = { fontSize: 11, fontWeight: 700, letterSpacing: 1.5, marginBottom: 8 } as const;
+/**
+ * The card's status line ("Pre-Orders Open", "Walk-Up Only").
+ *
+ * It used to be a red-filled pill, which was visually identical to the red-filled
+ * "Pre-Order Here" link further down the same card — so a label that does nothing
+ * looked exactly as clickable as the one control that does. It is now unfilled,
+ * unbordered red serif text: nothing about it reads as a button, and the CTA is the
+ * only filled shape on the card.
+ */
+export function EventStatusPill({ label }: { label: string }) {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+      <div
+        style={{
+          flex: 'none',
+          fontFamily: SERIF_FAMILY,
+          fontSize: 17,
+          fontWeight: 600,
+          fontStyle: 'italic',
+          letterSpacing: 0.2,
+          lineHeight: 1.2,
+          color: RED,
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {label}
+      </div>
+    </div>
+  );
+}
+
+/*Buttons for pre order or seeing menu*/
+export const eventCtaStyle = {
+  textDecoration: 'none',
+  padding: '13px 26px',
+  borderRadius: 100,
+  background: RED,
+  color: CREAM,
+  border: `3px solid ${RED}`,
+  fontSize: 14,
+  fontWeight: 700,
+  letterSpacing: 0.4,
+} as const;
+
+/*The card's column headings — "WHAT'S AVAILABLE", "INFO".*/
+export const eventSectionLabelStyle = { fontSize: 14, fontWeight: 700, letterSpacing: 1.4, marginBottom: 18 } as const;
 
 export function EventNoteSection({ label, note }: { label: string; note: string }) {
   if (!note) return null;

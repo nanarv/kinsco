@@ -4,7 +4,14 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { RED, CREAM, RED_16 } from '@/lib/theme';
 import { statusLabel, ctaFor, type EventStatus } from '@/lib/events';
-import { FeaturedItemRow, EventMetaLines, EventNoteSection } from './eventCardElements';
+import {
+  FeaturedItemRow,
+  EventMetaLines,
+  EventNoteSection,
+  EventStatusPill,
+  eventCtaStyle,
+  eventSectionLabelStyle,
+} from './eventCardElements';
 
 export interface EventCardData {
   id: string;
@@ -81,24 +88,7 @@ export default function EventCardStack({ events }: { events: EventCardData[] }) 
                 transition: 'background 0.25s ease, box-shadow 0.25s ease',
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                <div
-                  style={{
-                    flex: 'none',
-                    padding: '7px 16px',
-                    borderRadius: 100,
-                    border: `2px solid ${RED}`,
-                    background: RED,
-                    color: CREAM,
-                    fontSize: 11,
-                    fontWeight: 700,
-                    letterSpacing: 1.3,
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {statusLabel(e.status, e.preorderOpensOn)}
-                </div>
-              </div>
+              <EventStatusPill label={statusLabel(e.status, e.preorderOpensOn)} />
 
               <div
                 className="event-card-head"
@@ -137,9 +127,7 @@ export default function EventCardStack({ events }: { events: EventCardData[] }) 
                   }}
                 >
                   <div>
-                    <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.5, marginBottom: 14 }}>
-                      WHAT&apos;S AVAILABLE
-                    </div>
+                    <div style={eventSectionLabelStyle}>WHAT&apos;S AVAILABLE</div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                       {e.items.map((it, idx) => (
                         <FeaturedItemRow key={idx} item={it} />
@@ -154,21 +142,7 @@ export default function EventCardStack({ events }: { events: EventCardData[] }) 
                       if (!cta) return null;
                       return (
                         <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
-                          <Link
-                            href={cta.href}
-                            onClick={(evt) => evt.stopPropagation()}
-                            style={{
-                              textDecoration: 'none',
-                              padding: '13px 26px',
-                              borderRadius: 100,
-                              background: RED,
-                              color: CREAM,
-                              border: `3px solid ${RED}`,
-                              fontSize: 12,
-                              fontWeight: 700,
-                              letterSpacing: 1.4,
-                            }}
-                          >
+                          <Link href={cta.href} onClick={(evt) => evt.stopPropagation()} style={eventCtaStyle}>
                             {cta.label}
                           </Link>
                         </div>

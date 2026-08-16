@@ -32,34 +32,8 @@ const DOOR = {
   knob: { left: '59.95%', top: '55.6%', width: '16.9%' },
 } as const;
 
-/** the wordmark image's own pixel box — every percentage above is a share of it */
-const WORDMARK = { width: 2460, height: 650 } as const;
-
-const FRAME = {
-  /** doorframe.webp's own aspect, trimmed to the artwork */
-  aspect: 350 / 396,
-  /** where the frame's inner edge sits in its own box, read off the file's alpha channel */
-  inner: { left: 0.18, right: 0.82, top: 0.149, bottom: 0.841 },
-} as const;
-
-const pct = (v: string) => parseFloat(v) / 100;
-
-/**
- * The gap you actually travel through, as a share of the wordmark box. Derived rather
- * than eyeballed, so it stays true if the frame's box or measurements change: the frame
- * is laid out at the panel's width and takes its own height from its aspect, which the
- * wordmark's aspect then converts into a share of the wordmark's height.
- */
-const DOORWAY = (() => {
-  const width = pct(DOOR.panel.width);
-  const height = (width / FRAME.aspect) * (WORDMARK.width / WORDMARK.height);
-  return {
-    x: pct(DOOR.panel.left) + width * ((FRAME.inner.left + FRAME.inner.right) / 2),
-    y: pct(DOOR.panel.top) + height * ((FRAME.inner.top + FRAME.inner.bottom) / 2),
-    width: width * (FRAME.inner.right - FRAME.inner.left),
-    height: height * (FRAME.inner.bottom - FRAME.inner.top),
-  };
-})();
+/** where the frame's inner edge sits in its own box, read off doorframe.webp's alpha */
+const FRAME_INNER = { left: 0.18, right: 0.82, top: 0.149, bottom: 0.841 } as const;
 
 const OPEN_TO_ZOOM_MS = 420;
 const ZOOM_TO_TOWN_MS = 1400;
@@ -67,29 +41,33 @@ const ZOOM_TO_TOWN_MS = 1400;
 const ZOOM_MS = ZOOM_TO_TOWN_MS - OPEN_TO_ZOOM_MS;
 
 /**
- * The camera move, measured against the two boxes it depends on: `stage` is the wordmark,
- * `view` is the visible area the zoom is clipped to.
+ * The camera move onto the doorway, from the boxes the browser has actually laid out —
+ * `frame` is the doorframe, `zoomer` the element being transformed, `view` the visible
+ * area the zoom is clipped to. Reading real boxes rather than deriving them from the
+ * percentages above keeps the maths from quietly disagreeing with what's on screen.
  *
- * Both halves have to be computed rather than hardcoded. The pan, because the doorway is
- * the "n" — parked left of centre in the wordmark, so scaling in place reads as veering
- * off to one side. The scale, because the wordmark stops growing at 620px while the
- * screen doesn't, so any single number is too small on a large display and leaves the
- * red frame on screen at the handoff.
+ * Neither half can be a fixed number. The pan, because the doorway is the "n", parked
+ * left of centre in the wordmark, so scaling in place reads as veering off to one side.
+ * The scale, because the wordmark stops growing at 620px while the screen doesn't, so
+ * any one value is too small on a large display and leaves red frame on screen.
  */
-function zoomIntoDoorway(stage: DOMRect, view: DOMRect) {
-  const doorwayX = stage.left + DOORWAY.x * stage.width;
-  const doorwayY = stage.top + DOORWAY.y * stage.height;
+function zoomIntoDoorway(frame: DOMRect, zoomer: DOMRect, view: DOMRect) {
+  const gap = {
+    x: frame.left + frame.width * ((FRAME_INNER.left + FRAME_INNER.right) / 2),
+    y: frame.top + frame.height * ((FRAME_INNER.top + FRAME_INNER.bottom) / 2),
+    width: frame.width * (FRAME_INNER.right - FRAME_INNER.left),
+    height: frame.height * (FRAME_INNER.bottom - FRAME_INNER.top),
+  };
 
   return {
-    // Walk the doorway to the middle of the view as it grows, so the zoom lands centred.
-    dx: view.left + view.width / 2 - doorwayX,
-    dy: view.top + view.height / 2 - doorwayY,
-    // Then open it wider than the view, with margin for subpixel rounding at the edges.
-    scale:
-      Math.max(
-        view.width / (DOORWAY.width * stage.width),
-        view.height / (DOORWAY.height * stage.height),
-      ) * 1.08,
+    // Grow from the middle of the gap — transform-origin is measured from the
+    // transformed element's own top-left corner, hence the offset.
+    origin: `${gap.x - zoomer.left}px ${gap.y - zoomer.top}px`,
+    // Walk that point to the middle of the view as it grows, so the zoom lands centred.
+    dx: view.left + view.width / 2 - gap.x,
+    dy: view.top + view.height / 2 - gap.y,
+    // And open the gap wider than the view, with margin for rounding at the edges.
+    scale: Math.max(view.width / gap.width, view.height / gap.height) * 1.08,
   };
 }
 
@@ -98,17 +76,20 @@ type Phase = 'closed' | 'open' | 'zoom';
 export default function DoorEntrance() {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>('closed');
-  const [zoom, setZoom] = useState({ dx: 0, dy: 0, scale: 1 });
+  const [zoom, setZoom] = useState({ origin: '50% 50%', dx: 0, dy: 0, scale: 1 });
   const view = useRef<HTMLElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
+  const zoomer = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLImageElement>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   useEffect(() => {
     // The zoom hands off to /town mid-animation, so have it ready to paint.
     router.prefetch('/town');
-    const pending = timers.current;
-    return () => pending.forEach(clearTimeout);
   }, [router]);
+
+  // Its own effect, on purpose: hung off the prefetch above, a change of router identity
+  // would run this cleanup mid-flight and cancel the animation's timers.
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   function enter() {
     if (phase !== 'closed') return;
@@ -120,10 +101,11 @@ export default function DoorEntrance() {
 
     // Measured now rather than on mount: it depends on the window size, and the window
     // can have been resized since.
-    if (stage.current && view.current) {
+    if (frame.current && zoomer.current && view.current) {
       setZoom(
         zoomIntoDoorway(
-          stage.current.getBoundingClientRect(),
+          frame.current.getBoundingClientRect(),
+          zoomer.current.getBoundingClientRect(),
           view.current.getBoundingClientRect(),
         ),
       );
@@ -160,13 +142,16 @@ export default function DoorEntrance() {
           hangs off the bottom without pulling the logo above center. */}
       <div style={{ position: 'relative' }}>
       <div
+        ref={zoomer}
         style={{
-          transformOrigin: `${DOORWAY.x * 100}% ${DOORWAY.y * 100}%`,
-          transform: zoomed ? `translate(${zoom.dx}px, ${zoom.dy}px) scale(${zoom.scale})` : 'scale(1)',
+          transformOrigin: zoom.origin,
+          transform: zoomed
+            ? `translate(${zoom.dx}px, ${zoom.dy}px) scale(${zoom.scale})`
+            : 'scale(1)',
           transition: `transform ${ZOOM_MS}ms cubic-bezier(.7,0,.3,1)`,
         }}
       >
-        <div ref={stage} style={{ position: 'relative', width: 'min(620px, 70vw)', perspective: 1400 }}>
+        <div style={{ position: 'relative', width: 'min(620px, 70vw)', perspective: 1400 }}>
           <div
             style={{
               position: 'absolute',
@@ -200,6 +185,7 @@ export default function DoorEntrance() {
               threshold would read as a crossbar through it. It fades in over the
               swing, so the doorway builds itself as the door comes open. */}
           <Image
+            ref={frame}
             src="/doorframe.webp"
             alt=""
             width={350}
@@ -277,11 +263,30 @@ export default function DoorEntrance() {
           fontWeight: 500,
           letterSpacing: 1.6,
           cursor: 'pointer',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 14,
+          padding: 0,
           opacity: opened ? 0 : 1,
           transition: 'opacity .4s ease',
         }}
       >
         ENTER TOWN
+        {/* The caret from the old homepage's SCROLL link: a square turned 45deg with
+            only two of its borders drawn, so the one remaining corner points down.
+            Decorative — the button's text is already its accessible name. */}
+        <span
+          aria-hidden="true"
+          style={{
+            display: 'block',
+            width: 14,
+            height: 14,
+            borderRight: `3px solid ${RED}`,
+            borderBottom: `3px solid ${RED}`,
+            transform: 'rotate(45deg)',
+          }}
+        />
       </button>
       </div>
     </section>

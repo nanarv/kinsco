@@ -94,7 +94,7 @@ export default function Footer() {
             rel="noopener noreferrer"
             aria-label={link.ariaLabel}
           >
-            <SocialIcon icon={link.icon} />
+            <SocialIcon link={link} />
           </a>
         ))}
       </div>

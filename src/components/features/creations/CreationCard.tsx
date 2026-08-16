@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import type { ProductArtifact } from '@/lib/menuCatalog';
+import type { ProductCreation } from '@/lib/menuCatalog';
 
 // Six photographed strips of masking tape, cut out of one sheet (public/tape-0*.webp).
 // Cycled by grid position so no two neighbours in a row share a piece.
@@ -9,12 +9,12 @@ const TAPE_COUNT = 6;
 // holding a name, not decorating a scrapbook.
 const TILTS = [-1.4, 0.9, -0.6, 1.5, -1.1, 0.5];
 
-export default function ArtifactCard({
-  artifact,
+export default function CreationCard({
+  creation,
   index,
   startsRow = false,
 }: {
-  artifact: ProductArtifact;
+  creation: ProductCreation;
   index: number;
   /** Pins this card to the first column, which (under sparse auto-placement) pushes it to
    * the next row and leaves the rest of the previous one empty. Used to break the
@@ -31,15 +31,15 @@ export default function ArtifactCard({
     >
       {/*
         No photo, no placeholder: an un-photographed pastry is just its label, and those
-        cards sit together at the end of the grid (see listProductArtifacts). The box is 70%
+        cards sit together at the end of the grid (see listProductCreations). The box is 70%
         of the column and centred — the photo is the specimen, and the caption block below it
         is allowed to be wider than the thing it describes.
       */}
-      {artifact.imagePath && (
+      {creation.imagePath && (
         <div style={{ position: 'relative', width: '70%', margin: '0 auto', aspectRatio: '1 / 1' }}>
           <Image
-            src={artifact.imagePath}
-            alt={artifact.name}
+            src={creation.imagePath}
+            alt={creation.name}
             fill
             sizes="(max-width: 700px) 50vw, 190px"
             style={{ objectFit: 'contain' }}
@@ -67,7 +67,7 @@ export default function ArtifactCard({
             alignItems: 'center',
             justifyContent: 'center',
             minHeight: 62,
-            marginTop: artifact.imagePath ? 12 : 0,
+            marginTop: creation.imagePath ? 12 : 0,
           }}
         >
           <div
@@ -103,16 +103,16 @@ export default function ArtifactCard({
                 textWrap: 'balance',
               }}
             >
-              {artifact.name}
+              {creation.name}
             </h3>
           </div>
         </div>
 
         {/* Stays in the inherited Helvetica stack for the global -0.02em tracking; only
             the leading is overridden, as body copy is everywhere else on the site. */}
-        <p style={{ margin: '12px 0 0', fontSize: 14, lineHeight: 1.4 }}>{artifact.description}</p>
+        <p style={{ margin: '12px 0 0', fontSize: 14, lineHeight: 1.4 }}>{creation.description}</p>
         <span style={{ marginTop: 9, fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase', opacity: 0.6 }}>
-          {artifact.sku}
+          {creation.sku}
         </span>
       </figcaption>
     </figure>

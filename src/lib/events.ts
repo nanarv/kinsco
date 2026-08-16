@@ -27,9 +27,12 @@ export function statusLabel(status: EventStatus, preorderOpensOn = ''): string {
  * `opening_soon` will eventually get a "Get notified" button; until that's built,
  * showing one would be a dead control, so it returns null alongside `closed` and
  * `past`. Returning label and href together keeps them from drifting apart.
+ *
+ * Labels are title case, not the all-caps they used to be, so a card never shows
+ * "Pre-Orders Open" and "PRE-ORDER HERE" as two spellings of the same phrase.
  */
 export function ctaFor(status: EventStatus, slug: string): { label: string; href: string } | null {
-  if (status === 'open') return { label: 'PRE-ORDER HERE', href: `/pre-order?event=${slug}` };
-  if (status === 'walkup') return { label: 'SEE THE MENU', href: '/menu' };
+  if (status === 'open') return { label: 'Pre-Order Here', href: `/pre-order?event=${slug}` };
+  if (status === 'walkup') return { label: 'See the Menu', href: '/menu' };
   return null;
 }

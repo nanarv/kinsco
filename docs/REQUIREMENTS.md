@@ -42,7 +42,7 @@ No CSS framework: inline styles plus shared constants in `src/lib/theme.ts`.
   `/archive/home`.
 - **SH-2** `/town` is the hub, linking to Kinsco Cafe (`/events`), Production Lab
   (`/cookie-factory`), Townhall (`/townhall`), and Kin's Home.
-- **SH-3** `/townhall` links to About, Artifacts, and Contact.
+- **SH-3** `/townhall` links to About, Creations, and Contact.
 - **SH-4** Every page shares a layout: mascot home link top-left (to `/town`, not the door),
   a 63px horizontal gutter, and a footer with the three social links and a Contact Us link.
 - **SH-5** The footer is suppressed on `/townhall/contact`, which carries its own follow
@@ -207,12 +207,12 @@ No CSS framework: inline styles plus shared constants in `src/lib/theme.ts`.
 
 ---
 
-## 9. Artifacts catalog
+## 9. Creations catalog
 
-- **AR-1** `/townhall/artifacts` shows every pastry on the menu — photo, name, description,
+- **AR-1** `/townhall/creations` shows every pastry on the menu — photo, name, description,
   and a catalog number — read live from the same `MenuItem` rows the admin edits.
 - **AR-2** It is deliberately **not** filtered by `isActive`: a retired pastry is exactly what
-  an artifacts page is for.
+  a creations page is for.
 - **AR-3** Catalog numbers are derived per category from the name: cookies run `CK-001…`,
   buns `BN-001…` (including Japanese Kare Pan, matched on "pan"), and anything else falls back
   to `KC-`. Numbers are assigned in creation order, so reordering or renaming the menu leaves
@@ -351,7 +351,7 @@ for what a phone pass has to change.
   pages do reflow to the device width rather than being scaled down. No custom `viewport`
   export overrides it.
 - **RS-2** Card and tile grids that use `repeat(auto-fit/auto-fill, minmax(240–280px, 1fr))`
-  reflow on their own at any width: `/town`, `/townhall`, the artifacts catalog (AR-6), and the
+  reflow on their own at any width: `/town`, `/townhall`, the creations catalog (AR-6), and the
   gallery. These need no further work.
 - **RS-3** Two breakpoints exist in the whole codebase, both inline `<style>` blocks on the
   events route: `src/app/events/page.tsx:56` (620px) and `src/components/features/events/EventCardStack.tsx:53`
@@ -393,7 +393,7 @@ Not defects in what's described above — work that isn't built, or is built inc
 6. **Contact and feedback submissions aren't stored.** They're emailed and nothing else, so
    ratings can't be aggregated or trended per pastry. Persisting them would make "average
    score by item" possible.
-7. **Artifact numbers shift on deletion.** They're derived from creation order, not a stored
+7. **Creation numbers shift on deletion.** They're derived from creation order, not a stored
    column, so deleting an item renumbers everything after it. Fine for a web page; needs a real
    autoincrement column before any number goes on packaging. Note also that `CK-` is shared
    with gallery cookies (`CK-0001`, four digits) — same prefix, different catalog.
