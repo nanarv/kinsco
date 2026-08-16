@@ -28,7 +28,7 @@ const BUILDINGS = [
   },
   {
     href: '/townhall',
-    label: 'TOWNHALL', 
+    label: 'ABOUT US // CONTACT', 
     src: '/building-townhall.webp',
     width: 4585, 
     height: 3640, 
@@ -37,7 +37,7 @@ const BUILDINGS = [
   }, 
   {
     href: '/events',
-    label: 'KINSCO CAFE',
+    label: 'EVENTS // PRE-ORDERS',
     src: '/building-cafe.webp',
     width: 3717,
     height: 3620,
@@ -46,7 +46,7 @@ const BUILDINGS = [
   },
   {
     href: '/about',
-    label: 'KIN’S HOME',
+    label: 'ACCOUNT // ORDER HISTORY',
     src: '/building-home.webp',
     width: 4960,
     height: 4596,
