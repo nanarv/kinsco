@@ -1,19 +1,24 @@
 import type { Metadata } from 'next';
 import CreationsCatalog from '@/components/features/creations/CreationsCatalog';
+import { listProductCreations } from '@/lib/menuCatalog';
 
 export const metadata: Metadata = {
   title: 'Creations',
   description: 'Every pastry Kinsco has designed and catalogued.',
 };
 
-// Stubbed empty until the shared item catalog exists (kinsco-order#13) — this used to
-// read every MenuItem row directly, but menu items now live per-event in the preorder
-// app's database with no site-wide catalog to query. CreationsCatalog already renders
-// an empty state gracefully.
-export default function CreationsPage() {
+// Reads the shared item catalog on preorder.kinscocafe.com (kinsco-order#13), so a new
+// pastry added there shows up here on the next visit rather than at the next deploy.
+export const dynamic = 'force-dynamic';
+
+export default async function CreationsPage() {
+  const creations = await listProductCreations();
+
   return (
     <div style={{ padding: '30px 0 80px', width: '100%' }}>
-      <CreationsCatalog creations={[]} />
+      {/* The header and the grid live in one client component because the Cookies | Buns
+          words in the header decide what the grid renders. */}
+      <CreationsCatalog creations={creations} />
     </div>
   );
 }
