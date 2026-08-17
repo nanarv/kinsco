@@ -50,7 +50,11 @@ export default function EventCardStack({ events }: { events: EventCardData[] }) 
   const [openId, setOpenId] = useState<string | null>(null);
 
   return (
-    <div style={{ padding: '24px 24px 56px', maxWidth: 1180, margin: '0 auto' }}>
+    // No side padding: the cards run the full width of the shared column, so a card's
+    // border starts where the page heading above it starts. The tilt swings a corner ~3px
+    // past that and the shadow reaches 8px further, both of which land in the layout's
+    // gutter rather than being clipped.
+    <div style={{ padding: '24px 0 56px' }}>
       {/*
         On a phone there genuinely isn't room for two columns, so the head stacks. When
         it does, the date block has to switch to left alignment — right-aligned text at

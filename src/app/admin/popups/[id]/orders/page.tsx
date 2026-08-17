@@ -69,7 +69,7 @@ export default async function AdminOrdersPage({
   const totalPages = Math.max(1, Math.ceil(totalOrders / PAGE_SIZE));
 
   return (
-    <div style={{ padding: '28px', maxWidth: 1180, margin: '0 auto' }}>
+    <div style={{ padding: '28px 0' }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 16, marginBottom: 8 }}>
         <h1 style={{ fontSize: 28, fontWeight: 700, margin: 0, letterSpacing: -0.5 }}>
           {popUp.name} Orders

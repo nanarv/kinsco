@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { RED, DARK_RED } from '@/lib/theme';
+import { RED, DARK_RED, EDGE_INSET_LEFT, EDGE_INSET_RIGHT } from '@/lib/theme';
 import { SOCIAL_ICON_PX, SOCIAL_LINKS, SOCIAL_STROKE, SocialIcon } from './socialLinks';
 
 /*
@@ -43,8 +43,15 @@ export default function Footer() {
   if (ROUTES_WITHOUT_FOOTER.includes(pathname)) return null;
 
   return (
-    // Pages carry their own bottom padding, so this only needs to add a little more.
-    <footer style={{ marginTop: 20, paddingBottom: 36 }}>
+    /*
+      Pages carry their own bottom padding, so this only needs to add a little more.
+
+      It sits outside the page container (see src/app/layout.tsx) and ends EDGE_INSET_RIGHT
+      from the window, the same as the top nav — so the site's two rails line up with each
+      other rather than with the text column between them. Nothing in here is left-aligned, so
+      the left padding only matters as a floor on a very narrow window.
+    */
+    <footer style={{ marginTop: 20, paddingBottom: 36, paddingLeft: EDGE_INSET_LEFT, paddingRight: EDGE_INSET_RIGHT }}>
       <style>{`
         .footer-social { color: ${RED}; display: block; line-height: 0; }
         .footer-social:hover { color: ${DARK_RED}; }

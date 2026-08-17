@@ -41,10 +41,32 @@ No CSS framework: inline styles plus shared constants in `src/lib/theme.ts`.
   into `/town`. The archived original homepage (hero + builder + gallery) stays reachable at
   `/archive/home`.
 - **SH-2** `/town` is the hub, linking to Kinsco Cafe (`/events`), Production Lab
-  (`/cookie-factory`), Townhall (`/townhall`), and Kin's Home.
+  (`/cookie-factory`), Townhall (`/townhall`), and Kin's Home (`/account`).
 - **SH-3** `/townhall` links to About, Creations, and Contact.
 - **SH-4** Every page shares a layout: mascot home link top-left (to `/town`, not the door),
-  a 63px horizontal gutter, and a footer with the three social links and a Contact Us link.
+  and a footer with the three social links and a Contact Us link.
+- **SH-4a** Every page — public and admin — sits in one container, applied once in
+  `src/app/layout.tsx`: a 1092px content column with 107px of side padding, centred once the
+  window is wider than 1306px. Pages set vertical padding only and no horizontal padding of
+  their own, so a heading on one page lands on the same left edge as a heading on any other.
+  A page may cap itself *narrower* (About uses the 576px prose measure); the only way to go
+  wider is `fullBleedStyle`, used by the door on `/` so its zoom can cover the window.
+- **SH-4b** A top nav sits opposite the mascot: **Events**, **Cookie Factory**, **Account**.
+  Both it and the footer end `EDGE_INSET_RIGHT` (48px) from the window, and the mascot starts
+  `EDGE_INSET_LEFT` (32px) from it — the site's chrome hangs off the window, not off the page
+  column, so nav and footer line up with each other rather than with the text between them.
+  That is why both sit outside the container from SH-4a.
+- **SH-4b-i** Events is both a link to `/events` and a dropdown: hovering it, or clicking the
+  caret beside it, opens a box per event currently taking pre-orders, each linking to
+  `/pre-order?event={slug}`. The list is fetched from `GET /api/events/open` when the dropdown
+  first opens — not read in the layout, which would either freeze it into the statically
+  rendered pages or pull every page into dynamic rendering. It shows "No pre-orders open right
+  now" when the list is empty, and says so if the fetch fails; `/events` is always reachable
+  either way. The menu stays up for 200ms after the pointer leaves and the gap between caret
+  and panel is bridged, so travelling down to a box can't dismiss it on the way.
+- **SH-4c** The nav is hidden on `/` (the door is a threshold, and the zoom fills the window)
+  and everywhere under `/admin` (which has its own nav bar directly below it). The mascot shows
+  on all of them. Like the footer, this is why `SiteNav` is a client component.
 - **SH-5** The footer is suppressed on `/townhall/contact`, which carries its own follow
   links. This is the only per-route exception, and it's why `Footer` is a client component.
 - **SH-6** All text is the Helvetica stack with site-wide optical kerning, −0.02em tracking,
@@ -377,49 +399,47 @@ for what a phone pass has to change.
 
 Not defects in what's described above — work that isn't built, or is built inconsistently.
 
-1. **Two dead links.** `/town` links to Kin's Home at `/about`, and the walk-up CTA in
-   `lib/events.ts` points at `/menu`. Neither route exists; both 404 today. The About page
-   lives at `/townhall/about`, and there is no public menu page.
-2. **Set prices are display-only.** The pre-order page shows a set at its own
+1. **Set prices are display-only.** The pre-order page shows a set at its own
    `Set.priceCents`, but submits the expanded component items, and the server prices those at
    list. Any set discounted against the sum of its parts will therefore be **charged more than
    the page quoted**. Either the order needs a set line concept or the server needs to
    recognise bundles.
-3. **`opening_soon` has no "get notified" path.** The status renders a date and nothing to act
+2. **`opening_soon` has no "get notified" path.** The status renders a date and nothing to act
    on, by design, until a notify feature exists.
-4. **`Customer.rewardsPoints` is unused.** The column exists; no earn or redeem rules do.
-5. **No customer account area** — no order history, no password reset, no profile. Accounts
+3. **`Customer.rewardsPoints` is unused.** The column exists; no earn or redeem rules do.
+4. **No customer account area** — no order history, no password reset, no profile. Accounts
    only pre-fill checkout.
-6. **Contact and feedback submissions aren't stored.** They're emailed and nothing else, so
+5. **Contact and feedback submissions aren't stored.** They're emailed and nothing else, so
    ratings can't be aggregated or trended per pastry. Persisting them would make "average
    score by item" possible.
-7. **Creation numbers shift on deletion.** They're derived from creation order, not a stored
+6. **Creation numbers shift on deletion.** They're derived from creation order, not a stored
    column, so deleting an item renumbers everything after it. Fine for a web page; needs a real
    autoincrement column before any number goes on packaging. Note also that `CK-` is shared
    with gallery cookies (`CK-0001`, four digits) — same prefix, different catalog.
-8. **Eight of seventeen menu items have no photo.** Two unused photo files sit in `public/`
+7. **Eight of seventeen menu items have no photo.** Two unused photo files sit in `public/`
    (`photo-chocolatechip.webp`, `photo-dalgona.webp`) that look like they were meant for menu
    rows but aren't attached to any.
-9. **Admin auth is a single shared password** with no rate limiting or lockout. Failed
+8. **Admin auth is a single shared password** with no rate limiting or lockout. Failed
    attempts are now recorded (AU-3), so the trail would show a guessing run after the fact,
    but nothing stops one while it's happening.
-10. **Six legacy `PENDING_PAYMENT` rows** remain in the development database from before orders
+9. **Six legacy `PENDING_PAYMENT` rows** remain in the development database from before orders
     became paid-only. They're hidden from the admin table and the CSV export rather than
     deleted; production should be checked for the same and cleared deliberately.
-11. **The audit trail is append-only by convention, not by permission.** The app never updates
+10. **The audit trail is append-only by convention, not by permission.** The app never updates
     or deletes an entry (except retention pruning), but the database user could. A truly
     tamper-evident trail would need append-only grants or an external sink.
-12. **No automated tests.** Verification today is typecheck, lint, and manual browser checks —
+11. **No automated tests.** Verification today is typecheck, lint, and manual browser checks —
     including, for the paid-only order flow, a real test-mode card payment driven end to end.
-13. **The site is not ready for phones.** It is built desktop-first and has two breakpoints in
+12. **The site is not ready for phones.** It is built desktop-first and has two breakpoints in
     total (RS-3). Nothing below is a rewrite — they're mostly one-line collapses — but they
     should be done together, against a real device width (375–430px), before the site is
     handed to anyone on a phone. In rough priority:
 
-    1. **The 63px page gutter** (`src/app/layout.tsx:36`) is on every route. On a 390px phone
-       it spends a third of the screen on empty margin. It needs to shrink at narrow widths —
-       this single change improves every page at once, so do it first and re-check the rest
-       after.
+    1. **The 107px page gutter** (`PAGE_GUTTER`, applied in `src/app/layout.tsx`) is on every
+       route, and it got worse when the per-page paddings were folded into it (SH-4a): on a
+       390px phone it now spends 214px — over half the screen — on empty margin. It needs to
+       shrink at narrow widths. One change, every page improves, so do it first and re-check
+       the rest after.
     2. **The expanded event card overflows its own border.** Its body is a fixed
        `1.15fr 1fr` grid (`src/components/features/events/EventCardStack.tsx:135`) that never
        collapses, so the INFO column runs off the right edge below ~500px. The card head

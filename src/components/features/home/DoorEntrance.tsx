@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { RED, CREAM, PAGE_GUTTER } from '@/lib/theme';
+import { RED, CREAM, fullBleedStyle } from '@/lib/theme';
 
 /**
  * The "n" of the wordmark is an arch with a knob — it doubles as a door.
@@ -128,10 +128,12 @@ export default function DoorEntrance() {
         // 100vh. With a footer below, 100vh overflowed the viewport and pushed the
         // wordmark below centre; this centres it in the space actually available.
         flex: '1 0 auto',
-        // Cancels the layout's side gutter for this page only. The zoom below is clipped
-        // by this element's overflow, so inside the gutter it would stop 63px short of
-        // each edge and leave two strips of page showing at the end of the animation.
-        marginInline: -PAGE_GUTTER,
+        // Escapes the layout's container for this page only. The zoom below is clipped by
+        // this element's overflow, so inside the column it would stop short of each edge
+        // and leave two strips of page showing at the end of the animation. It has to beat
+        // the window, not just the gutter — the container is centred and capped, so on a
+        // wide display there is page either side of it as well.
+        ...fullBleedStyle,
         overflow: 'hidden',
         display: 'flex',
         alignItems: 'center',

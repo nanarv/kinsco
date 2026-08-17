@@ -28,7 +28,7 @@ export default async function PreorderPage({
 
   if (!popUp) {
     return (
-      <div style={{ padding: '80px 44px', maxWidth: 760, margin: '0 auto', textAlign: 'center' }}>
+      <div style={{ padding: '80px 0', maxWidth: 760, margin: '0 auto', textAlign: 'center' }}>
         <h1 style={{ fontSize: 32, fontWeight: 700, letterSpacing: -1 }}>No pre-orders open right now</h1>
         <p style={{ fontSize: 16, lineHeight: 1.5 }}>Check the events page for what&apos;s coming up next.</p>
       </div>

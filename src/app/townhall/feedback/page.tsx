@@ -26,10 +26,8 @@ export default async function FeedbackPage() {
   return (
     <div
       style={{
-        padding: '32px 44px 96px',
-        maxWidth: 1180,
+        padding: '32px 0 96px',
         width: '100%',
-        margin: '0 auto',
         minHeight: '50vh',
         fontFamily: FONT_FAMILY,
       }}

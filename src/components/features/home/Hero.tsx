@@ -49,7 +49,6 @@ export default function Hero() {
         alignItems: 'center',
         justifyContent: 'center',
         gap: 36,
-        padding: '0 44px',
       }}
     >
       <Clouds wordmarkRef={wordmarkRef} scrollRef={scrollRef} />

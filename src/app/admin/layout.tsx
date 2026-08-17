@@ -13,7 +13,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: 24,
-          padding: '14px 28px',
+          // Vertical only, like every other page: the admin nav's rule now ends where the
+          // content below it does instead of running past it into the gutter.
+          padding: '14px 0',
           borderBottom: `2px solid ${RED}`,
         }}
       >

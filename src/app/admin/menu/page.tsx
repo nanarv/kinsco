@@ -11,7 +11,7 @@ export default async function AdminMenuPage() {
   ]);
 
   return (
-    <div style={{ padding: '28px', maxWidth: 1180, margin: '0 auto' }}>
+    <div style={{ padding: '28px 0' }}>
       <h1 style={{ fontSize: 28, fontWeight: 700, margin: '0 0 20px', letterSpacing: -0.5 }}>Menu</h1>
 
       <MenuTableEditor items={items as MenuItemRecord[]} />

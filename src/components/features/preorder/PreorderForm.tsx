@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { RED, CREAM, RED_40 } from '@/lib/theme';
+import { RED, CREAM, RED_40, EVENT_HEADING } from '@/lib/theme';
 import { TAX_RATE } from '@/lib/orderConstants';
 import type { ResolvedSet } from '@/lib/sets';
 import {
@@ -344,9 +344,7 @@ export default function PreorderForm({ popUp, items, sets, initialCustomer = nul
     <div>
       <header
         style={{
-          padding: '56px 44px 52px',
-          maxWidth: 1180,
-          margin: '0 auto',
+          padding: '56px 0 52px',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'flex-start',
@@ -357,7 +355,8 @@ export default function PreorderForm({ popUp, items, sets, initialCustomer = nul
           ← ALL EVENTS
         </Link>
 
-        <h1 style={{ fontSize: 52, fontWeight: 700, letterSpacing: -1.6, lineHeight: 1.05, margin: 0, maxWidth: '30ch' }}>
+        {/* The source of EVENT_HEADING — kept here so the nav dropdown's copy can't drift. */}
+        <h1 style={{ fontSize: 52, ...EVENT_HEADING, margin: 0, maxWidth: '30ch' }}>
           {popUp.name}
         </h1>
 
@@ -366,7 +365,7 @@ export default function PreorderForm({ popUp, items, sets, initialCustomer = nul
         )}
       </header>
 
-      <section style={{ padding: '0 44px 46px', maxWidth: 1180, margin: '0 auto' }}>
+      <section style={{ padding: '0 0 46px' }}>
         <div style={{ marginBottom: 22 }}>
           <h2 style={sectionHeadingStyle}>Your Order</h2>
         </div>
@@ -394,7 +393,7 @@ export default function PreorderForm({ popUp, items, sets, initialCustomer = nul
       </section>
 
       {sets.length > 0 && (
-        <section style={{ padding: '0 44px 46px', maxWidth: 1180, margin: '0 auto' }}>
+        <section style={{ padding: '0 0 46px' }}>
           <div style={{ marginBottom: 18 }}>
             <h2 style={sectionHeadingStyle}>Sets</h2>
           </div>
@@ -421,7 +420,7 @@ export default function PreorderForm({ popUp, items, sets, initialCustomer = nul
         </section>
       )}
 
-      <section style={{ padding: '0 44px 46px', maxWidth: 1180, margin: '0 auto' }}>
+      <section style={{ padding: '0 0 46px' }}>
         <div style={{ marginBottom: 22 }}>
           <h2 style={{ fontSize: 30, fontWeight: 500, letterSpacing: -0.5, margin: 0 }}>Your Details</h2>
         </div>
@@ -565,7 +564,7 @@ export default function PreorderForm({ popUp, items, sets, initialCustomer = nul
         </div>
       </section>
 
-      <section style={{ padding: '0 44px 40px', maxWidth: 1180, margin: '0 auto' }}>
+      <section style={{ padding: '0 0 40px' }}>
         <div style={{ marginBottom: 22 }}>
           <h2 style={{ fontSize: 30, fontWeight: 500, letterSpacing: -0.5, margin: 0 }}>Your Order</h2>
         </div>

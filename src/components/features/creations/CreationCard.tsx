@@ -34,6 +34,11 @@ export default function CreationCard({
         cards sit together at the end of the grid (see listProductCreations). The box is 70%
         of the column and centred — the photo is the specimen, and the caption block below it
         is allowed to be wider than the thing it describes.
+
+        A share, not a pixel count, on purpose: it's the ratio of cookie to the space around
+        it that the eye reads as "how big is this photo", so stating the share keeps that
+        ratio fixed while the column is free to change. Holding the *pixel* size across a
+        narrower column is what made these look bigger even though they measured the same.
       */}
       {creation.imagePath && (
         <div style={{ position: 'relative', width: '70%', margin: '0 auto', aspectRatio: '1 / 1' }}>

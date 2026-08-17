@@ -36,7 +36,8 @@ export default async function EventsPage() {
 
   return (
     <div>
-      <header style={{ padding: '40px 44px 34px', maxWidth: 1180, margin: '0 auto' }}>
+      {/* Vertical padding only — the column and gutter come from the layout. */}
+      <header style={{ padding: '40px 0 34px' }}>
         <h1
           className="events-title"
           style={{

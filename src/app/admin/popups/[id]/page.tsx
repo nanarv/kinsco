@@ -31,7 +31,7 @@ export default async function EditPopUpPage({ params }: { params: Promise<{ id: 
   const resolvedSets = popUp.featuredSets.map((f) => toResolvedSet(f.set));
 
   return (
-    <div style={{ padding: '28px', maxWidth: 1180, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 32 }}>
+    <div style={{ padding: '28px 0', display: 'flex', flexDirection: 'column', gap: 32 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 16 }}>
         <h1 style={{ fontSize: 28, fontWeight: 700, margin: 0, letterSpacing: -0.5 }}>{popUp.name}</h1>
         <Link href={`/admin/popups/${popUp.id}/orders`} style={{ fontSize: 13, fontWeight: 700, letterSpacing: 1.2 }}>

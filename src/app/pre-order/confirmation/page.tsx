@@ -14,7 +14,9 @@ function money(cents: number): string {
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <div style={{ padding: '80px 44px 120px', maxWidth: 760, margin: '0 auto' }}>{children}</div>;
+  // A centred panel narrower than the shared column, so it keeps its own max-width and
+  // centres inside it — but no side padding of its own.
+  return <div style={{ padding: '80px 0 120px', maxWidth: 760, margin: '0 auto' }}>{children}</div>;
 }
 
 function Problem({ heading, body }: { heading: string; body: string }) {

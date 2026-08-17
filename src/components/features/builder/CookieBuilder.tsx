@@ -527,7 +527,7 @@ export default function CookieBuilder() {
   }
 
   return (
-    <section id="build" style={{ position: 'relative', padding: '40px 44px 90px' }}>
+    <section id="build" style={{ position: 'relative', padding: '40px 0 90px' }}>
       {/* eslint-disable @next/next/no-img-element */}
       <img src="/ic-whisk-new.webp" alt="" style={{ position: 'absolute', left: 'calc(3% + 8px)', top: 90, width: 93, zIndex: 0 }} />
       <img
@@ -657,8 +657,6 @@ export default function CookieBuilder() {
           gridTemplateColumns: '1fr auto 1fr',
           gap: 48,
           alignItems: 'start',
-          maxWidth: 1180,
-          margin: '0 auto',
         }}
       >
         <div style={{ justifySelf: 'end', width: '100%', maxWidth: 280 }}>

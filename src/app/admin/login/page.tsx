@@ -39,7 +39,7 @@ export default function AdminLoginPage() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '28px',
+        padding: '28px 0',
       }}
     >
       <form

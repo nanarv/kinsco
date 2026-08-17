@@ -3,12 +3,23 @@
 import { useState } from 'react';
 import CreationCard from './CreationCard';
 import type { ProductCategory, ProductCreation } from '@/lib/menuCatalog';
-import { CREAM, DARK_RED, RED, RED_12 } from '@/lib/theme';
+import { CREAM, DARK_RED, PAGE_MAX, RED, RED_12 } from '@/lib/theme';
 
 const FILTERS: { label: string; category: ProductCategory }[] = [
   { label: 'Cookies', category: 'CK' },
   { label: 'Buns', category: 'BN' },
 ];
+
+/*
+ * Four columns on a desktop, two on a tablet. The floor is derived from the shared page
+ * column rather than typed in, because `auto-fill` picks the count from whatever room it
+ * has: a hardcoded 240px silently became three columns — and 28% bigger cookies — the day
+ * the page column narrowed. Deriving it means the count survives the next such change.
+ * The −6px is slack, so a fractional container width can't tip 4 columns into 3.
+ */
+const COLUMNS = 4;
+const COLUMN_GAP = 48;
+const COLUMN_MIN = Math.floor((PAGE_MAX - COLUMN_GAP * (COLUMNS - 1)) / COLUMNS) - 6;
 
 /**
  * The Creations header and grid together, because the Cookies / Buns buttons sit in the
@@ -110,11 +121,8 @@ export default function CreationsCatalog({ creations }: { creations: ProductCrea
         <div
           style={{
             display: 'grid',
-            // 240px against the container's 1180 max lands on exactly four columns at any
-            // desktop width, and two on a tablet. The photos stay well under the hero-shot
-            // size they'd take at three columns, with enough gap that the grid can breathe.
-            gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
-            columnGap: 48,
+            gridTemplateColumns: `repeat(auto-fill, minmax(${COLUMN_MIN}px, 1fr))`,
+            columnGap: COLUMN_GAP,
             rowGap: 52,
             alignItems: 'start',
           }}

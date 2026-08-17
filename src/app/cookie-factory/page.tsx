@@ -9,7 +9,7 @@ export default function CookieFactoryPage() {
   return (
     <div style={{ position: 'relative' }}>
       <CookieBuilder />
-      <div id="gallery" style={{ padding: '0 44px 96px', maxWidth: 1180, margin: '0 auto' }}>
+      <div id="gallery" style={{ padding: '0 0 96px' }}>
         <h2 style={{ fontSize: 32, fontWeight: 700, letterSpacing: -1, textAlign: 'center', marginBottom: 40 }}>
           Cookie Showroom
         </h2>

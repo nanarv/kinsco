@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import { RED } from '@/lib/theme';
+import { RED, TEXT_MEASURE } from '@/lib/theme';
 
 export const metadata: Metadata = {
   title: 'About Us | Kinsco Cafe',
@@ -48,7 +48,10 @@ const SECTIONS = [
 
 export default function AboutPage() {
   return (
-    <div style={{ maxWidth: 576, margin: '0 auto', padding: '38px 19px 96px', color: RED }}>
+    // Narrower than the shared column on purpose: this page is one long read, so it caps
+    // itself at the prose measure and centres inside the column. Nothing horizontal beyond
+    // that — the gutter is the layout's job.
+    <div style={{ maxWidth: TEXT_MEASURE, margin: '0 auto', padding: '38px 0 96px', color: RED }}>
       {SECTIONS.map((section) => (
         <section key={section.img?.src ?? 'closing'}>
           {/*

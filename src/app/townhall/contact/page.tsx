@@ -17,10 +17,8 @@ export default function ContactPage() {
   return (
     <div
       style={{
-        padding: '32px 44px 96px',
-        maxWidth: 1180,
+        padding: '32px 0 96px',
         width: '100%',
-        margin: '0 auto',
         minHeight: '50vh',
         // Stated rather than inherited from body: everything on this page is Helvetica, and
         // the forms set the same stack on their own fields because inputs don't inherit it.

@@ -33,6 +33,8 @@ export function statusLabel(status: EventStatus, preorderOpensOn = ''): string {
  */
 export function ctaFor(status: EventStatus, slug: string): { label: string; href: string } | null {
   if (status === 'open') return { label: 'Pre-Order Here', href: `/pre-order?event=${slug}` };
-  if (status === 'walkup') return { label: 'See the Menu', href: '/menu' };
+  // '/menu' has never existed, so this button 404'd on every walk-up card. The catalog is
+  // the menu; the town hall speech bubble already calls it that.
+  if (status === 'walkup') return { label: 'See the Menu', href: '/townhall/creations' };
   return null;
 }

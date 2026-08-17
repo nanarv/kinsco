@@ -56,7 +56,7 @@ export default async function AdminAuditPage({
   const pageHref = (n: number) => (activeAction ? `?action=${activeAction}&page=${n}` : `?page=${n}`);
 
   return (
-    <div style={{ padding: '28px', maxWidth: 1180, margin: '0 auto' }}>
+    <div style={{ padding: '28px 0' }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 16 }}>
         <h1 style={{ fontSize: 28, fontWeight: 700, margin: 0, letterSpacing: -0.5 }}>Activity</h1>
         <span style={{ fontSize: 13, opacity: 0.7 }}>

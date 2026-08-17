@@ -15,6 +15,14 @@ Not near-misses, not things I considered and rejected correctly, not general bes
 
 ---
 
+## 2026-08-16 — Narrowed the page column without checking what `auto-fill` grids did with it
+**Did:** changed the shared content column to 1092px; the Creations grid's hardcoded `minmax(240px…)` no longer fit four columns, silently dropped to three, and every cookie photo got 28% bigger. The comment above that line even said it depended on the 1180 column, and I didn't grep for it.
+**Instead:** after changing a container width, check every `auto-fill`/`auto-fit` grid inside it — column *count* is an output of the container, not a fixed property of the grid. Derive the floor from the width constant so it can't drift.
+
+## 2026-08-16 — Put a `{/* */}` comment where an expression belongs, breaking the typecheck
+**Did:** wrote a JSX-style comment on the line after `return (` and before the element, where `{…}` is read as an object literal, not as JSX — 10 parse errors in EventCardStack.
+**Instead:** `{/* */}` only works between JSX children. Anywhere else — including between `return (` and the opening tag — use a plain `//` comment.
+
 ## 2026-08-16 — Verified a font size on a cloned element and got a misleading answer
 **Did:** to prove two elements matched, cloned one out of its parent into a test strip — which broke the `font: inherit` chain it depended on, so it rendered at the wrong size and I nearly reported a mismatch that wasn't there. (`getComputedStyle(el).font` is also empty in Chrome, so a canvas check silently fell back to `10px sans-serif`.)
 **Instead:** measure styles in place on the real element — compare the `getBoundingClientRect()` of a `Range` over the same letter in each. Never move an element to measure it.
