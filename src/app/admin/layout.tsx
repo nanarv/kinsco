@@ -23,12 +23,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <Link href="/admin" style={{ textDecoration: 'none' }}>
             KINSCO ADMIN
           </Link>
-          <Link href="/admin" style={{ textDecoration: 'none' }}>
-            Events
-          </Link>
-          <Link href="/admin/menu" style={{ textDecoration: 'none' }}>
-            Menu
-          </Link>
           <Link href="/admin/audit" style={{ textDecoration: 'none' }}>
             Activity
           </Link>

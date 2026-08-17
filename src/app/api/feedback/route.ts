@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sendEmail, KINSCO_EMAIL } from '@/lib/email';
-import { prisma } from '@/lib/prisma';
 
 const EMAIL_RE = /.+@.+\..+/;
 
@@ -42,17 +41,16 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Pick a rating from 1 to 10' }, { status: 400 });
   }
 
-  // The name is looked up rather than taken from the request: the email has to say which
-  // pastry was rated, and a client-supplied label could say anything.
-  const menuItemId = typeof body?.menuItemId === 'string' ? body.menuItemId : '';
-  const menuItem = menuItemId ? await prisma.menuItem.findUnique({ where: { id: menuItemId }, select: { name: true } }) : null;
-  if (!menuItem) return NextResponse.json({ error: 'Pick which pastry this is about' }, { status: 400 });
+  // Free text, not a menu lookup: menu items now live entirely in the preorder app's
+  // database (kinsco-order#11), so there's no catalog here to validate against.
+  const itemName = typeof body?.itemName === 'string' ? body.itemName.trim() : '';
+  if (!itemName) return NextResponse.json({ error: 'Pick which pastry this is about' }, { status: 400 });
 
   const sent = await sendEmail({
     to: KINSCO_EMAIL,
-    subject: `${menuItem.name} — ${rating}/10 from ${name || 'the website'}`,
+    subject: `${itemName} — ${rating}/10 from ${name || 'the website'}`,
     text: [
-      `${menuItem.name}: ${rating}/10`,
+      `${itemName}: ${rating}/10`,
       '',
       message || '(no note left)',
       '',

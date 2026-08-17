@@ -13,33 +13,7 @@ export const AUDIT_ACTIONS = {
   adminLoginFailed: 'admin.login_failed',
   adminLogout: 'admin.logout',
 
-  popUpCreate: 'popup.create',
-  popUpUpdate: 'popup.update',
-  popUpDelete: 'popup.delete',
-  popUpItemsChange: 'popup.items_change',
-
-  menuItemCreate: 'menu_item.create',
-  menuItemUpdate: 'menu_item.update',
-  menuItemDelete: 'menu_item.delete',
-
-  setCreate: 'set.create',
-  setUpdate: 'set.update',
-  setDelete: 'set.delete',
-  setItemsChange: 'set.items_change',
-
-  imageUpload: 'image.upload',
-
-  orderCancel: 'order.cancel',
-  orderPaid: 'order.paid',
-  orderConfirmationResend: 'order.confirmation_resend',
-  ordersExport: 'orders.export',
-
   galleryCookieDelete: 'gallery_cookie.delete',
-
-  preorderCheckoutStarted: 'preorder.checkout_started',
-
-  customerSignup: 'customer.signup',
-  customerLogin: 'customer.login',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];
@@ -82,18 +56,6 @@ export function clientIp(headers: Headers): string {
  * only distinguishing information available is the request's own. */
 export function adminActor(req: NextRequest | Request): AuditActor {
   return { type: 'admin', label: 'admin', ...requestInfo(req) };
-}
-
-/** The actor behind a public request — a signed-in customer if there is one, otherwise the
- * guest and whatever they typed into the form. */
-export function publicActor(
-  req: NextRequest | Request,
-  customer?: { id: string; email: string } | null,
-  fallbackLabel = '',
-): AuditActor {
-  return customer
-    ? { type: 'customer', label: customer.email, id: customer.id, ...requestInfo(req) }
-    : { type: 'guest', label: fallbackLabel, ...requestInfo(req) };
 }
 
 function requestInfo(req: NextRequest | Request): { ip: string; userAgent: string } {

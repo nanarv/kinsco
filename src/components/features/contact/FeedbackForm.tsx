@@ -17,16 +17,13 @@ const EMAIL_RE = /.+@.+\..+/;
 
 const SCORES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
-export interface FeedbackMenuItem {
-  id: string;
-  name: string;
-}
-
 /** The secondary form: a score on one pastry, with the note and the contact details both
  * optional. What's required is the pair that makes a rating mean anything — which item,
- * and what out of ten. */
-export default function FeedbackForm({ menuItems }: { menuItems: FeedbackMenuItem[] }) {
-  const [menuItemId, setMenuItemId] = useState('');
+ * and what out of ten. The item is free text (not a menu lookup) since menu items now
+ * live entirely in the preorder app's database (kinsco-order#11) — this form no longer
+ * has a live catalog of its own to build a dropdown from. */
+export default function FeedbackForm() {
+  const [itemName, setItemName] = useState('');
   const [rating, setRating] = useState<number | null>(null);
   const [message, setMessage] = useState('');
   const [name, setName] = useState('');
@@ -36,7 +33,7 @@ export default function FeedbackForm({ menuItems }: { menuItems: FeedbackMenuIte
   // An email that's been typed but isn't an address yet blocks the send, even though
   // leaving the field empty doesn't — otherwise a typo silently costs someone their reply.
   const emailOk = email.trim().length === 0 || EMAIL_RE.test(email.trim());
-  const ready = menuItemId !== '' && rating !== null && emailOk && status !== 'sending';
+  const ready = itemName.trim() !== '' && rating !== null && emailOk && status !== 'sending';
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -48,7 +45,7 @@ export default function FeedbackForm({ menuItems }: { menuItems: FeedbackMenuIte
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           kind: 'feedback',
-          menuItemId,
+          itemName: itemName.trim(),
           rating,
           message: message.trim(),
           name: name.trim(),
@@ -57,7 +54,7 @@ export default function FeedbackForm({ menuItems }: { menuItems: FeedbackMenuIte
       });
       if (!res.ok) throw new Error('Feedback request failed');
       setStatus('sent');
-      setMenuItemId('');
+      setItemName('');
       setRating(null);
       setMessage('');
       setName('');
@@ -73,20 +70,15 @@ export default function FeedbackForm({ menuItems }: { menuItems: FeedbackMenuIte
         <label style={fieldLabelStyle} htmlFor="feedback-item">
           Which one?
         </label>
-        <select
+        <input
           id="feedback-item"
-          value={menuItemId}
-          onChange={(e) => setMenuItemId(e.target.value)}
+          type="text"
+          value={itemName}
+          onChange={(e) => setItemName(e.target.value)}
+          placeholder="e.g. Mango Rice Cake"
           required
-          style={{ ...fieldInputStyle, fontSize: 22, fontWeight: 500, borderRadius: 0, cursor: 'pointer' }}
-        >
-          <option value="">Choose a pastry…</option>
-          {menuItems.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-            </option>
-          ))}
-        </select>
+          style={{ ...fieldInputStyle, fontSize: 22, fontWeight: 500 }}
+        />
 
         {/*
           Ten toggles rather than a slider or a number field: the score is the whole point

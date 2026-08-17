@@ -1,7 +1,7 @@
 {
   "crons": [
     {
-      "path": "/api/cron/event-reminders",
+      "path": "/api/cron/daily-maintenance",
       "schedule": "5 6 * * *"
     }
   ]
