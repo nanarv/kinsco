@@ -33,39 +33,42 @@ export const SITE_LINE_HEIGHT = 'calc(1em - 5px)';
 export const SITE_TRACKING = '-0.02em';
 
 /*
- * The event-name heading — "Kinsco × Haibayo" at the top of the pre-order page, and the same
- * name in the nav's pre-order dropdown. Only the size differs between the two; everything
- * that makes it that heading is here.
+ * The default treatment for the site's furniture — the top nav's links, the labels under the
+ * buildings on /town, the footer's link, the event names in the nav dropdown. Restored from
+ * the nav this site had at 3c4eb7f (9 Aug), before the links were removed: medium weight and
+ * the site's own tracking, which reads as navigation rather than as a heading.
  *
- * The tracking is an em ratio rather than the −1.6px the H1 used to carry, because that px
- * value only reads correctly at the 52px it was picked for — at the dropdown's 15px it would
- * be a tenth of the letterform, closing the words up. As a ratio it's −1.6/52, so the H1 is
- * unchanged to within a hundredth of a pixel and the small version gets the same look rather
- * than the same number.
+ * No size: each place sets its own, because these run from 15px in the nav down to 13px in the
+ * footer. Tracking is restated from SITE_TRACKING rather than inherited precisely because they
+ * all set a size — see that constant's note for why inheriting it isn't the same thing.
+ */
+export const UI_TEXT = {
+  fontWeight: 500,
+  letterSpacing: SITE_TRACKING,
+} as const;
+
+/* The sizes that treatment appears at, largest to smallest. */
+export const UI_SIZE = {
+  /** Nav links, and the labels under the buildings on /town. */
+  nav: 15,
+  /** Event names in the nav's pre-order dropdown — a title, but inside a 320px panel. */
+  cardTitle: 16,
+  /** The footer's link, deliberately quieter than the nav at the other end of the page. */
+  footer: 13,
+} as const;
+
+/*
+ * The one place that stays bold: "Kinsco × Haibayo" at 52px atop the pre-order page. It is a
+ * page heading rather than furniture, so it keeps the display treatment.
+ *
+ * The tracking is an em ratio rather than the −1.6px it used to carry, because that px value
+ * only reads correctly at the 52px it was picked for. As a ratio it's −1.6/52, so the heading
+ * is unchanged to within a hundredth of a pixel but would survive being reused at any size.
  */
 export const EVENT_HEADING = {
   fontWeight: 700,
   letterSpacing: '-0.0308em',
   lineHeight: 1.05,
-} as const;
-
-/*
- * The signpost label: the words under each building on /town ("EVENTS // PRE-ORDERS"), and the
- * top nav's links, which are the same job in a different place. One size and one spacing for
- * both, so the nav reads as the town's labels moved to the top of the page.
- *
- * Tracking is the site's own, not the wider spacing small caps usually want — these sit beside
- * ordinary page text often enough that holding the letters apart made them look like a
- * different typeface. It's restated from SITE_TRACKING rather than inherited because both of
- * these places set their own font-size; see that constant's note.
- *
- * Sizes live here, unlike EVENT_HEADING, because a label is one size wherever it appears.
- */
-export const NAV_LABEL = {
-  fontSize: '13px',
-  fontWeight: 700,
-  letterSpacing: SITE_TRACKING,
-  lineHeight: 1.2,
 } as const;
 
 /*

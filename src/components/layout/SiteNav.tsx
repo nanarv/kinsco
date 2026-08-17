@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CREAM, DARK_RED, EVENT_HEADING, NAV_LABEL, RED, RED_12, RED_16 } from '@/lib/theme';
+import { CREAM, DARK_RED, RED, RED_12, RED_16, UI_SIZE, UI_TEXT } from '@/lib/theme';
 
 /** One event currently taking pre-orders, as served by /api/events/open. */
 type OpenEvent = { slug: string; name: string; eventDate: string; location: string };
@@ -135,8 +135,9 @@ export default function SiteNav() {
           rather than bold is what makes it read as navigation instead of as a heading.
         */
         .sn-link {
-          font-size: 15px;
-          font-weight: 500;
+          font-size: ${UI_SIZE.nav}px;
+          font-weight: ${UI_TEXT.fontWeight};
+          letter-spacing: ${UI_TEXT.letterSpacing};
           color: ${RED};
           white-space: nowrap;
           /* Also from the original: the current page is underlined, and every other link
@@ -198,7 +199,7 @@ export default function SiteNav() {
         {/* A link *and* a trigger: the word goes to the events page, the caret beside it
             opens the shortlist. Hanging the menu off the word itself would mean the only way
             to reach /events is to not want the menu. */}
-        <Link href="/events" className="sn-link">
+        <Link href="/events" className="sn-link" aria-current={pathname === '/events' ? 'page' : undefined}>
           Events
         </Link>
         <button
@@ -246,8 +247,10 @@ export default function SiteNav() {
               gap: 10,
             }}
           >
-            {/* Title case, matching the status pill on the event cards themselves. */}
-            <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: 0.2 }}>Pre-Orders Open</div>
+            {/* Title case, matching the status pill on the event cards themselves. Set like
+                everything else here — size alone is enough to make it read as the heading of
+                the panel, without a second weight in a 320px box. */}
+            <div style={{ fontSize: 12, ...UI_TEXT }}>Pre-Orders Open</div>
 
             {failed && <p style={{ fontSize: 14, lineHeight: 1.35, margin: 0 }}>Couldn&apos;t load these just now.</p>}
 
@@ -261,14 +264,15 @@ export default function SiteNav() {
 
             {events?.map((e) => (
               <Link key={e.slug} href={`/pre-order?event=${e.slug}`} className="sn-event">
-                {/* Same heading as the pre-order page this box leads to, at panel size. */}
-                <div style={{ fontSize: 15, ...EVENT_HEADING }}>{e.name}</div>
+                {/* The site's default treatment, one step up in size so it still leads the
+                    box — it's a title, but the panel is 320px wide, so bold read as shouting. */}
+                <div style={{ fontSize: UI_SIZE.cardTitle, ...UI_TEXT, lineHeight: 1.2 }}>{e.name}</div>
                 <div style={{ fontSize: 12.5, lineHeight: 1.35, marginTop: 5 }}>{e.eventDate}</div>
                 <div style={{ fontSize: 12.5, lineHeight: 1.35, opacity: 0.7 }}>{e.location}</div>
               </Link>
             ))}
 
-            <Link href="/events" style={{ fontSize: 13, fontWeight: 700, letterSpacing: 0.2, marginTop: 2 }}>
+            <Link href="/events" style={{ fontSize: UI_SIZE.footer, ...UI_TEXT, marginTop: 2 }}>
               All Events →
             </Link>
           </div>
@@ -276,7 +280,7 @@ export default function SiteNav() {
       </div>
 
       {LINKS.map((l) => (
-        <Link key={l.href} href={l.href} className="sn-link">
+        <Link key={l.href} href={l.href} className="sn-link" aria-current={pathname === l.href ? 'page' : undefined}>
           {l.label}
         </Link>
       ))}

@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { RED, DARK_RED, PAGE_MAX, NAV_LABEL } from '@/lib/theme';
+import { RED, DARK_RED, PAGE_MAX, UI_SIZE, UI_TEXT } from '@/lib/theme';
 
 /**
  * The buildings sit on a fixed 16:9 "stage" and are placed by percentage, so the
@@ -18,7 +18,7 @@ import { RED, DARK_RED, PAGE_MAX, NAV_LABEL } from '@/lib/theme';
 const BUILDINGS = [
   {
     href: '/cookie-factory', 
-    label: 'CREATE YOUR OWN COOKIE', 
+    label: 'Create Your Own Cookie', 
     src: '/building-lab.webp',
     width: 3606, 
     height: 4876, 
@@ -28,7 +28,7 @@ const BUILDINGS = [
   },
   {
     href: '/townhall',
-    label: 'ABOUT US // CONTACT', 
+    label: 'About Us // Contact // Menu', 
     src: '/building-townhall.webp',
     width: 4585, 
     height: 3640, 
@@ -37,7 +37,7 @@ const BUILDINGS = [
   }, 
   {
     href: '/events',
-    label: 'EVENTS // PRE-ORDERS',
+    label: 'Events // Pre-Orders',
     src: '/building-cafe.webp',
     width: 3717,
     height: 3620,
@@ -48,7 +48,7 @@ const BUILDINGS = [
     // Was '/about', which has never existed — this building 404'd. Now the same place the
     // nav's Account item goes.
     href: '/account',
-    label: 'ACCOUNT // ORDER HISTORY',
+    label: 'Account // Order History',
     src: '/building-home.webp',
     width: 4960,
     height: 4596,
@@ -72,16 +72,16 @@ export default function TownPage() {
           transition: transform .25s ease, color .25s ease;
         }
         .town-building:hover { transform: translateY(-6px); color: ${DARK_RED}; }
-        /* The type here is NAV_LABEL, shared with the top nav's links — see src/lib/theme.ts.
-           This is the original of that style; the nav follows it. */
+        /* The site's default furniture type (UI_TEXT), at the nav's size — these labels and
+           the nav name the same destinations, so they're set the same way. */
         .town-label {
           display: block;
           margin-top: 10px;
           text-align: center;
-          font-size: ${NAV_LABEL.fontSize};
-          font-weight: ${NAV_LABEL.fontWeight};
-          letter-spacing: ${NAV_LABEL.letterSpacing};
-          line-height: ${NAV_LABEL.lineHeight};
+          font-size: ${UI_SIZE.nav}px;
+          font-weight: ${UI_TEXT.fontWeight};
+          letter-spacing: ${UI_TEXT.letterSpacing};
+          line-height: 1.2;
         }
 
         /* Under ~700px the scattered layout is too small to read, so stack it. */

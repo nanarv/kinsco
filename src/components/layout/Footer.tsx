@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { RED, DARK_RED, EDGE_INSET_LEFT, EDGE_INSET_RIGHT } from '@/lib/theme';
+import { RED, DARK_RED, EDGE_INSET_LEFT, EDGE_INSET_RIGHT, UI_SIZE, UI_TEXT } from '@/lib/theme';
 import { SOCIAL_ICON_PX, SOCIAL_LINKS, SOCIAL_STROKE, SocialIcon } from './socialLinks';
 
 /*
@@ -107,8 +107,9 @@ export default function Footer() {
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: 14 }}>
-        {/* Weight and tracking left unset so this inherits the global Helvetica defaults. */}
-        <Link href="/townhall/contact" style={{ fontSize: 14 }}>
+        {/* The same treatment as the nav at the other end of the page, a couple of steps down
+            in size — it's the quiet end. */}
+        <Link href="/townhall/contact" style={{ fontSize: UI_SIZE.footer, ...UI_TEXT }}>
           Contact Us
         </Link>
       </div>

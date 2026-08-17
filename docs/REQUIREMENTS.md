@@ -71,6 +71,15 @@ No CSS framework: inline styles plus shared constants in `src/lib/theme.ts`.
   links. This is the only per-route exception, and it's why `Footer` is a client component.
 - **SH-6** All text is the Helvetica stack with site-wide optical kerning, −0.02em tracking,
   and compact leading; anything switching families resets both.
+- **SH-6a** The site's furniture — nav links, the labels under the buildings on `/town`, the
+  footer link, the event boxes in the nav dropdown — all use one treatment, `UI_TEXT`: medium
+  weight (500) and the site's own tracking, sized per place from `UI_SIZE` (15px nav and town
+  labels, 16px dropdown titles, 13px footer). Restored from the nav the site carried at
+  `3c4eb7f`. Bold is reserved for page headings; the pre-order `<h1>` is the only one left.
+- **SH-6b** Because the site's tracking and leading are declared in `em` on `<body>`, they
+  resolve to fixed pixels there and are inherited as those pixels. Any element that sets its
+  own `font-size` must restate `SITE_TRACKING` / `SITE_LINE_HEIGHT` to get the site's spacing
+  at its own size.
 
 ---
 
