@@ -121,24 +121,32 @@ export default function SiteNav() {
         pointerEvents: 'auto',
         display: 'flex',
         alignItems: 'center',
-        gap: 30,
+        // 28, as the original nav had it.
+        gap: 28,
       }}
     >
       <style>{`
         /* "sn-" is this component's prefix (site nav) — plain CSS, no library. It's here
            rather than inline because inline styles can't express :hover or :focus-visible. */
-        /* NAV_LABEL: the same type as the words under the buildings on /town, which are the
-           same destinations this bar lists. Interpolated from the constant rather than
-           retyped, since this is a stylesheet string and can't spread it the way the inline
-           styles further down do. Size, weight, tracking and leading all come from there, so
-           the bar and the buildings can't drift apart. */
+        /*
+          The nav this site used to have, restored from 3c4eb7f (9 Aug), the last commit
+          before the links were removed and the bar became the mascot on its own: 15px at
+          weight 500, title case, and no tracking of its own so it takes the site's. Medium
+          rather than bold is what makes it read as navigation instead of as a heading.
+        */
         .sn-link {
-          font-size: ${NAV_LABEL.fontSize};
-          font-weight: ${NAV_LABEL.fontWeight};
-          letter-spacing: ${NAV_LABEL.letterSpacing};
-          line-height: ${NAV_LABEL.lineHeight};
-          color: ${RED}; white-space: nowrap;
+          font-size: 15px;
+          font-weight: 500;
+          color: ${RED};
+          white-space: nowrap;
+          /* Also from the original: the current page is underlined, and every other link
+             carries the same border in transparent so nothing shifts as you move between
+             them. aria-current does double duty — it draws the line and tells a screen
+             reader the same thing the line tells everyone else. */
+          border-bottom: 2px solid transparent;
+          padding-bottom: 2px;
         }
+        .sn-link[aria-current="page"] { border-bottom-color: ${RED}; }
         .sn-link:hover { color: ${DARK_RED}; }
         .sn-link:focus-visible, .sn-caret:focus-visible {
           outline: 3px solid ${RED}; outline-offset: 4px; border-radius: 4px;
@@ -153,8 +161,7 @@ export default function SiteNav() {
         }
         /* The nudge comes before the rotation so it stays vertical in both states — applied
            after, it rides the 45°/225° frame and the open caret drifts off-centre. */
-        /* Back to 2px against the bold word beside it — at 1.5px it read as a thinner mark
-           than the letterforms it sits with. */
+        /* 1.5px to sit with the medium-weight word beside it; 2px out-weighed it. */
         .sn-caret span {
           display: block; width: 6px; height: 6px;
           border-right: 2px solid ${RED}; border-bottom: 2px solid ${RED};
