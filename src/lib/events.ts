@@ -32,7 +32,10 @@ export function statusLabel(status: EventStatus, preorderOpensOn = ''): string {
  * "Pre-Orders Open" and "PRE-ORDER HERE" as two spellings of the same phrase.
  */
 export function ctaFor(status: EventStatus, slug: string): { label: string; href: string } | null {
-  if (status === 'open') return { label: 'Pre-Order Here', href: `/pre-order?event=${slug}` };
+  // Pre-orders now live on the standalone preorder.kinscocafe.com app, not
+  // this site's own /pre-order route — see kinsco-order#10.
+  if (status === 'open')
+    return { label: 'Pre-Order Here', href: `https://preorder.kinscocafe.com/pre-order/${slug}` };
   // '/menu' has never existed, so this button 404'd on every walk-up card. The catalog is
   // the menu; the town hall speech bubble already calls it that.
   if (status === 'walkup') return { label: 'See the Menu', href: '/townhall/creations' };
