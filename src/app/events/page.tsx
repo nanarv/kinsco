@@ -1,38 +1,28 @@
-import { prisma } from '@/lib/prisma';
 import EventCardStack, { type EventCardData } from '@/components/features/events/EventCardStack';
-import type { EventStatus } from '@/lib/events';
+import { fetchPublicEvents } from '@/lib/publicEvents';
 
 export const dynamic = 'force-dynamic';
 
 export default async function EventsPage() {
-  const popUps = await prisma.popUp.findMany({
-    where: { status: { not: 'draft' } },
-    orderBy: { sortOrder: 'asc' },
-    include: {
-      featuredItems: {
-        include: { menuItem: true },
-        orderBy: { sortOrder: 'asc' },
-      },
-    },
-  });
+  const publicEvents = await fetchPublicEvents();
 
-  const events: EventCardData[] = popUps.map((p) => ({
-    id: p.id,
-    slug: p.slug,
-    name: p.name,
-    desc: p.description,
-    date: p.eventDate,
-    time: p.eventTime,
-    location: p.location,
-    status: p.status as EventStatus,
-    preorderOpensOn: p.preorderOpensOn,
-    info: p.infoNote,
-    items: p.featuredItems.map((f) => ({
-      img: f.menuItem.imagePath,
-      name: f.menuItem.name,
-      note: f.note,
-    })),
-  }));
+  const events: EventCardData[] = [...publicEvents]
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map((e) => ({
+      id: e.id,
+      slug: e.slug,
+      name: e.name,
+      desc: e.description,
+      date: e.eventDate,
+      time: e.eventTime,
+      location: e.location,
+      status: e.status,
+      preorderOpensOn: e.preorderOpensOn,
+      info: e.infoNote,
+      // Per-item annotations ("Weekend only", "×2 per box") aren't part of the
+      // preorder app's featured-item data — see kinsco-order#11's plan.
+      items: e.featuredItems.map((f) => ({ img: f.imagePath, name: f.name, note: '' })),
+    }));
 
   return (
     <div>

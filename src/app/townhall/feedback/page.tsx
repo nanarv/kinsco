@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import FeedbackForm from '@/components/features/contact/FeedbackForm';
-import { prisma } from '@/lib/prisma';
 import { FONT_FAMILY } from '@/lib/theme';
 
 export const metadata: Metadata = {
@@ -8,21 +7,9 @@ export const metadata: Metadata = {
   description: 'Tell us what you thought of a pastry.',
 };
 
-// The rating form's dropdown is built from the live menu, so a pastry added on the admin
-// Menu page can be rated the same day.
-export const dynamic = 'force-dynamic';
-
 const headingStyle = { fontSize: 32, fontWeight: 700, letterSpacing: -1, margin: '0 0 32px' } as const;
 
-export default async function FeedbackPage() {
-  // Only what's currently on offer: rating something that can't be ordered any more tells
-  // the team nothing they can act on.
-  const menuItems = await prisma.menuItem.findMany({
-    where: { isActive: true },
-    orderBy: { sortOrder: 'asc' },
-    select: { id: true, name: true },
-  });
-
+export default function FeedbackPage() {
   return (
     <div
       style={{
@@ -33,7 +20,7 @@ export default async function FeedbackPage() {
       }}
     >
       <h1 style={headingStyle}>Feedback</h1>
-      <FeedbackForm menuItems={menuItems} />
+      <FeedbackForm />
     </div>
   );
 }

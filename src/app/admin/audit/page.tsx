@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { RED, RED_40 } from '@/lib/theme';
-import { EVENT_TIMEZONE } from '@/lib/orderConstants';
+import { EVENT_TIMEZONE } from '@/lib/constants';
 import { AUDIT_ACTIONS, AUDIT_RETENTION_DAYS } from '@/lib/audit';
 
 export const dynamic = 'force-dynamic';

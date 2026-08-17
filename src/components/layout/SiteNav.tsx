@@ -5,8 +5,10 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { CREAM, DARK_RED, RED, RED_12, RED_16, UI_SIZE, UI_TEXT } from '@/lib/theme';
 
-/** One event currently taking pre-orders, as served by /api/events/open. */
+/** One event currently taking pre-orders, as served by preorder.kinscocafe.com's public events API. */
 type OpenEvent = { slug: string; name: string; eventDate: string; location: string };
+
+const PUBLIC_EVENTS_URL = 'https://preorder.kinscocafe.com/api/public/events';
 
 /*
  * Routes with no nav. `/` is the door — a threshold meant to hold nothing but the wordmark,
@@ -22,10 +24,7 @@ function navHiddenOn(pathname: string): boolean {
 }
 
 /** The plain links, in the order they read. Events is separate — it carries the dropdown. */
-const LINKS = [
-  { href: '/cookie-factory', label: 'Cookie Factory' },
-  { href: '/account', label: 'Account' },
-];
+const LINKS = [{ href: '/cookie-factory', label: 'Cookie Factory' }];
 
 export default function SiteNav() {
   const pathname = usePathname();
@@ -42,10 +41,10 @@ export default function SiteNav() {
   const load = useCallback(async () => {
     if (events) return;
     try {
-      const res = await fetch('/api/events/open');
+      const res = await fetch(PUBLIC_EVENTS_URL, { cache: 'no-store' });
       if (!res.ok) throw new Error(String(res.status));
-      const data: { events?: OpenEvent[] } = await res.json();
-      setEvents(data.events ?? []);
+      const data: { events?: (OpenEvent & { status: string })[] } = await res.json();
+      setEvents((data.events ?? []).filter((e) => e.status === 'open'));
       setFailed(false);
     } catch {
       // The dropdown is a shortcut, not the only route in: on failure it says so and points

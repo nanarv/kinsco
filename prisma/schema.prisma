@@ -7,221 +7,20 @@ datasource db {
   provider = "postgresql"
 }
 
-// The handoff's exact customer-facing states — they directly drive card color/CTA/href
-// on the Events page. "draft" = not yet visible on /events. Customer-facing status is
-// only ever "open" (Pre-orders open) or "walkup" (Walk-up only) — "past" is a separate
-// lifecycle state once the event has happened, not a live customer choice.
-enum PopUpStatus {
-  draft
-  opening_soon
-  open
-  closed
-  walkup
-  past
-}
-
-// PENDING_PAYMENT is retained for rows created before orders became paid-only; nothing
-// writes it any more. An unpaid cart now lives in the Stripe Checkout Session and nowhere
-// in this database, so an Order row means money changed hands (see lib/checkout.ts).
-enum OrderStatus {
-  PENDING_PAYMENT
-  PAID
-  CANCELED
-  REFUNDED
-}
-
-model PopUp {
-  id              String      @id @default(cuid())
-  slug            String      @unique
-  name            String
-  description     String
-  eventDate       String // display string, e.g. "Saturday, August 22" — some events have
-  // free-text ranges instead of a single instant (e.g. "Orders open Friday, September 4")
-  eventTime       String
-  location        String
-  status          PopUpStatus @default(draft)
-  // The actual calendar day picked via the admin's date picker, kept separate from the
-  // free-text eventDate above because that field sometimes holds a range and can't be
-  // parsed reliably. Null means no pickup reminder can be scheduled for this event.
-  eventStartDate  DateTime?   @db.Date
-  // Set once the pickup reminder email has gone out, so the hourly cron never double-sends.
-  reminderSentAt  DateTime?
-  // Free text like eventDate ("09/12", "Sept 12") — shown inside the status pill
-  // when status is opening_soon. Avoids date parsing for a purely display value.
-  preorderOpensOn String      @default("")
-  infoNote        String      @default("") // the card's single "INFO" paragraph
-  preorderIntro   String      @default("") // admin-authored rich text (HTML) shown at the top of the pre-order page
-  sortOrder       Int         @default(0)
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
-
-  featuredItems  PopUpFeaturedItem[]
-  orderableItems PopUpOrderableItem[]
-  featuredSets   PopUpFeaturedSet[]
-  orders         Order[]
-}
-
-model Customer {
-  id            String   @id @default(cuid())
-  email         String   @unique
-  passwordHash  String
-  name          String
-  tokenVersion  Int      @default(0) // bumped on password change to invalidate old session tokens
-  rewardsPoints Int      @default(0) // landing spot for the future rewards program — no earn/redeem rules yet
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-
-  orders Order[]
-}
-
-model MenuItem {
-  id          String   @id @default(cuid())
-  name        String
-  description String
-  priceCents  Int
-  imagePath   String? // e.g. "/photo-mangorice.png" — existing public/ assets; null when no photo exists yet
-  isActive    Boolean  @default(true) // controls whether it's orderable on /pre-order
-  sortOrder   Int      @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  featuredIn  PopUpFeaturedItem[]
-  orderableIn PopUpOrderableItem[]
-  orderItems  OrderItem[]
-  setItems    SetItem[]
-}
-
-// What the Events card highlights under "WHAT'S AVAILABLE". Deliberately independent
-// of PopUpOrderableItem: an item can be teased on the card without being orderable,
-// or orderable without being called out on the card.
-model PopUpFeaturedItem {
-  id         String   @id @default(cuid())
-  popUpId    String
-  popUp      PopUp    @relation(fields: [popUpId], references: [id], onDelete: Cascade)
-  menuItemId String
-  menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
-  note       String // e.g. "Weekend only", "×2 per box" — the Events card's per-item annotation
-  sortOrder  Int      @default(0)
-
-  @@unique([popUpId, menuItemId])
-}
-
-// What customers can actually order for this event — the "Choose pastries" list on
-// /pre-order. Separate from PopUpFeaturedItem so the two lists can diverge.
-model PopUpOrderableItem {
-  id         String   @id @default(cuid())
-  popUpId    String
-  popUp      PopUp    @relation(fields: [popUpId], references: [id], onDelete: Cascade)
-  menuItemId String
-  menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
-  sortOrder  Int      @default(0)
-
-  @@unique([popUpId, menuItemId])
-}
-
-// A Set is a global, reusable bundle definition (e.g. "Kinsco Best Sellers") — created
-// on the Menu page, then attached to specific events via PopUpFeaturedSet, the same
-// dropdown-select pattern as PopUpFeaturedItem. Its price is set explicitly rather than
-// summed from its items, since a bundle is often discounted against its parts.
-model Set {
-  id         String   @id @default(cuid())
-  name       String
-  priceCents Int      @default(0)
-  sortOrder  Int      @default(0)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  items      SetItem[]
-  featuredIn PopUpFeaturedSet[]
-}
-
-model SetItem {
-  id         String   @id @default(cuid())
-  setId      String
-  set        Set      @relation(fields: [setId], references: [id], onDelete: Cascade)
-  menuItemId String
-  menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
-  quantity   Int      @default(1)
-
-  @@unique([setId, menuItemId])
-}
-
-model PopUpFeaturedSet {
-  id        String @id @default(cuid())
-  popUpId   String
-  popUp     PopUp  @relation(fields: [popUpId], references: [id], onDelete: Cascade)
-  setId     String
-  set       Set    @relation(fields: [setId], references: [id], onDelete: Cascade)
-  sortOrder Int    @default(0)
-
-  @@unique([popUpId, setId])
-}
-
-model Order {
-  id              String      @id @default(cuid())
-  popUpId         String
-  popUp           PopUp       @relation(fields: [popUpId], references: [id])
-  customerId      String? // set when the orderer is logged in; null for guest checkout
-  customer        Customer?   @relation(fields: [customerId], references: [id])
-  customerName    String
-  customerEmail   String
-  customerPhone   String?
-  pickupCode      String      @unique
-  // No default: an order is only ever created by finalizeOrderFromSession() once Stripe
-  // says the session is paid, so the status is always passed explicitly. A default of
-  // PENDING_PAYMENT would now be a state no code path intends.
-  status          OrderStatus
-  subtotalCents   Int
-  taxCents        Int
-  totalCents      Int
-  paymentProvider String? // null until paid; "stripe" once a Stripe payment succeeds
-  paidAt          DateTime?
-  createdAt       DateTime    @default(now())
-
-  // The webhook finds orders via the session's metadata.orderId, not these. They're
-  // stored so a "what happened to this charge?" question can be traced between an
-  // order row and the Stripe dashboard in either direction.
-  stripeSessionId       String? @unique
-  stripePaymentIntentId String? @unique
-
-  // When the confirmation email was actually accepted for delivery. Null on a PAID order
-  // means the customer paid but was never told their pickup code — the one failure the
-  // admin has to notice, since the email is the only thing they receive.
-  confirmationEmailSentAt DateTime?
-
-  items OrderItem[]
-
-  @@index([popUpId])
-  @@index([createdAt])
-  @@index([customerId])
-}
-
-model OrderItem {
-  id                     String   @id @default(cuid())
-  orderId                String
-  order                  Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  menuItemId             String
-  menuItem               MenuItem @relation(fields: [menuItemId], references: [id])
-  nameSnapshot           String // never read MenuItem fields for historical orders —
-  unitPriceCentsSnapshot Int // menu edits must not retroactively change past orders
-  quantity               Int
-  lineTotalCents         Int
-}
-
 // Who did what, and when — the trail behind every state-changing action in the admin
-// console and on the pre-order path. Append-only by convention: nothing in the app updates
-// or deletes a row except the retention sweep in the daily cron.
+// console. Append-only by convention: nothing in the app updates or deletes a row
+// except the retention sweep in the daily cron.
 //
 // Recording is best-effort (see lib/audit.ts): a failed insert must never fail the action
-// it was describing, because refusing to cancel an order over a logging problem is worse
-// than a gap in the log.
+// it was describing, because refusing to act over a logging problem is worse than a gap
+// in the log.
 model AuditLog {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())
 
-  // Dotted verb, e.g. "order.cancel", "menu_item.create", "preorder.checkout_started".
-  // A plain string rather than an enum so adding an audited action doesn't need a
-  // migration — the values are listed in lib/audit.ts's AUDIT_ACTIONS.
+  // Dotted verb, e.g. "admin.login", "gallery_cookie.delete". A plain string rather than
+  // an enum so adding an audited action doesn't need a migration — the values are listed
+  // in lib/audit.ts's AUDIT_ACTIONS.
   action String
 
   // "admin" | "customer" | "guest" | "system". The admin console has a single shared
@@ -229,7 +28,7 @@ model AuditLog {
   // attribute to, which is exactly why the IP below matters.
   actorType  String
   actorLabel String  @default("") // customer email, or "admin"
-  actorId    String? // Customer.id when the actor was signed in
+  actorId    String? // set when the actor was signed in as a known customer/account
 
   // Deliberately the raw address, unlike GalleryVoter.ipHash: a hash answers "was this the
   // same voter twice?", but an audit trail has to answer "who did this?", and a hash can't
@@ -242,8 +41,8 @@ model AuditLog {
   targetType String @default("")
   targetId   String @default("")
 
-  // One human-readable line for the admin table ("Canceled order ABC123 — $24.50"), with
-  // the machine-readable specifics alongside it.
+  // One human-readable line for the admin table, with the machine-readable specifics
+  // alongside it.
   summary String @default("")
   details Json?
 
@@ -274,8 +73,8 @@ model GalleryCookie {
   baseVariantId String
   mixins        Json // Selection[] — [{ familyId, variantId }]
   topping       Json? // Selection | null
-  // Snapshot of the generated blurb, the same reasoning as OrderItem.nameSnapshot:
-  // retiring a flavor from the catalog must not blank out an existing card.
+  // Snapshot of the generated blurb, the same reasoning as an order-item name snapshot
+  // used to be: retiring a flavor from the catalog must not blank out an existing card.
   description   String
 
   imageUrl  String // Vercel Blob URL of the rendered cookie
